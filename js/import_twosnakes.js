@@ -97,7 +97,7 @@
      the same {charData, storyLog, status} shape. RIDDLE_OF_STEEL §2 has each player pick one of
      their CAPTURED characters, and a captured run is usually already in ts_hist — reading only
      ts_char would hide most of what a player is entitled to choose from. */
-  I.extractRoster = function (blob) {
+  I.extractRoster = function (blob, opts) {
     const out = [];
     if (!blob || typeof blob !== 'object') return out;
 
@@ -126,13 +126,19 @@
       return (b.encounterCount || 0) - (a.encounterCount || 0);
     });
 
+    /* ONLY CAPTURED CHARACTERS CAN BE IMPORTED (owner, 2026-12-23): not one still being played,
+       not one who died. Filtered BEFORE deduplicating: a later run reusing the name sits in the
+       current slot, sorts first, and would otherwise hide the captured one. */
+    const listed = opts && opts.capturedOnly
+      ? out.filter(function (r) { return r.status === 'captured'; }) : out;
+
     /* Deduplicate. A captured character sits in BOTH key spaces at once: it stays in the
        player's ts_char slot until they start a new one, and it is also archived to ts_hist.
        Listing it twice makes a player think there are two Miscys. The current slot is sorted
        first, so keeping the first occurrence per player+name keeps the live record and drops
        the archived copy of the same run. */
     const seen = {};
-    return out.filter(function (r) {
+    return listed.filter(function (r) {
       const key = (r.player || '') + '\u0000' + (r.name || '').toLowerCase();
       if (seen[key]) return false;
       seen[key] = true;
@@ -147,7 +153,7 @@
      own canRead() does the filtering — a player sees their own ts_char/ts_hist records, the
      DM sees everyone's, and it refuses ts_apikey and every ts_user: PIN record outright.
      Nothing here can widen that. */
-  I.fetchLive = function () {
+  I.fetchLive = function (opts) {
     return fetch('/data/get', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
       .then(function (res) {
         if (res.status === 401) {
@@ -157,7 +163,7 @@
         if (!res.ok) throw new Error('The game server answered ' + res.status + '.');
         return res.json();
       })
-      .then(function (blob) { return I.extractRoster(blob); });
+      .then(function (blob) { return I.extractRoster(blob, opts); });
   };
 
   function normalizeRecord(rec) {

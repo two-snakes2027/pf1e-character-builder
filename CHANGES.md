@@ -5,6 +5,12 @@ Newest first. Each entry says what changed, why, and how to undo it.
 ---
 
 
+## 2026-12-23 — Import offers captured characters only
+
+Owner: active characters must not be importable. Dead ones are not listed either. Filtered before
+duplicates are merged, so a live character reusing a name cannot hide the captured one.
+Undo: `backups/*_pre-capturedonly_*`.
+
 ## 2026-12-23 — Level order, guided level-up, Riddle character, more feats and spells
 
 - **Level order (bug).** HP rolls were indexed by position in class rows grouped by class, so a level

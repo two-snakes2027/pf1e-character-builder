@@ -359,6 +359,17 @@ const FIXTURE = {
   /* junk */
   eq('junk yields nothing rather than throwing', I.extractRoster({ foo: 1 }).length, 0);
   eq('null yields nothing', I.extractRoster(null).length, 0);
+
+  /* only captured characters are offered for import */
+  const run = function (name, status) { return { status: status, charData: { name: name } }; };
+  const mixed = {
+    'ts_char:a': run('Active Al', 'active'), 'ts_hist:a:caught': run('Caught', 'captured'),
+    'ts_hist:a:gone': run('Gone', 'dead'), 'ts_hist:a:old': run('No Status', undefined),
+    'ts_char:b': run('Reused', 'active'), 'ts_hist:b:reused': run('Reused', 'captured')
+  };
+  const offered = I.extractRoster(mixed, { capturedOnly: MUT !== 'allstatus' });
+  eq('only captured runs are offered, even under a reused name',
+    offered.map(function (r) { return r.name + ':' + r.status; }).sort(), ['Caught:captured', 'Reused:captured']);
 })();
 
 /* ------------------------------------------------------------------ weapon matcher */

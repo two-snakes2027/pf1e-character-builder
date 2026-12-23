@@ -2148,33 +2148,24 @@
       results.style.marginTop = '10px';
       body.appendChild(results);
 
-      IMP.fetchLive().then(function (roster) {
+      IMP.fetchLive({ capturedOnly: true }).then(function (roster) {
         status.remove();
         if (!roster.length) {
           results.appendChild(el('div', 'wmsg info',
-            'Two Snakes has no characters recorded for you yet. Play a run first, or press '
-            + 'New to build a character from scratch.'));
+            'You have no captured characters in Two Snakes, and only captured ones can be imported. '
+            + 'If you are bringing a written background instead, press New.'));
           return;
         }
         const mine = S.remote.role === 'dm';
         results.appendChild(el('div', 'tiny',
-          roster.length + ' character' + (roster.length === 1 ? '' : 's') + ' available'
+          roster.length + ' captured character' + (roster.length === 1 ? '' : 's')
           + (mine ? ' (you are the DM, so this is the whole table)' : '')
-          + '. §2 has you pick one of your captured characters.'));
-
-        const capturable = roster.filter(function (r) { return r.status === 'captured'; }).length;
-        if (!capturable) {
-          results.appendChild(el('div', 'wmsg info',
-            'None of these ended in capture. \u00a79 covers that case with a Tier-4 grant — '
-            + 'import one anyway and talk to the DM, or press New to build from scratch.'));
-        }
+          + '. Characters still being played, and those who died, are not listed.'));
 
         roster.forEach(function (rec) {
           const row = el('div', 'picker-item');
           const nm = el('div', 'pi-name', rec.name + ' ');
-          if (rec.status === 'captured') nm.appendChild(el('span', 'badge ok', 'captured'));
-          else if (rec.status === 'dead') nm.appendChild(el('span', 'badge bad', 'died — needs the DM'));
-          else if (rec.status) nm.appendChild(el('span', 'badge', rec.status));
+          nm.appendChild(el('span', 'badge ok', 'captured'));
           if (rec.archived) nm.appendChild(el('span', 'badge', ' archived'));
           row.appendChild(nm);
           row.appendChild(el('div', 'pi-meta',
