@@ -95,8 +95,13 @@
     if (n) toast('Loaded ' + n + ' saved character(s) from the server.', 'info');
   }
 
+  /* The greyed spells open up for the DM, so the Spells cards are drawn again once the role is known. */
+  let roleShown = null;
   function wireAuth() {
-    S.onRemoteChange(renderSync);
+    S.onRemoteChange(function () {
+      renderSync();
+      if (S.remote.role !== roleShown && DER) { roleShown = S.remote.role; renderCasting(); }
+    });
     $('btnAuth').onclick = function () {
       if (S.remote.status === 'signed-in') { window.location.href = S.gameUrl(); }
       else { openLogin(); }
@@ -1379,6 +1384,9 @@
     });
   }
 
+  /* A spell the DM has ruled out: shown greyed, and only the DM may choose it (for an NPC). */
+  function spellLocked(name) { return E.isBanned(name) && S.remote.role !== 'dm'; }
+
   function renderCasting() {
     const card = $('castingCard'), body = $('castingBody');
     const cs = DER.casting || [];
@@ -1446,7 +1454,12 @@
         r.options.forEach(function (g) {
           const group = document.createElement('optgroup');
           group.label = g.level ? ordinal(g.level) + ' level' : (p.zeroLabel || 'cantrips');
-          g.names.forEach(function (n) { if (n === r.spell) listed = true; group.appendChild(new Option(n, n)); });
+          g.names.forEach(function (n) {
+            if (n === r.spell) listed = true;
+            const opt = new Option(E.isBanned(n) ? n + ' (not for players)' : n, n);
+            opt.disabled = spellLocked(n) && n !== r.spell;
+            group.appendChild(opt);
+          });
           sel.appendChild(group);
         });
         if (r.spell && !listed) sel.appendChild(new Option(r.spell, r.spell));
@@ -1842,16 +1855,18 @@
       host.appendChild(h);
 
       byLevel[lv].forEach(function (row) {
-        const box = el('div', 'entry');
+        const banned = E.isBanned(row.nm);
+        const box = el('div', 'entry' + (banned ? ' spell-banned' : ''));
         const head = el('div', 'e-head');
         head.appendChild(el('span', 'e-name', row.nm));
         if (row.def) head.appendChild(el('span', 'e-meta', row.def.school));
+        if (banned) head.appendChild(el('span', ' badge bad', 'not for players'));
         if (lv !== 'x' && cs.length && lv > maxLv) {
           head.appendChild(el('span', ' badge warn', 'above your caster level'));
         }
         if (row.held.length) {
           head.appendChild(el('span', ' badge ok', 'prepared' + (row.held.length > 1 ? ' ×' + row.held.length : '')));
-        } else if (row.slotOnly) {
+        } else if (row.slotOnly && !banned) {
           head.appendChild(el('span', ' badge warn', 'not prepared'));
         }
         const x = el('button', 'btn sm e-x no-print', '×');
@@ -2221,7 +2236,8 @@
       });
       if (!hits.length) { list.appendChild(el('div', 'picker-item dim', 'Nothing matches.')); return; }
       hits.forEach(function (it) {
-        const row = el('div', 'picker-item' + (it.blocked ? ' blocked' : '') + (it.locked ? ' locked' : ''));
+        const row = el('div', 'picker-item' + (it.blocked ? ' blocked' : '') + (it.locked ? ' locked' : '')
+          + (it.faded ? ' faded' : ''));
         row.appendChild(el('div', 'pi-name', it.label));
         if (it.meta) row.appendChild(el('div', 'pi-meta', it.meta));
         if (it.desc) row.appendChild(el('div', 'pi-desc', it.desc));
@@ -2313,11 +2329,13 @@
       if (a.ok && E.slotOnly(casting, s) && !E.openSlot(prep, s)) {
         why = 'no open ' + (a.level ? ordinal(a.level) + '-level' : 'orison') + ' slot';
       }
+      const banned = E.isBanned(s.name);
+      if (spellLocked(s.name)) why = 'not allowed for players in this adventure';
       return {
         value: s.name, search: (s.name + ' ' + s.school + ' ' + s.desc).toLowerCase(),
-        label: s.name, locked: !!why,
+        label: s.name, locked: !!why, faded: banned,
         meta: 'level ' + a.level + ' · ' + s.school + ' · ' + s.ct + ' · ' + s.rng + ' · ' + s.dur
-          + (why ? ' · ' + why : ''),
+          + (why ? ' · ' + why : (banned ? ' · not for players' : '')),
         desc: s.desc, _lv: a.level
       };
     }).sort(function (a, b) { return (a.locked - b.locked) || a._lv - b._lv || a.label.localeCompare(b.label); });

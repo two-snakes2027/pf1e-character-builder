@@ -3,6 +3,10 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **Live build is `4b1b10eb9ade`, 2026-12-23:** six spells are greyed out for players (top entry of
+> `CHANGES.md`, which also lists what the owner chose to leave allowed). Deployed, committed and pushed. Not
+> tried with a real sign-in. This replaces the build stamps below.
+
 > **Live build is `e897996ae361`, 2026-12-23:** a Druid, Cleric, Paladin or Ranger's "+ Add spell" pick now
 > fills a slot (top entry of `CHANGES.md`). Deployed, committed and pushed. Not tried signed in on the live
 > site. This replaces the build stamp in the block below.

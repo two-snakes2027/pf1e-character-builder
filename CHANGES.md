@@ -4,6 +4,30 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-23 — Six spells greyed out for players. DEPLOYED `4b1b10eb9ade`
+
+Owner does not allow these in this adventure, but wants them kept for NPCs: Detect Magic,
+Invisibility, Fly, Identify, Arcane Sight, Rope Trick.
+
+Discussed and left ALLOWED by the owner: Vanish, Zone of Truth, Detect Thoughts, Speak with Dead, Create
+Water, Goodberry, Create Food and Water, Endure Elements. Main characters stop at 6th level, so spells
+above 3rd level need no restriction. Without Identify, Detect Magic and Arcane Sight, players have no
+spell for working out a magic item.
+
+- The list is one line: `E.BANNED_SPELLS` in `js/engine.js`.
+- Players see them greyed in "+ Add spell" (cannot be chosen) and disabled in the slot drop-downs.
+  Signed in as DM they are still greyed but can be chosen.
+- One already on a sheet is kept, greyed and marked "not for players". Nothing is deleted, and it
+  still counts toward spells known or slots filled.
+- Not covered: Potion of Invisibility and class powers that grant invisibility or flight.
+
+5 new engine tests (4 fail against the old engine; the fifth checks nothing was removed). Full
+`test.sh` passes: 184 engine, 454 import, 86 server, 130 class table, 19 drafts, 323 level-up, plus
+mutation runs. Browser-checked locally as player, and as DM by setting the role in the page. Not tried
+with a real sign-in; the browser check used the first three names only. Files: `js/engine.js`, `js/ui.js`, `css/styles.css`, `engine_tests.js`.
+
+Undo: copy the `backups/*_pre-20261223_bans` files back.
+
 ## 2026-12-23 — A Druid's "+ Add spell" pick fills a slot. DEPLOYED `e897996ae361`
 
 Owner saw Hakim (Druid 2) with 6 recorded 1st-level spells and 0 of 3 slots filled. A Cleric, Druid,

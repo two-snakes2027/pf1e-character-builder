@@ -663,6 +663,27 @@ function mk(over) {
     slotOnly(casting(make([{ cls: 'Cleric', n: 1 }, { cls: 'Wizard', n: 1 }])), spell('Detect Magic')), false);
 })();
 
+/* spells the DM has ruled out for players: marked, not removed (2026-12-23) */
+(function () {
+  const banned = E.isBanned || function () {};
+  eq('detect magic, invisibility and fly are ruled out',
+    [banned('Detect Magic'), banned('invisibility'), banned('Fly')], [true, true, true]);
+  eq('so are identify, arcane sight and rope trick',
+    [banned('Identify'), banned('Arcane Sight'), banned('Rope Trick')], [true, true, true]);
+  eq('their relatives and the ones the owner kept are not',
+    ['Greater Invisibility', 'See Invisibility', 'Invisibility Purge', 'Vanish', 'Zone of Truth', 'Detect Thoughts',
+      'Speak with Dead', 'Create Water', 'Goodberry'].filter(function (n) { return banned(n) !== false; }), []);
+  const c = mk({ levels: [{ cls: 'Wizard', n: 5 }] }); c.abilities.base.int = 16;
+  c.spells.known = ['Fly'];
+  E.prepare(c, 'Wizard|3|0', 'Fly');
+  const rows = E.preparation(c, E.derive(c).casting)[0].rows;
+  const slot = rows.filter(function (r) { return r.key === 'Wizard|3|0'; })[0];
+  eq('a held one is kept, with a note', [slot.spell, slot.note],
+    ['Fly', 'not allowed for players in this adventure']);
+  eq('and is still among the options, for an NPC',
+    slot.options.some(function (g) { return g.names.indexOf('Fly') >= 0; }), true);
+})();
+
 /* ============================================================ REPORT */
 console.log('\nPathfinder 1E Character Builder — engine tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));
 console.log('  pass ' + pass + '   fail ' + fail);

@@ -1552,6 +1552,14 @@
     return spellIndex[norm(name)] || null;
   };
 
+  /* The DM's list of spells player characters may not have in this adventure. They stay listed,
+     greyed out, so the DM can still give them to NPCs. Edit this line to change the list. */
+  E.BANNED_SPELLS = ['Detect Magic', 'Invisibility', 'Fly', 'Identify', 'Arcane Sight', 'Rope Trick'];
+  E.isBanned = function (name) {
+    const sp = E.findSpell(name);
+    return E.BANNED_SPELLS.indexOf(sp ? sp.name : name) >= 0;
+  };
+
   /* ------------------------------------------------------------------ preparing spells */
   /* One row for every slot of every class that prepares, with what that slot can hold. A lower
      level may always fill a higher slot. Cantrips and orisons are not used up. */
@@ -1605,7 +1613,9 @@
             expendable: L > 0, options: groups,
             dc: chosen && sp.save && sp.save !== '—' && !/^none/i.test(sp.save)
               ? c.saveDcBase + chosen.level + E.spellFocusBonus(ch, sp.school) : null,
-            note: sp && opposed.indexOf(sp.school) >= 0 ? 'opposition school: takes two slots' : '',
+            note: [have.spell && E.isBanned(have.spell) ? 'not allowed for players in this adventure' : '',
+              sp && opposed.indexOf(sp.school) >= 0 ? 'opposition school: takes two slots' : '']
+              .filter(Boolean).join(' · '),
             problem: have.spell && !chosen ? have.spell + ' cannot go in this slot.' : ''
           });
         }
