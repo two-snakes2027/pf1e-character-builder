@@ -941,9 +941,10 @@
     add('Speed', DER.speed + ' ft.', 'run ' + DER.speedRun + ' ft.', false, 'speed');
     add('Base Attack', sign(DER.babBase), DER.attackSeq.map(sign).join(' / '), false, 'bab');
     add('CMB', sign(DER.cmb), E.hasFeat(CH, 'Agile Maneuvers') ? 'DEX (agile)' : 'STR', false, 'cmb');
-    add('CMD', DER.cmd, 'flat ' + (DER.cmd - Math.max(0, DER.mods.dex)), false, 'cmd');
-    add('Melee', sign(DER.melee), 'BAB + STR');
-    add('Ranged', sign(DER.ranged), 'BAB + DEX');
+    add('CMD', DER.cmd, 'flat ' + E.flatCmd(DER), false, 'cmd');
+    const gear = DER.attackPenalty ? ' · gear ' + sign(DER.attackPenalty) : '';
+    add('Melee', sign(DER.melee), 'BAB + STR' + gear);
+    add('Ranged', sign(DER.ranged), 'BAB + DEX' + gear);
 
     /* current HP tracker */
     const v = el('div', 'vital');

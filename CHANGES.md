@@ -4,6 +4,37 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-23 — Twelve fixes from a level 1-7 run of Laaar (Barbarian). DEPLOYED `ba54565280d7`
+
+Found by importing Laaar (Bill's) from a read-only copy of live data and levelling them.
+
+1. **Uncanny dodge** (Barbarian 2, Rogue 4) now keeps DEX and dodge bonuses in flat-footed AC and
+   flat CMD.
+2. **Extra Rage Power** adds a rage power pick.
+3. **Rage prerequisites** (Extra Rage, Extra Rage Power, Raging Vitality) are checked, not "check by
+   hand".
+4. **Repeatable rage powers**: Swift Foot and Increased Damage Reduction warn only past three, Energy
+   Resistance never.
+5. **Chained rage powers** warn without the earlier one (`NEEDS` in engine.js). Spellbreaker (12th)
+   and Spirit Totem, Greater (10th) got their levels, in choices.js and its generator.
+6. **"hand axe"** and other two-word forms (great axe, short bow, war hammer) import as weapons.
+   Characters imported before this keep them as gear: add by hand or import again.
+7. **Armor without proficiency** now takes its check penalty off attacks and CMB, as the warning said.
+8. **Shield without proficiency** does the same and is warned. A tower shield also takes -2 for anyone.
+9. **Thrown weapons** (javelin, dart, shuriken, bolas) add STR to damage.
+10. **Bastard sword and dwarven waraxe** held in two hands count as martial.
+11. **Fleet** needs no or light armor and a light load.
+12. **Intimidating Prowess** adds STR to Intimidate.
+
+Tests: engine 143, import 421, server 86, class table 130, drafts 19, level up 190; mutation runs
+pass. Against the old code the new cases fail (26 level up, 2 import). Re-checked in a browser on a
+local copy; multiclass and undo were not repeated after the fixes.
+Seen and left alone: class weapon proficiency by name misses inverted names (a Rogue, Bard or Monk
+shows "not proficient" with "Sword, short"; a Monk with the crossbows); Extra Rage and Extra Rage
+Power can be picked only once; rage has no rounds count or toggle; no overload warning.
+Undo: revert the commit, or on the server unpack
+`/opt/pf1cb/backups/pre-laaar12_20261223_122638.tar.gz` in `/opt/pf1cb`. No restart needed.
+
 ## 2026-12-23 — Eight fixes from a level 1-7 run of Testikles (Fighter). DEPLOYED `680d58a92da6`
 
 Found by importing Testikles from a read-only copy of live data and levelling them. Sits on top of

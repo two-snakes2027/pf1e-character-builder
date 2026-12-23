@@ -350,6 +350,7 @@ window.PF.DATA.CHOICES = {
 {
 "name": "Spellbreaker",
 "text": "When raging, the barbarian gains Spellbreaker as a bonus feat. A barbarian must have the disruptive rage power and be at least 12th level to select this rage power.",
+"lvl": 12,
 "src": "APG"
 },
 {
@@ -367,6 +368,7 @@ window.PF.DATA.CHOICES = {
 {
 "name": "Spirit Totem, Greater",
 "text": "While raging, the spirits that surround the barbarian become dangerous to any enemy adjacent to the barbarian. Living enemies adjacent to the barbarian at the start of her turn take 1d8 points of negative energy damage. In addition, the spirit wisps can now attack foes that are up to 15 feet away from the barbarian and the slam attack deals 1d6 points of negative energy damage. A barbarian must have the spirit totem rage power and be at least 10th level to select this rage power.",
+"lvl": 10,
 "src": "APG"
 },
 {

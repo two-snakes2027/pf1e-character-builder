@@ -86,7 +86,7 @@
     { name: 'Sai', cat: 'exotic', hand: 'light', c: 1, dmg: '1d4', cr: 20, cm: 2, rng: 10, w: 1, t: 'B', sp: ['disarm', 'monk'] },
     { name: 'Siangham', cat: 'exotic', hand: 'light', c: 3, dmg: '1d6', cr: 20, cm: 2, rng: 0, w: 1, t: 'P', sp: ['monk'] },
     { name: 'Sword, bastard', cat: 'exotic', hand: 'one', c: 35, dmg: '1d10', cr: 19, cm: 2, rng: 0, w: 6, t: 'S', sp: ['martial if two-handed'] },
-    { name: 'Waraxe, dwarven', cat: 'exotic', hand: 'one', c: 30, dmg: '1d10', cr: 20, cm: 3, rng: 0, w: 8, t: 'S', sp: [] },
+    { name: 'Waraxe, dwarven', cat: 'exotic', hand: 'one', c: 30, dmg: '1d10', cr: 20, cm: 3, rng: 0, w: 8, t: 'S', sp: ['martial if two-handed'] },
     { name: 'Whip', cat: 'exotic', hand: 'one', c: 1, dmg: '1d3', cr: 20, cm: 2, rng: 0, w: 2, t: 'S', sp: ['reach', 'nonlethal', 'disarm', 'trip'] },
     { name: 'Chain, spiked', cat: 'exotic', hand: 'two', c: 25, dmg: '2d4', cr: 20, cm: 2, rng: 0, w: 10, t: 'P', sp: ['disarm', 'trip', 'finesse'] },
     { name: 'Curve blade, elven', cat: 'exotic', hand: 'two', c: 80, dmg: '1d10', cr: 18, cm: 2, rng: 0, w: 7, t: 'S', sp: ['finesse'] },

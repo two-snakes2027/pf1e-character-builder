@@ -36,7 +36,7 @@
     { name: 'Endurance', src: 'CRB', type: 'general', pre: {}, benefit: '+4 on checks to resist nonlethal damage, exhaustion, and forced marches. Sleep in light or medium armor without fatigue.' },
     { name: 'Diehard', src: 'CRB', type: 'general', pre: { feats: ['Endurance'] }, benefit: 'Remain conscious and staggered while below 0 hp instead of dying.' },
     { name: 'Run', src: 'CRB', type: 'general', pre: {}, benefit: 'Run at 5x speed (4x in heavy armor); keep DEX to AC while running; +4 on Acrobatics to jump with a running start.' },
-    { name: 'Fleet', src: 'CRB', type: 'general', pre: {}, multi: true, benefit: '+5 ft. speed when in no or light armor and unencumbered.', eff: { speed: 5 } },
+    { name: 'Fleet', src: 'CRB', type: 'general', pre: {}, multi: true, benefit: '+5 ft. speed when in no or light armor and unencumbered.', eff: { speed: 5, lightOnly: true } },
     { name: 'Nimble Moves', src: 'CRB', type: 'general', pre: { ab: { dex: 13 } }, benefit: 'Ignore 5 ft. of difficult terrain each round as if it were normal.' },
     { name: 'Acrobatic Steps', src: 'CRB', type: 'general', pre: { ab: { dex: 15 }, feats: ['Nimble Moves'] }, benefit: 'Ignore 20 ft. of difficult terrain each round.' },
     { name: 'Leadership', src: 'CRB', type: 'general', pre: { lvl: 7 }, benefit: 'Attract a cohort and followers based on your Leadership score.' },

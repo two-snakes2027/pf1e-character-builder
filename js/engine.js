@@ -171,6 +171,29 @@
   E.armorDef = function (ch) { return D.ARMOR.find(function (a) { return a.name === ch.armor; }) || D.ARMOR[0]; };
   E.shieldDef = function (ch) { return D.SHIELDS.find(function (s) { return s.name === ch.shield; }) || D.SHIELDS[0]; };
 
+  /* A class that grants it, or the feat. */
+  E.armorProficient = function (ch, def) {
+    if (def.type === 'none') return true;
+    const feat = 'Armor Proficiency, ' + def.type.charAt(0).toUpperCase() + def.type.slice(1);
+    return E.hasFeat(ch, feat) || E.classProficiency(ch, feat);
+  };
+  E.shieldProficient = function (ch, def) {
+    if (def.type === 'none') return true;
+    const feat = def.name === 'Shield, tower' ? 'Tower Shield Proficiency' : 'Shield Proficiency';
+    return E.hasFeat(ch, feat) || E.classProficiency(ch, feat);
+  };
+
+  /* What the worn gear takes off attack rolls: the check penalty of anything the character is not
+     proficient with, and a tower shield's own -2, which applies to anyone. */
+  E.gearAttackPenalty = function (ch) {
+    const armor = E.armorDef(ch), shield = E.shieldDef(ch);
+    let n = 0;
+    if (!E.armorProficient(ch, armor)) n += Math.min(0, (armor.acp || 0) + (ch.armorMw ? 1 : 0));
+    if (!E.shieldProficient(ch, shield)) n += Math.min(0, (shield.acp || 0) + (ch.shieldMw ? 1 : 0));
+    if (shield.name === 'Shield, tower') n -= 2;
+    return n;
+  };
+
   E.magicEffectTotal = function (ch, key) {
     let best = 0;
     (ch.magic || []).forEach(function (mi) {
@@ -267,6 +290,9 @@
     d.ac.touch = 10 + dexToAc + deflect + dodge + monkAc + (ch.acMisc.misc || 0);
     /* Flat-footed loses a Dexterity bonus, never a Dexterity penalty (CRB p.567). */
     d.ac.flatFooted = 10 + armorBonus + shieldBonus + Math.min(0, dexToAc) + natural + deflect + (ch.acMisc.misc || 0);
+    /* Uncanny dodge keeps the Dexterity bonus, and dodge bonuses are lost only along with it. */
+    d.uncanny = E.uncannyDodge(ch);
+    if (d.uncanny) d.ac.flatFooted = d.ac.total;
 
     /* --- armor check penalty & arcane spell failure --- */
     /* Armor and shield check penalties stack with each other. Encumbrance does NOT stack
@@ -300,7 +326,10 @@
     }
     (ch.feats || []).forEach(function (f) {
       const def = D.FEAT_BY_NAME[f.name];
-      if (def && def.eff && def.eff.speed) speed += def.eff.speed;
+      if (!def || !def.eff || !def.eff.speed) return;
+      /* Fleet: no or light armor, and not slowed by a load. */
+      if (def.eff.lightOnly && !((armor.type === 'none' || armor.type === 'light') && d.loadLevel === 'light')) return;
+      speed += def.eff.speed;
     });
     speed += E.magicEffectTotal(ch, 'speed') + (ch.speedMisc || 0);
     d.speed = speed;
@@ -309,7 +338,8 @@
     /* --- CMB / CMD --- */
     const agile = E.hasFeat(ch, 'Agile Maneuvers');
     const cmbAbility = agile ? mods.dex : mods.str;
-    d.cmb = d.babBase + cmbAbility + (ch.cmbMisc || 0);
+    d.attackPenalty = E.gearAttackPenalty(ch);   /* a combat maneuver is an attack roll too */
+    d.cmb = d.babBase + cmbAbility + d.attackPenalty + (ch.cmbMisc || 0);
     d.cmd = 10 + d.babBase + mods.str + mods.dex + deflect + dodge + (ch.cmdMisc || 0);
 
     /* --- hit points --- */
@@ -317,8 +347,8 @@
 
     /* --- attack routine --- */
     d.attackSeq = E.attackSequence(d.babBase);
-    d.melee = d.babBase + mods.str;
-    d.ranged = d.babBase + mods.dex;
+    d.melee = d.babBase + mods.str + d.attackPenalty;
+    d.ranged = d.babBase + mods.dex + d.attackPenalty;
 
     /* --- weapons --- */
     d.weapons = (ch.weapons || []).map(function (w) { return E.weaponLine(ch, w, d); });
@@ -641,9 +671,40 @@
     element: { bloodline: 'Elemental', options: ELEMENTS }
   };
 
+  /* Picks that may be taken more than once, by list: the most times, or 0 for no set number.
+     Every other pick is once only. */
+  const REPEATABLE = {
+    ragePower: { 'Swift Foot': 3, 'Increased Damage Reduction': 3, 'Energy Resistance': 0 }
+  };
+
+  /* A pick that needs another from the same list first. Kept here because js/data/choices.js is
+     generated, and says this only in prose. */
+  const NEEDS = {
+    ragePower: {
+      'Beast Totem': 'Beast Totem, Lesser', 'Beast Totem, Greater': 'Beast Totem',
+      'Brawler, Greater': 'Brawler',
+      'Chaos Totem': 'Chaos Totem, Lesser', 'Chaos Totem, Greater': 'Chaos Totem',
+      'Disruptive': 'Superstition',
+      'Elemental Rage': 'Elemental Rage, Lesser', 'Elemental Rage, Greater': 'Elemental Rage',
+      'Energy Absorption': 'Energy Resistance, Greater', 'Energy Resistance, Greater': 'Energy Resistance',
+      'Ferocious Mount, Greater': 'Ferocious Mount', 'Ferocious Trample': 'Ferocious Mount',
+      'Ferocious Trample, Greater': 'Ferocious Trample',
+      'Fiend Totem': 'Fiend Totem, Lesser', 'Fiend Totem, Greater': 'Fiend Totem',
+      'Hurling': 'Hurling, Lesser', 'Hurling Charge': 'Hurling, Lesser', 'Hurling, Greater': 'Hurling',
+      'Inspire Ferocity': 'Reckless Abandon', 'Night Vision': 'Low-Light Vision',
+      'Overbearing Onslaught': 'Overbearing Advance', 'Spellbreaker': 'Disruptive',
+      'Spirit Steed': 'Ferocious Mount',
+      'Spirit Totem': 'Spirit Totem, Lesser', 'Spirit Totem, Greater': 'Spirit Totem',
+      'Terrifying Howl': 'Intimidating Glare', 'Witch Hunter': 'Superstition'
+    }
+  };
+  E.CHOICE_NEEDS = NEEDS;
+  E.CHOICE_REPEATABLE = REPEATABLE;
+
   /* [feat, class, list, class level the list opens at]: each copy of the feat adds one pick. */
   const FEAT_CHOICES = [
-    ['Extra Discovery', 'Alchemist', 'discovery', 2]
+    ['Extra Discovery', 'Alchemist', 'discovery', 2],
+    ['Extra Rage Power', 'Barbarian', 'ragePower', 2]
   ];
 
   /* Every choice this character's class levels entitle them to, filled or not. */
@@ -715,13 +776,17 @@
     atk += trained;
 
     /* Proficiency */
-    const prof = E.isProficient(ch, def);
+    const prof = E.isProficient(ch, def, w);
     if (!prof) atk -= 4;
+    atk += d.attackPenalty || 0;
 
     /* Damage */
     let dmgBonus = enh + trained;
     if (ranged) {
       if (/composite|sling/i.test(def.name)) dmgBonus += mods.str;
+      else if (def.dmg !== '—' && (D.WEAPON_GROUPS.Thrown || []).indexOf(def.name) >= 0) {
+        dmgBonus += w.offHand && mods.str > 0 ? Math.floor(mods.str / 2) : mods.str;
+      }
     } else if (w.hands === 'two' || def.hand === 'two') {
       dmgBonus += Math.floor(mods.str * 1.5);
     } else if (w.offHand) {
@@ -767,13 +832,16 @@
     return has ? Math.floor((lv - 1) / 4) : 0;
   };
 
-  E.isProficient = function (ch, def) {
+  E.isProficient = function (ch, def, w) {
     if (def.cat === 'custom' || def.cat === 'unarmed') return true;
+    /* A bastard sword or dwarven waraxe held in two hands is a martial weapon. */
+    const inTwo = !!w && w.hands === 'two' && (def.sp || []).indexOf('martial if two-handed') >= 0;
+    const cat = inTwo ? 'martial' : def.cat;
     const classes = (ch.levels || []).map(function (l) { return D.CLASS_BY_NAME[l.cls]; }).filter(Boolean);
     for (const c of classes) {
       const wl = (c.prof && c.prof.weapons) || [];
-      if (wl.indexOf('martial') >= 0 && (def.cat === 'simple' || def.cat === 'martial')) return true;
-      if (wl.indexOf('simple') >= 0 && def.cat === 'simple') return true;
+      if (wl.indexOf('martial') >= 0 && (cat === 'simple' || cat === 'martial')) return true;
+      if (wl.indexOf('simple') >= 0 && cat === 'simple') return true;
       for (const entry of wl) {
         if (def.name.toLowerCase().indexOf(entry.toLowerCase()) >= 0) return true;
       }
@@ -854,6 +922,8 @@
       };
       if (pairs[f.name]) pairs[f.name].forEach(function (s) { featBonus[s] = (featBonus[s] || 0) + 2; });
     });
+
+    if (E.hasFeat(ch, 'Intimidating Prowess')) featBonus.Intimidate = (featBonus.Intimidate || 0) + mods.str;
 
     const featureBonus = {};
     if (E.classLevel(ch, 'Druid') >= 1) {                 /* Nature Sense */
@@ -1077,8 +1147,17 @@
     slots.forEach(function (s) {
       if (!s.value) return;
       const k = s.cls + '|' + s.list + '|' + s.value;
-      if (taken[k]) warn('warn', 'Class', s.label + ': ' + s.value + ' is chosen twice.');
-      taken[k] = true;
+      taken[k] = (taken[k] || 0) + 1;
+      const limit = (REPEATABLE[s.list] || {})[s.value];
+      if (limit === undefined) {
+        if (taken[k] === 2) warn('warn', 'Class', s.label + ': ' + s.value + ' is chosen twice.');
+      } else if (limit && taken[k] === limit + 1) {
+        warn('warn', 'Class', s.label + ': ' + s.value + ' can be taken ' + limit + ' times at most.');
+      }
+      const needs = (NEEDS[s.list] || {})[s.value];
+      if (needs && !slots.some(function (o) { return o.list === s.list && o.value === needs; })) {
+        warn('warn', 'Class', s.value + ' needs ' + needs + ' first.');
+      }
       if (!s.option) warn('warn', 'Class', s.label + ': ' + s.value + ' is not on the list for this character.');
       else if (s.option.lvl && s.classLevel < s.option.lvl) {
         warn('warn', 'Class', s.value + ' needs ' + s.cls + ' level ' + s.option.lvl + '.');
@@ -1114,16 +1193,14 @@
     d.weapons.forEach(function (w) {
       if (!w.proficient) warn('warn', 'Weapons', w.baseName + ': not proficient — the -4 penalty is already in the attack bonus shown.');
     });
-    const armor = E.armorDef(ch);
-    if (armor.type !== 'none') {
-      const ok = (ch.levels || []).some(function (l) {
-        const c = D.CLASS_BY_NAME[l.cls];
-        if (!c) return false;
-        const al = (c.prof && c.prof.armor) || [];
-        return al.indexOf('all') >= 0 || al.some(function (x) { return x.indexOf(armor.type) === 0; });
-      }) || E.hasFeat(ch, 'Armor Proficiency, ' + armor.type.charAt(0).toUpperCase() + armor.type.slice(1));
-      if (!ok) warn('warn', 'Armor', 'Not proficient with ' + armor.type + ' armor — the armor check penalty also applies to attack rolls.');
+    const armor = E.armorDef(ch), shield = E.shieldDef(ch);
+    if (!E.armorProficient(ch, armor)) {
+      warn('warn', 'Armor', 'Not proficient with ' + armor.type + ' armor — the armor check penalty also applies to attack rolls.');
     }
+    if (!E.shieldProficient(ch, shield)) {
+      warn('warn', 'Armor', 'Not proficient with this shield — its armor check penalty also applies to attack rolls.');
+    }
+    if (shield.name === 'Shield, tower') warn('info', 'Armor', 'Tower shield: -2 on attack rolls, already in the numbers shown.');
     if (d.asf > 0) {
       const arcane = (ch.levels || []).some(function (l) {
         const c = D.CLASS_BY_NAME[l.cls];
@@ -1255,6 +1332,10 @@
     });
   };
 
+  /* Barbarian 2 and Rogue 4. */
+  E.uncannyDodge = function (ch) { return hasFeature(ch, /^Uncanny Dodge$/); };
+  E.flatCmd = function (d) { return d.cmd - (d.uncanny ? 0 : Math.max(0, d.mods.dex)); };
+
   /* "Fighter level 4th." and its like. */
   const levelPrereq = function (text) {
     const m = /^Fighter level (\d+)(?:st|nd|rd|th)\.$/.exec(text);
@@ -1264,7 +1345,14 @@
     };
   };
 
+  const rage = function (ch) { return hasFeature(ch, /^Rage$/) ? '' : 'needs the rage class feature.'; };
+
   const TEXT_PREREQS = {
+    'Rage class feature.': rage,
+    'rage class feature': rage,
+    'Rage power class feature.': function (ch) {
+      return hasFeature(ch, /^Rage Power$/) ? '' : 'needs the rage power class feature.';
+    },
     'Bomb class feature.': function (ch) {
       return hasFeature(ch, /^Bomb$/) ? '' : 'needs the bomb class feature.';
     },

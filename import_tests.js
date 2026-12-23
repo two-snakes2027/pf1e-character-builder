@@ -421,6 +421,11 @@ const FIXTURE = {
   eq('waterskin is not a weapon', I.matchWeapon('waterskin'), null);
   eq('"balanced" is not a lance', I.matchWeapon('plain balanced knife'), null);
   eq('a plural still matches', I.matchWeapon('two daggers'), 'Dagger');
+  eq('"hand axe" is a handaxe', I.matchWeapon('hand axe'), 'Handaxe');
+  eq('other joined names', [I.matchWeapon('a great axe'), I.matchWeapon('short bow'), I.matchWeapon('great-sword'),
+    I.matchWeapon('war hammer'), I.matchWeapon('quarter staff')], ['Greataxe', 'Shortbow', 'Greatsword', 'Warhammer', 'Quarterstaff']);
+  eq('a short sword stays a short sword', I.matchWeapon('short sword'), 'Sword, short');
+  eq('a hunting knife is still gear', I.matchWeapon('bone-handled hunting knife'), null);
   const made = I.toCharacter({ charData: { name: 'T', cls: 'Rogue', inv: [{ name: 'bone-handled dagger' }] } });
   const bare = I.describeImport(made);
   ok('no Arduin is claimed when there is none',

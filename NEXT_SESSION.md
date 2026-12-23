@@ -3,6 +3,10 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **Laaar (Barbarian) run, 2026-12-23: twelve faults fixed, committed and DEPLOYED. Live build is
+> `ba54565280d7`.** Not pushed. Details and what was left alone (class weapon proficiency by name is
+> the next one worth fixing): the top entry of `CHANGES.md`.
+
 > **Brock (Alchemist) and Testikles (Fighter) runs, 2026-12-23: fixed and DEPLOYED. Live build is
 > `680d58a92da6`.** Seven Brock faults and eight Testikles faults, the top two entries of
 > `CHANGES.md`. All suites pass: 143 engine, 417 import, 86 server, 130 class table, 19 drafts,

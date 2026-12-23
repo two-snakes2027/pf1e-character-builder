@@ -412,6 +412,10 @@
       const parts = w.name.toLowerCase().split(',').map(function (p) { return p.trim(); });
       const forms = [w.name.toLowerCase()];
       if (parts.length === 2) forms.push(parts[1] + ' ' + parts[0]);
+      /* a joined name is also written as two words: "hand axe", "great-sword" */
+      const joined = /^(hand|great|battle|long|short|war|quarter|morning)(axe|sword|bow|spear|hammer|staff|star|club)$/
+        .exec(w.name.toLowerCase());
+      if (joined) forms.push(joined[1] + ' ' + joined[2], joined[1] + '-' + joined[2]);
       forms.forEach(function (f) {
         if (f.length > 3 && wholeWords(n, f) && f.length > bestLen) { best = w.name; bestLen = f.length; }
       });

@@ -346,6 +346,106 @@ eq('greater adds another', shielded('Shield, heavy steel', ['Shield Focus', 'Gre
   [held[0] + 2, held[1], held[2] + 2]);
 eq('Dodge still counts', shielded('None', ['Dodge']), [bare[0] + 1, bare[1] + 1, bare[2]]);
 
+/* ---- Barbarian run (Laaar), 2026-12-23 ---- */
+(function () {
+  const barb = function (n, over) {
+    const c = fresh([{ cls: 'Barbarian', n: n }]);
+    c.abilities.base = { str: 16, dex: 14, con: 14, int: 10, wis: 10, cha: 10 };
+    return Object.assign(c, over || {});
+  };
+  const warns = function (c, re) {
+    return E.derive(c).warnings.map(function (w) { return w.msg; }).filter(function (m) { return re.test(m); });
+  };
+
+  /* uncanny dodge */
+  let d = E.derive(barb(2, { armor: 'Chain shirt' }));
+  eq('uncanny dodge keeps DEX flat-footed', [d.ac.total, d.ac.flatFooted], [16, 16]);
+  eq('and in flat CMD', E.flatCmd ? E.flatCmd(d) : null, d.cmd);
+  d = E.derive(barb(1, { armor: 'Chain shirt' }));
+  eq('a 1st level Barbarian has none yet', [d.ac.flatFooted, E.flatCmd ? E.flatCmd(d) : null], [14, d.cmd - 2]);
+  const dodger = barb(2); dodger.feats = [{ name: 'Dodge' }];
+  d = E.derive(dodger);
+  eq('dodge bonuses stay with DEX', d.ac.flatFooted, 13);
+  eq('Rogue 4 has it too', E.derive(Object.assign(fresh([{ cls: 'Rogue', n: 4 }]),
+    { abilities: barb(1).abilities })).ac.flatFooted, 12);
+
+  /* Extra Rage Power and the three rage prerequisites */
+  const extra = barb(2);
+  extra.feats = [{ name: 'Extra Rage Power' }, { name: 'Extra Rage' }, { name: 'Raging Vitality' }];
+  extra.abilities.base.con = 15;
+  eq('Extra Rage Power adds a pick', E.choiceSlots(extra).filter(function (s) { return s.list === 'ragePower'; }).length, 2);
+  eq('rage prerequisites are settled', warns(extra, /check by hand/), []);
+  extra.levels = [{ cls: 'Barbarian', n: 1 }];
+  eq('rage power feat wants Barbarian 2', warns(extra, /rage power class feature/i).length, 1);
+  eq('rage is there at 1st', warns(extra, /needs the rage class feature/), []);
+
+  /* repeats */
+  const picks = function (n, names) {
+    const c = barb(n); c.choices = {};
+    names.forEach(function (v, i) { c.choices['Barbarian|ragePower|' + (2 * i + 2) + '|0'] = v; });
+    return c;
+  };
+  eq('Swift Foot three times is legal', warns(picks(6, ['Swift Foot', 'Swift Foot', 'Swift Foot']), /Swift Foot/), []);
+  const four = picks(6, ['Swift Foot', 'Swift Foot', 'Swift Foot']);
+  four.feats = [{ name: 'Extra Rage Power' }]; four.choices['Barbarian|ragePower|feat|0'] = 'Swift Foot';
+  eq('a fourth is not', warns(four, /3 times at most/).length, 1);
+  eq('Superstition twice still warns', warns(picks(4, ['Superstition', 'Superstition']), /chosen twice/).length, 1);
+
+  /* chains and levels */
+  eq('a totem needs its lesser', warns(picks(6, ['Beast Totem']), /needs Beast Totem, Lesser/).length, 1);
+  eq('and is quiet with it', warns(picks(6, ['Beast Totem, Lesser', 'Superstition', 'Beast Totem']), /first\./), []);
+  eq('Witch Hunter needs Superstition', warns(picks(2, ['Witch Hunter']), /needs Superstition/).length, 1);
+  eq('Spellbreaker is 12th', warns(picks(6, ['Spellbreaker']), /level 12/).length, 1);
+  eq('Greater Spirit Totem is 10th', warns(picks(6, ['Spirit Totem, Greater']), /level 10/).length, 1);
+  const names = D.CHOICES.ragePower.map(function (o) { return o.name; });
+  Object.keys(E.CHOICE_NEEDS ? E.CHOICE_NEEDS.ragePower : { missing: 'table' }).forEach(function (k) {
+    eq('chain names are on the list: ' + k, [names.indexOf(k) >= 0, names.indexOf((E.CHOICE_NEEDS || { ragePower: {} }).ragePower[k]) >= 0], [true, true]);
+  });
+
+  /* gear without proficiency */
+  const atk = function (c) { const x = E.derive(c); return [x.melee, x.ranged, x.cmb, x.weapons[0].attack]; };
+  const axe = [{ name: 'Greataxe' }];
+  const bare = atk(barb(4, { weapons: axe }));
+  const less = function (n) { return bare.map(function (v) { return v - n; }); };
+  eq('full plate without proficiency', atk(barb(4, { weapons: axe, armor: 'Full plate' })), less(6));
+  eq('masterwork eases it by 1', atk(barb(4, { weapons: axe, armor: 'Full plate', armorMw: true })), less(5));
+  const trained = barb(4, { weapons: axe, armor: 'Full plate' }); trained.feats = [{ name: 'Armor Proficiency, Heavy' }];
+  eq('the feat removes it', atk(trained), bare);
+  eq('medium armor costs a Barbarian nothing', atk(barb(4, { weapons: axe, armor: 'Breastplate' })), bare);
+  eq('tower shield: -10 untrained and its own -2', atk(barb(4, { weapons: axe, shield: 'Shield, tower' })), less(12));
+  eq('tower shield is warned', warns(barb(4, { shield: 'Shield, tower' }), /Not proficient with this shield/).length, 1);
+  const fighter = fresh([{ cls: 'Fighter', n: 4 }]); fighter.shield = 'Shield, tower'; fighter.weapons = axe;
+  d = E.derive(fighter);
+  eq('a Fighter only takes the -2', d.melee, d.babBase + d.mods.str - 2);
+  eq('a Druid may carry a wooden shield', warns(Object.assign(fresh([{ cls: 'Druid', n: 1 }]),
+    { shield: 'Shield, heavy wooden' }), /Not proficient/), []);
+
+  /* thrown weapons; STR is 18 here, the 16 above plus the blank sheet's +2 */
+  const dmg = function (w, over) { return E.derive(barb(1, Object.assign({ weapons: [w] }, over || {}))).weapons[0].damage; };
+  eq('a javelin adds STR', dmg({ name: 'Javelin' }), '1d6 +4');
+  eq('half in the off hand', dmg({ name: 'Dart', offHand: true }), '1d4 +2');
+  eq('a longbow still does not', dmg({ name: 'Longbow' }), '1d8');
+  eq('a composite bow adds it once', dmg({ name: 'Longbow, composite' }), '1d8 +4');
+  eq('a sling adds it once', dmg({ name: 'Sling' }), '1d4 +4');
+
+  /* two hands */
+  const prof = function (name, hands) { return E.derive(barb(1, { weapons: [{ name: name, hands: hands }] })).weapons[0].proficient; };
+  eq('bastard sword', [prof('Sword, bastard', 'one'), prof('Sword, bastard', 'two')], [false, true]);
+  eq('dwarven waraxe', [prof('Waraxe, dwarven', 'one'), prof('Waraxe, dwarven', 'two')], [false, true]);
+  eq('two hands do not teach a Wizard', E.derive(Object.assign(fresh([{ cls: 'Wizard', n: 1 }]),
+    { weapons: [{ name: 'Sword, bastard', hands: 'two' }] })).weapons[0].proficient, false);
+
+  /* Fleet */
+  const fleet = function (over) { const c = barb(1, over); c.feats = [{ name: 'Fleet' }]; return E.derive(c).speed; };
+  eq('Fleet unarmored and light', [fleet({}), fleet({ armor: 'Chain shirt' })], [45, 45]);
+  eq('not in medium or heavy', [fleet({ armor: 'Breastplate' }), fleet({ armor: 'Full plate' })], [30, 20]);
+  eq('not under a load', fleet({ items: [{ name: 'stones', qty: 1, w: 150 }] }), 30);
+
+  /* Intimidating Prowess */
+  const loud = barb(1); loud.feats = [{ name: 'Intimidating Prowess' }];
+  eq('Intimidating Prowess adds STR', E.derive(loud).skills.filter(function (s) { return s.name === 'Intimidate'; })[0].total, 4);
+})();
+
 console.log('\nLevel-up tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));
 console.log('  pass ' + pass + '   fail ' + fails.length);
 fails.forEach(function (f, i) { console.log('  ' + (i + 1) + '. ' + f); });

@@ -70,7 +70,7 @@ def cut(s, n=600):
 def option(name, body, **more):
     name = re.sub(r'\*+$', '', name).strip()
     o = {'name': name, 'text': cut(body)}
-    m = re.search(r'must be at least (\d+)(?:st|nd|rd|th) level', body)
+    m = re.search(r'(?:must|and) be at least (\d+)(?:st|nd|rd|th) level', body)
     if m:
         o['lvl'] = int(m.group(1))
     o.update(more)
