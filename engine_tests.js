@@ -99,16 +99,16 @@ function mk(over) {
 
 /* ============================================================ 2. FULL PLATE + SHIELD
    Full plate (+9, maxDex 1, ACP -7) + heavy steel shield (+2, ACP -2).
-   AC = 10 + 9 + 2 + min(DEX 2, 1) = 22. Touch = 10 + 1 = 11. Flat = 10+9+2 = 21.
+   Armor training raises max DEX to 2: AC = 10 + 9 + 2 + 2 = 23. Touch = 12. Flat = 10+9+2 = 21.
    ACP -9, but Fighter 3 armor training reduces by 1 -> -8. Speed 20. */
 (function () {
   const ch = mk({ name: 'Armored', levels: [{ cls: 'Fighter', n: 3 }], armor: 'Full plate', shield: 'Shield, heavy steel' });
   ch.abilities.base = { str: 16, dex: 14, con: 14, int: 10, wis: 12, cha: 8 };
   const d = E.derive(ch);
-  eq('Plate AC', d.ac.total, 22);
-  eq('Plate touch AC', d.ac.touch, 11);
+  eq('Plate AC: armor training raises the max DEX', d.ac.total, 23);
+  eq('Plate touch AC', d.ac.touch, 12);
   eq('Plate flat-footed AC', d.ac.flatFooted, 21);
-  eq('Plate max DEX applied', d.ac.dex, 1);
+  eq('Plate max DEX applied: 1, +1 for armor training', d.ac.dex, 2);
   eq('Plate ACP: full plate -6, heavy steel shield -2, fighter armor training +1', d.acp, -7);
   eq('Plate speed', d.speed, 20);
   eq('Plate arcane spell failure', d.asf, 50);

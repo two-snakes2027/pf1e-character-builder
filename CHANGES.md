@@ -4,6 +4,54 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-23 — Eight fixes from a level 1-7 run of Testikles (Fighter). DEPLOYED `680d58a92da6`
+
+Found by importing Testikles from a read-only copy of live data and levelling them. Sits on top of
+the Brock fixes below; the two deploy together.
+
+1. **Undo** put the old hit point block back, so damage taken since the level vanished. Undo now
+   keeps damage, temporary and nonlethal points, and takes back only what the level added. The
+   confirm box says so.
+2. **Armor Training** now raises the armor's max DEX (+1 at 3rd, +2 at 7th).
+3. **Armor Training** speed: medium armor no longer slows from 3rd, heavy from 7th. A load still does.
+4. **Weapon Training** adds to attack and damage for the chosen group (`D.WEAPON_GROUPS`).
+5. **"Fighter level N"** prerequisites are checked, not "check by hand".
+6. **Class proficiency** meets feats that ask for Shield, Tower Shield, armor or simple weapon
+   proficiency (`E.classProficiency`).
+7. **Weapon typed beside a feat** ignores case, spacing and word order ("short sword"). A blank or
+   unknown weapon is now flagged on the feat and in the rules check.
+8. **Shield Focus / Greater** added a dodge bonus with or without a shield (and Greater added
+   nothing). Now a shield bonus, only with a shield, not against touch.
+
+Three engine tests expected full plate on a 3rd-level Fighter to keep max DEX 1; corrected to 2.
+Tests: engine 143, import 417, server 86, class table 130, drafts 19, level up 126; mutation runs
+pass. Against the old code the new cases fail (24 level up, 3 engine). Re-run in a browser on a
+local copy.
+Undo: this and the Brock entry are one commit; revert it, or on the server unpack
+`/opt/pf1cb/backups/pre-brock-testikles_20261223_195148.tar.gz`. No restart needed.
+
+## 2026-12-23 — Seven fixes from a level 1-7 run of Brock (Alchemist). DEPLOYED `680d58a92da6`
+
+Found by importing Brock Brewerman from a read-only copy of live data and levelling them.
+
+1. **Pregame quantities** were all imported as 1 (bombs x4, vials x12). Items and weapons keep them,
+   a weapon line shows "×2", a magic item carries the count in its name. Characters imported
+   before this keep 1: fix by hand or import again.
+2. **Mutagen** text said +4 natural armor; the rule is +2.
+3. **Brew Potion** is listed, and it and Throw Anything are granted (`grants` on the class): they
+   count as held, take no slot, and picking one says so.
+4. **Formula list**: 32 wrong alchemist tags removed (all cantrips, 25 others) and 9 added
+   (Shield, Detect Undead, Heroism and more), checked against Archives of Nethys, levels 1-3.
+   Level 4 tags were not checked.
+5. **Extra Discovery** adds a discovery pick.
+6. **Prerequisites** bomb, discovery and Craft (alchemy) 5 ranks are checked, not "check by hand".
+7. **Current HP** that was typed follows the maximum whatever moves it, not only Level up.
+   `hp.currentOf` records the maximum it was measured against.
+
+Tests: level up 90, import 417, the rest unchanged; mutation runs pass. Against the old code the
+new cases fail (18 level up, 4 import). Re-run in a browser on a local copy.
+Undo: with the entry above (one commit, one server backup).
+
 ## 2026-12-23 — Nine fixes from a level 1-7 run of Hakim (Druid). DEPLOYED `a01927ea126f`
 
 Found by importing Hakim from a read-only copy of live data and levelling them.

@@ -194,6 +194,158 @@ eq('a typed current total rises with the level', hurt(), before);
 ch = druid(1); E.levelUp(ch, { cls: 'Druid' });
 eq('a blank one stays blank', ch.hp.current, null);
 
+/* ---- Alchemist (2026-12-23, found levelling Brock) ---- */
+const alch = function (n) { const c = fresh([{ cls: 'Alchemist', n: n }]); c.abilities.base.int = 16; return c; };
+const feature = function (name) { return D.CLASS_BY_NAME.Alchemist.features.filter(function (f) { return f.name === name; })[0]; };
+eq('mutagen gives +2 natural armor', /\+2 natural armor/.test(feature('Mutagen').text), true);
+eq('Brew Potion is a listed feature', !!feature('Brew Potion'), true);
+eq('and counts as a feat held', [E.hasFeat(alch(1), 'Brew Potion'), E.hasFeat(alch(1), 'Throw Anything')], [true, true]);
+eq('taking no slot', E.featsEarned(alch(1)), 2);
+eq('not for another class', E.hasFeat(druid(3), 'Brew Potion'), false);
+eq('picking it again is named', problems(alch(1), 'Brew Potion'), ['is already a free Alchemist feat, so it needs no slot.']);
+eq('a druid still needs caster level for it', problems(druid(1), 'Brew Potion'), ['needs caster level 3 (highest is 1).']);
+
+const onList = function (n) { const s = D.SPELL_BY_NAME[n]; return s && s.lv.A !== undefined ? s.lv.A : null; };
+eq('no alchemist cantrips', D.SPELLS.filter(function (s) { return s.lv.A === 0; }).map(function (s) { return s.name; }), []);
+eq('spells that are not formulae', ['Burning Hands', 'Grease', 'Web', 'Scorching Ray', 'Dispel Magic', 'Slow'].map(onList),
+  [null, null, null, null, null, null]);
+eq('formulae that were missing', ['Shield', 'Detect Undead', 'Detect Thoughts', 'Undetectable Alignment', 'Heroism', 'Rage',
+  'Remove Curse', 'Remove Disease', 'Remove Blindness/Deafness'].map(onList), [1, 1, 2, 2, 3, 3, 3, 3, 3]);
+eq('the others stay', ['Cure Light Wounds', 'Barkskin', 'Haste'].map(onList), [1, 2, 3]);
+
+const discoveries = function (c) { return E.choiceSlots(c).filter(function (s) { return s.list === 'discovery'; }); };
+ch = alch(5); eq('two discoveries at 5th', discoveries(ch).length, 2);
+ch.feats = [{ name: 'Extra Discovery', choice: '' }];
+eq('Extra Discovery adds a pick', discoveries(ch).map(function (s) { return s.key; }),
+  ['Alchemist|discovery|2|0', 'Alchemist|discovery|4|0', 'Alchemist|discovery|feat|0']);
+ch.feats.push({ name: 'Extra Discovery', choice: '' });
+eq('once per copy', discoveries(ch).length, 4);
+ch = alch(1); ch.feats = [{ name: 'Extra Discovery', choice: '' }];
+eq('none before the class has discoveries', discoveries(ch).length, 0);
+eq('and the feat says why', problems(ch, 'Extra Discovery'), ['needs the discovery class feature.']);
+eq('Extra Discovery is met at 2nd', problems(alch(2), 'Extra Discovery'), []);
+eq('Extra Bombs is met', problems(alch(1), 'Extra Bombs'), []);
+eq('and not without bombs', problems(druid(3), 'Extra Bombs'), ['needs the bomb class feature.']);
+ch = alch(5); ch.skills.Craft = { ranks: 5 };
+eq('Master Alchemist is met with 5 Craft ranks', problems(ch, 'Master Alchemist'), []);
+ch.skills.Craft.ranks = 4;
+eq('and counts them', problems(ch, 'Master Alchemist'), ['needs 5 rank(s) in Craft (has 4).']);
+
+/* a typed current total is damage taken, whatever moves the maximum */
+const follow = function (c) { E.followMaxHp(c, E.derive(c).hp.max); return E.derive(c).hp.max - c.hp.current; };
+ch = alch(7); ch.hp.current = 30; const dmg = follow(ch); const max0 = E.derive(ch).hp.max;
+ch.magic = [{ name: 'Belt of Mighty Constitution +2' }];
+eq('a CON item raises the maximum', E.derive(ch).hp.max - max0, 7);
+eq('and current follows it', follow(ch), dmg);
+eq('once only', follow(ch), dmg);
+ch.magic = []; eq('taking it off gives it back', [follow(ch), ch.hp.current], [dmg, 30]);
+E.levelUp(ch, { cls: 'Rogue' }); eq('a level does not move it twice', E.derive(ch).hp.max - ch.hp.current, dmg);
+E.undoLevel(ch); eq('undo restores the total', [ch.hp.current, follow(ch)], [30, dmg]);
+ch = alch(3); ch.hp.current = null; eq('a blank total is left blank', [E.followMaxHp(ch, 40), ch.hp.current], [false, null]);
+ch = alch(3); ch.hp.current = 9; E.followMaxHp(ch, 40);
+eq('an older record is measured, not moved', [ch.hp.current, ch.hp.currentOf], [9, 40]);
+
+/* ---- Fighter (2026-12-23, found levelling Testikles) ---- */
+const fighter = function (n) {
+  const c = fresh([{ cls: 'Fighter', n: n }]);
+  c.abilities.base.str = 16; c.abilities.base.dex = 16; c.abilities.base.con = 14;
+  return c;
+};
+const sheet = function (c) { return E.derive(c); };
+
+/* undo keeps what has happened to the character since the level was taken */
+ch = fighter(6); E.levelUp(ch, { cls: 'Fighter', favored: 'hp' });
+ch.hp.current = sheet(ch).hp.max - 10; ch.hp.currentOf = sheet(ch).hp.max;
+ch.hp.temp = 4; ch.hp.nonlethal = 3;
+E.undoLevel(ch);
+eq('undo keeps the damage', sheet(ch).hp.max - ch.hp.current, 10);
+eq('and temporary and nonlethal', [ch.hp.temp, ch.hp.nonlethal], [4, 3]);
+eq('and still takes back the favored hp', ch.hp.favoredHp, 0);
+ch = fighter(1); ch.hp.current = 5; E.followMaxHp(ch, sheet(ch).hp.max);
+E.levelUp(ch, { cls: 'Fighter' }); ch.hp.current = null; delete ch.hp.currentOf; E.undoLevel(ch);
+eq('healed since the level stays healed', ch.hp.current, null);
+
+/* armor training */
+const worn = function (n, armor) { const c = fighter(n); c.armor = armor; return sheet(c); };
+eq('no training at 2nd', [worn(2, 'Half-plate').ac.maxDex, worn(2, 'Breastplate').speed], [0, 20]);
+eq('max dex rises at 3rd and 7th',
+  [worn(3, 'Half-plate').ac.maxDex, worn(6, 'Half-plate').ac.maxDex, worn(7, 'Half-plate').ac.maxDex], [1, 1, 2]);
+eq('and reaches AC', worn(7, 'Half-plate').ac.dex, 2);
+eq('medium armor at full speed from 3rd', [worn(3, 'Breastplate').speed, worn(3, 'Half-plate').speed], [30, 20]);
+eq('heavy from 7th', [worn(6, 'Full plate').speed, worn(7, 'Full plate').speed], [20, 30]);
+eq('no armor, no cap', worn(7, 'None').ac.maxDex, null);
+ch = fighter(7); ch.armor = 'Breastplate'; ch.items = [{ name: 'anvil', qty: 1, w: 120 }];
+eq('a load still slows', sheet(ch).speed, 20);
+ch = fresh([{ cls: 'Barbarian', n: 2 }]); ch.armor = 'Breastplate';
+eq('a barbarian keeps fast movement in medium', sheet(ch).speed, 30);
+ch = fresh([{ cls: 'Cleric', n: 7 }]); ch.armor = 'Breastplate';
+eq('a cleric stays slowed', sheet(ch).speed, 20);
+
+/* weapon training */
+const armed = function (n, group, names) {
+  const c = fighter(n);
+  c.weapons = names.map(function (x) { return { name: x, qty: 1 }; });
+  if (group) c.choices = { 'Fighter|weaponTraining|5|0': group };
+  return sheet(c).weapons.map(function (w) { return [w.attack, w.damageBonus]; });
+};
+const plain = armed(5, '', ['Spear', 'Longsword', 'Shortbow']);
+eq('weapon training adds to its own group', armed(5, 'Spears', ['Spear', 'Longsword', 'Shortbow']),
+  [[plain[0][0] + 1, plain[0][1] + 1], plain[1], plain[2]]);
+eq('ranged groups too', armed(5, 'Bows', ['Shortbow'])[0], [plain[2][0] + 1, plain[2][1] + 1]);
+eq('not before 5th', armed(4, 'Spears', ['Spear']), armed(4, '', ['Spear']));
+eq('every group offered has weapons', D.CHOICES.weaponTraining.map(function (o) { return o.name; })
+  .filter(function (g) { return !((D.WEAPON_GROUPS || {})[g] || []).length; }), []);
+eq('and every one is in the weapon table', [].concat.apply([], Object.keys(D.WEAPON_GROUPS || {})
+  .map(function (g) { return D.WEAPON_GROUPS[g]; })).filter(function (n) { return !D.WEAPON_BY_NAME[n]; }), []);
+
+/* Fighter level prerequisites */
+ch = fighter(4); ch.feats = [{ name: 'Weapon Focus', choice: 'Spear' }];
+eq('fighter level 4 is checked', problems(ch, 'Weapon Specialization', 'Spear'), []);
+ch = fighter(3); ch.feats = [{ name: 'Weapon Focus', choice: 'Spear' }];
+eq('and refused below it', problems(ch, 'Weapon Specialization', 'Spear'), ['needs Fighter level 4 (is 3).']);
+eq('6th', [problems(fighter(6), 'Disruptive'), problems(fighter(5), 'Disruptive')],
+  [[], ['needs Fighter level 6 (is 5).']]);
+
+/* class proficiency counts as the proficiency feat */
+eq('a fighter has Shield Proficiency', problems(fighter(1), 'Shield Focus'), []);
+eq('and tower shields, and armor', [problems(fighter(1), 'Tower Shield Proficiency'),
+  problems(fighter(1), 'Armor Proficiency, Heavy')], [[], []]);
+eq('a wizard does not', problems(fresh([{ cls: 'Wizard', n: 3 }]), 'Shield Focus'),
+  ['needs the Shield Proficiency feat.']);
+eq('a cleric has no tower shields', problems(fresh([{ cls: 'Cleric', n: 3 }]), 'Tower Shield Proficiency'), []);
+
+/* the weapon typed beside Weapon Focus */
+const focused = function (choice) {
+  const c = fighter(4); c.weapons = [{ name: 'Spear', qty: 1 }, { name: 'Sword, short', qty: 1 }];
+  c.feats = [{ name: 'Weapon Focus', choice: choice }, { name: 'Weapon Specialization', choice: choice }];
+  return c;
+};
+const hit = function (choice, i) { const w = sheet(focused(choice)).weapons[i]; return [w.attack, w.damageBonus]; };
+eq('case and spaces do not matter', [hit('spear', 0), hit(' SPEAR ', 0)], [hit('Spear', 0), hit('Spear', 0)]);
+eq('either word order', [hit('short sword', 1), hit('shortsword', 1)], [hit('Sword, short', 1), hit('Sword, short', 1)]);
+eq('and it does add', [hit('spear', 0)[0] - hit('', 0)[0], hit('spear', 0)[1] - hit('', 0)[1]], [1, 2]);
+eq('spear is not shortspear', hit('shortspear', 0), hit('', 0));
+const said = function (choice) {
+  const c = focused(choice); c.feats.length = 1;
+  return E.validate(c, sheet(c)).filter(function (w) { return /adds nothing/.test(w.msg || w.text || ''); }).length;
+};
+eq('a blank or unknown weapon is pointed out', [said(''), said('pointy stick')], [1, 1]);
+eq('a real one is not', [said('spear'), said('Longbow'), said('ray')], [0, 0, 0]);
+ch = fighter(1); ch.weapons = [{ name: 'Whip', qty: 1 }]; ch.feats = [{ name: 'Exotic Weapon Proficiency', choice: 'whip' }];
+eq('proficiency by typed name too', sheet(ch).weapons[0].proficient, true);
+
+/* Shield Focus is a shield bonus: nothing without a shield, and never against touch */
+const shielded = function (shield, names) {
+  const c = fighter(8); c.shield = shield; c.feats = names.map(function (n) { return { name: n, choice: '' }; });
+  const a = sheet(c).ac; return [a.total, a.touch, a.flatFooted];
+};
+const bare = shielded('None', []), held = shielded('Shield, heavy steel', []);
+eq('no shield, no bonus', shielded('None', ['Shield Focus']), bare);
+eq('with a shield it adds 1, not to touch', shielded('Shield, heavy steel', ['Shield Focus']), [held[0] + 1, held[1], held[2] + 1]);
+eq('greater adds another', shielded('Shield, heavy steel', ['Shield Focus', 'Greater Shield Focus']),
+  [held[0] + 2, held[1], held[2] + 2]);
+eq('Dodge still counts', shielded('None', ['Dodge']), [bare[0] + 1, bare[1] + 1, bare[2]]);
+
 console.log('\nLevel-up tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));
 console.log('  pass ' + pass + '   fail ' + fails.length);
 fails.forEach(function (f, i) { console.log('  ' + (i + 1) + '. ' + f); });

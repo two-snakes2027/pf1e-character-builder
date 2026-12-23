@@ -228,7 +228,10 @@
     const loadEff = D.LOAD_EFFECTS[d.loadLevel];
 
     /* --- AC --- */
-    const armorMaxDex = armor.mx === null ? 99 : armor.mx;
+    /* Fighter armor training: +1 max DEX and -1 check penalty at 3rd, and again every four levels. */
+    const fighterLv = E.classLevel(ch, 'Fighter');
+    const training = fighterLv >= 3 ? Math.floor((fighterLv - 3) / 4) + 1 : 0;
+    const armorMaxDex = armor.mx === null ? 99 : armor.mx + training;
     const shieldMaxDex = shield.mx === null ? 99 : shield.mx;
     const loadMaxDex = loadEff.maxDex === null ? 99 : loadEff.maxDex;
     const maxDex = Math.min(armorMaxDex, shieldMaxDex, loadMaxDex);
@@ -236,7 +239,12 @@
 
     const bracers = E.magicEffectTotal(ch, 'armorBonus');
     const armorBonus = Math.max(armor.ac + (ch.armorEnh || 0), bracers);
-    const shieldBonus = shield.ac + (ch.shieldEnh || 0);
+    let shieldBonus = shield.ac + (ch.shieldEnh || 0);
+    /* Shield Focus raises a shield's own bonus: nothing without one, and nothing against touch. */
+    if (shield.ac) (ch.feats || []).forEach(function (f) {
+      const def = D.FEAT_BY_NAME[f.name];
+      if (def && def.eff && def.eff.shieldAc) shieldBonus += def.eff.shieldAc;
+    });
     const natural = (ch.acMisc.natural || 0) + E.magicEffectTotal(ch, 'natural');
     const deflect = (ch.acMisc.deflection || 0) + E.magicEffectTotal(ch, 'deflect');
     let dodge = ch.acMisc.dodge || 0;
@@ -267,9 +275,7 @@
     if (ch.armorMw) acp = Math.min(0, acp + 1);
     if (ch.shieldMw) acp = Math.min(0, acp + 1);
     acp = Math.min(acp, loadEff.acp);
-    /* Fighter armor training reduces ACP. */
-    const fighterLv = E.classLevel(ch, 'Fighter');
-    if (fighterLv >= 3) acp = Math.min(0, acp + Math.floor((fighterLv - 3) / 4 + 1));
+    acp = Math.min(0, acp + training);
     d.acp = Math.min(0, acp);
     d.asf = (armor.asf || 0) + (shield.asf || 0);
 
@@ -284,7 +290,8 @@
 
     /* --- speed --- */
     let speed = 30;
-    if (armor.type === 'medium' || armor.type === 'heavy') speed = 20;
+    /* A trained Fighter is not slowed by medium armor from 3rd, or by heavy from 7th. */
+    if ((armor.type === 'medium' && fighterLv < 3) || (armor.type === 'heavy' && fighterLv < 7)) speed = 20;
     if (d.loadLevel !== 'light') speed = Math.min(speed, 20);
     const barbLv = E.classLevel(ch, 'Barbarian');
     if (barbLv >= 1 && armor.type !== 'heavy' && d.loadLevel !== 'heavy') speed += 10;
@@ -387,8 +394,65 @@
     return n;
   };
 
+  /* The class that hands this feat out free at the character's level, or ''. */
+  E.grantedBy = function (ch, name) {
+    const row = (ch.levels || []).filter(function (l) {
+      const c = D.CLASS_BY_NAME[l.cls];
+      return !!c && (c.grants || []).some(function (g) { return g[0] === name && g[1] <= l.n; });
+    })[0];
+    return row ? row.cls : '';
+  };
+
+  /* A weapon typed beside a feat: case, spacing and punctuation do not matter, and
+     "short sword" or "shortsword" is the table's "Sword, short". */
+  E.sameWeapon = function (choice, name) {
+    const squash = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); };
+    const want = squash(choice), parts = String(name || '').split(',');
+    if (!want) return false;
+    return want === squash(name) || (parts.length === 2 && want === squash(parts[1] + parts[0]));
+  };
+
+  const WEAPON_FEATS = ['Weapon Focus', 'Greater Weapon Focus', 'Weapon Specialization',
+    'Greater Weapon Specialization', 'Improved Critical', 'Martial Weapon Proficiency', 'Exotic Weapon Proficiency'];
+  /* Says why a weapon feat is adding nothing, or '' when its weapon is one the sheet knows. */
+  E.featChoiceProblem = function (ch, f) {
+    if (WEAPON_FEATS.indexOf(f.name) < 0) return '';
+    const choice = String(f.choice || '').trim();
+    if (!choice) return 'no weapon typed in its box, so it adds nothing.';
+    if (/Weapon Focus$/.test(f.name) && /^(ray|grapple)s?$/i.test(choice)) return '';
+    const known = D.WEAPONS.concat(ch.weapons || []).some(function (w) { return E.sameWeapon(choice, w.name); });
+    return known ? '' : 'no weapon is called "' + choice + '", so it adds nothing.';
+  };
+
+  /* 6: a class that grants a proficiency meets a feat that asks for it. */
+  E.classProficiency = function (ch, feat) {
+    const armor = /^Armor Proficiency, (Light|Medium|Heavy)$/.exec(feat);
+    return (ch.levels || []).some(function (l) {
+      const c = D.CLASS_BY_NAME[l.cls];
+      const al = (c && c.prof && c.prof.armor) || [], wl = (c && c.prof && c.prof.weapons) || [];
+      if (feat === 'Shield Proficiency') return al.some(function (x) { return x.indexOf('shields') === 0; });
+      if (feat === 'Tower Shield Proficiency') return al.indexOf('shields (incl. tower)') >= 0;
+      if (feat === 'Simple Weapon Proficiency') return wl.indexOf('simple') >= 0;
+      if (!armor) return false;
+      const type = armor[1].toLowerCase();
+      return al.indexOf('all') >= 0 || al.some(function (x) { return x.indexOf(type) === 0; });
+    });
+  };
+
   E.hasFeat = function (ch, name) {
-    return (ch.feats || []).some(function (f) { return f.name === name; });
+    return (ch.feats || []).some(function (f) { return f.name === name; }) || !!E.grantedBy(ch, name);
+  };
+
+  /* A typed current HP is damage taken, so it moves with the maximum whatever moved it: a
+     level, a CON item, an edited score. currentOf is the maximum it was last measured against.
+     A blank current follows the maximum by itself. */
+  E.followMaxHp = function (ch, max) {
+    const hp = ch.hp;
+    if (hp.current === null || hp.current === undefined) { delete hp.currentOf; return false; }
+    const moved = typeof hp.currentOf === 'number' ? max - hp.currentOf : 0;
+    hp.current += moved;
+    hp.currentOf = max;
+    return moved !== 0;
   };
 
   /* Hit points: level 1 is the class's full hit die by default, later levels use entered
@@ -490,10 +554,10 @@
     E.syncTrack(ch);
     if (!opts || !D.CLASS_BY_NAME[opts.cls]) return false;
     if (E.totalLevel(ch) >= E.MAX_LEVEL) return false;
+    E.followMaxHp(ch, E.derive(ch).hp.max);   /* so that undo restores a measured total */
     const snap = { levelUp: clone(ch.abilities.levelUp) };
     LEVEL_FIELDS.forEach(function (k) { snap[k] = clone(ch[k]); });
     ch.history = (ch.history || []).concat([snap]);
-    const maxBefore = E.hitPoints(ch, E.abilityMods(ch).con).max;
 
     const row = ch.levels.filter(function (l) { return l.cls === opts.cls; })[0];
     if (row) row.n += 1; else ch.levels.push({ cls: opts.cls, n: 1 });
@@ -504,11 +568,7 @@
     if (opts.ability && E.totalLevel(ch) % 4 === 0) {
       ch.abilities.levelUp[opts.ability] = (ch.abilities.levelUp[opts.ability] || 0) + 1;
     }
-    /* A blank current total follows the maximum by itself. A typed one (damage) gains what
-       the level added, so the character is hurt by the same amount as before. */
-    if (ch.hp.current !== null && ch.hp.current !== undefined) {
-      ch.hp.current += E.hitPoints(ch, E.abilityMods(ch).con).max - maxBefore;
-    }
+    E.followMaxHp(ch, E.derive(ch).hp.max);
     return true;
   };
 
@@ -516,8 +576,16 @@
     const snap = (ch.history || []).slice(-1)[0];
     if (!snap) return false;
     ch.history = ch.history.slice(0, -1);
+    /* Damage, temporary and nonlethal points happened in play, not by levelling, so they stay.
+       Only what the level added to hit points goes back. */
+    E.followMaxHp(ch, E.derive(ch).hp.max);
+    const now = ch.hp;
     LEVEL_FIELDS.forEach(function (k) { ch[k] = clone(snap[k]); });
+    now.favoredHp = ch.hp.favoredHp;
+    now.rolls = ch.hp.rolls;
+    ch.hp = now;
     ch.abilities.levelUp = clone(snap.levelUp);
+    E.followMaxHp(ch, E.derive(ch).hp.max);
     return true;
   };
 
@@ -573,6 +641,11 @@
     element: { bloodline: 'Elemental', options: ELEMENTS }
   };
 
+  /* [feat, class, list, class level the list opens at]: each copy of the feat adds one pick. */
+  const FEAT_CHOICES = [
+    ['Extra Discovery', 'Alchemist', 'discovery', 2]
+  ];
+
   /* Every choice this character's class levels entitle them to, filled or not. */
   E.choiceSlots = function (ch) {
     const lists = D.CHOICES || {}, out = [], picked = ch.choices || {};
@@ -597,6 +670,20 @@
         }
       });
     });
+    FEAT_CHOICES.forEach(function (r) {
+      const n = E.classLevel(ch, r[1]);
+      if (n < r[3]) return;
+      const options = lists[r[2]] || [];
+      (ch.feats || []).filter(function (f) { return f.name === r[0]; }).forEach(function (f, i) {
+        const key = r[1] + '|' + r[2] + '|feat|' + i;
+        const value = picked[key] || '';
+        out.push({
+          key: key, cls: r[1], classLevel: n, level: n, list: r[2], value: value,
+          label: r[0], options: options,
+          option: options.filter(function (o) { return o.name === value; })[0] || null
+        });
+      });
+    });
     return out;
   };
 
@@ -619,16 +706,20 @@
     /* Weapon Focus on this weapon */
     let focus = 0;
     (ch.feats || []).forEach(function (f) {
-      if ((f.name === 'Weapon Focus' || f.name === 'Greater Weapon Focus') && f.choice === w.name) focus += 1;
+      if ((f.name === 'Weapon Focus' || f.name === 'Greater Weapon Focus') && E.sameWeapon(f.choice, w.name)) focus += 1;
     });
     atk += focus;
+
+    /* Fighter weapon training: the chosen group, +1 at 5th and one more every four levels. */
+    const trained = E.weaponTrainingBonus(ch, w.name);
+    atk += trained;
 
     /* Proficiency */
     const prof = E.isProficient(ch, def);
     if (!prof) atk -= 4;
 
     /* Damage */
-    let dmgBonus = enh;
+    let dmgBonus = enh + trained;
     if (ranged) {
       if (/composite|sling/i.test(def.name)) dmgBonus += mods.str;
     } else if (w.hands === 'two' || def.hand === 'two') {
@@ -640,17 +731,17 @@
     }
     (ch.feats || []).forEach(function (f) {
       const fd = D.FEAT_BY_NAME[f.name];
-      if (fd && fd.eff && fd.eff.weaponDamage && f.choice === w.name) dmgBonus += fd.eff.weaponDamage;
+      if (fd && fd.eff && fd.eff.weaponDamage && E.sameWeapon(f.choice, w.name)) dmgBonus += fd.eff.weaponDamage;
     });
 
     /* Threat range, doubled by Improved Critical / keen */
     let low = def.cr;
-    const impCrit = (ch.feats || []).some(function (f) { return f.name === 'Improved Critical' && f.choice === w.name; });
+    const impCrit = (ch.feats || []).some(function (f) { return f.name === 'Improved Critical' && E.sameWeapon(f.choice, w.name); });
     if (impCrit || w.keen) low = 20 - ((20 - def.cr) + 1) * 2 + 1;
     const threat = low >= 20 ? '20' : low + '-20';
 
     return {
-      name: w.name + (enh ? ' +' + enh : (w.mw ? ' (mw)' : '')),
+      name: w.name + (enh ? ' +' + enh : (w.mw ? ' (mw)' : '')) + (w.qty > 1 ? ' ×' + w.qty : ''),
       baseName: w.name,
       equipped: !!w.equipped,
       attack: atk,
@@ -667,6 +758,15 @@
     };
   };
 
+  E.weaponTrainingBonus = function (ch, name) {
+    const lv = E.classLevel(ch, 'Fighter');
+    if (lv < 5) return 0;
+    const has = E.choiceSlots(ch).some(function (s) {
+      return s.list === 'weaponTraining' && (D.WEAPON_GROUPS[s.value] || []).indexOf(name) >= 0;
+    });
+    return has ? Math.floor((lv - 1) / 4) : 0;
+  };
+
   E.isProficient = function (ch, def) {
     if (def.cat === 'custom' || def.cat === 'unarmed') return true;
     const classes = (ch.levels || []).map(function (l) { return D.CLASS_BY_NAME[l.cls]; }).filter(Boolean);
@@ -680,7 +780,8 @@
     }
     if (def.cat === 'simple' && E.hasFeat(ch, 'Simple Weapon Proficiency')) return true;
     const named = (ch.feats || []).some(function (f) {
-      return (f.name === 'Martial Weapon Proficiency' || f.name === 'Exotic Weapon Proficiency') && f.choice === def.name;
+      return (f.name === 'Martial Weapon Proficiency' || f.name === 'Exotic Weapon Proficiency')
+        && E.sameWeapon(f.choice, def.name);
     });
     return named;
   };
@@ -999,6 +1100,8 @@
     ch.feats.forEach(function (f) {
       const missing = E.featPrereqProblems(ch, d, f);
       missing.forEach(function (m) { warn('warn', 'Feats', f.name + ': ' + m); });
+      const idle = E.featChoiceProblem(ch, f);
+      if (idle) warn('warn', 'Feats', f.name + ': ' + idle);
     });
     const seen = {};
     ch.feats.forEach(function (f) {
@@ -1106,6 +1209,8 @@
     const def = D.FEAT_BY_NAME[f.name];
     const out = [];
     if (!def) return out;
+    const from = E.grantedBy(ch, f.name);
+    if (from) return ['is already a free ' + from + ' feat, so it needs no slot.'];
     const pre = def.pre || {};
     const scores = d.abilities;
     if (pre.ab) {
@@ -1117,7 +1222,7 @@
     if (pre.lvl !== undefined && d.level < pre.lvl) out.push('needs character level ' + pre.lvl + ' (is ' + d.level + ').');
     if (pre.feats) {
       pre.feats.forEach(function (r) {
-        if (!E.hasFeat(ch, r)) out.push('needs the ' + r + ' feat.');
+        if (!E.hasFeat(ch, r) && !E.classProficiency(ch, r)) out.push('needs the ' + r + ' feat.');
       });
     }
     if (pre.skills) {
@@ -1133,7 +1238,7 @@
     }
     if (pre.cls && E.classLevel(ch, pre.cls) === 0) out.push('is a ' + pre.cls + ' feat and there are no ' + pre.cls + ' levels here.');
     if (pre.text) {
-      const check = TEXT_PREREQS[pre.text];
+      const check = levelPrereq(pre.text) || TEXT_PREREQS[pre.text];
       const answer = check ? check(ch, d) : undefined;
       if (answer === undefined) out.push('check by hand — ' + pre.text);
       else if (answer) out.push(answer);
@@ -1143,7 +1248,31 @@
 
   /* Prerequisites written as prose that the sheet can settle for itself. Each returns '' when
      met, what is missing when not, and undefined when the player still has to judge. */
+  const hasFeature = function (ch, pattern) {
+    return (ch.levels || []).some(function (l) {
+      const c = D.CLASS_BY_NAME[l.cls];
+      return !!c && (c.features || []).some(function (f) { return pattern.test(f.name) && f.lvl <= l.n; });
+    });
+  };
+
+  /* "Fighter level 4th." and its like. */
+  const levelPrereq = function (text) {
+    const m = /^Fighter level (\d+)(?:st|nd|rd|th)\.$/.exec(text);
+    return m && function (ch) {
+      const has = E.classLevel(ch, 'Fighter'), need = Number(m[1]);
+      return has >= need ? '' : 'needs Fighter level ' + need + ' (is ' + has + ').';
+    };
+  };
+
   const TEXT_PREREQS = {
+    'Bomb class feature.': function (ch) {
+      return hasFeature(ch, /^Bomb$/) ? '' : 'needs the bomb class feature.';
+    },
+    'Discovery class feature.': function (ch) {
+      return hasFeature(ch, /^Discovery$/) ? '' : 'needs the discovery class feature.';
+    },
+    /* The rank count is checked from pre.skills, and the sheet has one Craft row. */
+    'Craft (alchemy) 5 ranks.': function () { return ''; },
     'Ability to cast spells.': function (ch, d) {
       const casts = d.casting.some(function (c) {
         return !c.extracts && (c.cantripsAtWill || Object.keys(c.slots).some(function (L) { return c.slots[L] > 0; }));
@@ -1153,11 +1282,7 @@
       return d.casting.some(function (c) { return c.extracts; }) ? undefined : 'needs the ability to cast spells.';
     },
     'Wild shape class feature.': function (ch) {
-      const has = (ch.levels || []).some(function (l) {
-        const c = D.CLASS_BY_NAME[l.cls];
-        return !!c && (c.features || []).some(function (f) { return /^Wild Shape/.test(f.name) && f.lvl <= l.n; });
-      });
-      return has ? '' : 'needs the wild shape class feature.';
+      return hasFeature(ch, /^Wild Shape/) ? '' : 'needs the wild shape class feature.';
     },
     'Spell Focus (conjuration).': function (ch) {
       /* With no Spell Focus at all, the feat prerequisite beside this one already says so. */

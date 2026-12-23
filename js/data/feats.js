@@ -112,8 +112,8 @@
     { name: 'Improved Shield Bash', src: 'CRB', type: 'combat', pre: { feats: ['Shield Proficiency'] }, benefit: 'Keep your shield bonus to AC when you bash.' },
     { name: 'Shield Slam', src: 'CRB', type: 'combat', pre: { bab: 6, feats: ['Shield Proficiency', 'Improved Shield Bash', 'Two-Weapon Fighting'] }, benefit: 'A shield bash also makes a free bull rush.' },
     { name: 'Shield Master', src: 'CRB', type: 'combat', pre: { bab: 11, feats: ['Shield Proficiency', 'Improved Shield Bash', 'Two-Weapon Fighting', 'Shield Slam'] }, benefit: 'No off-hand penalty with the shield; add its enhancement bonus to attack and damage.' },
-    { name: 'Shield Focus', src: 'CRB', type: 'combat', pre: { bab: 1, feats: ['Shield Proficiency'] }, benefit: '+1 shield bonus to AC.', eff: { ac: 1 } },
-    { name: 'Greater Shield Focus', src: 'CRB', type: 'combat', pre: { bab: 8, cls: 'Fighter', feats: ['Shield Proficiency', 'Shield Focus'], text: 'Fighter level 8th.' }, benefit: '+1 more shield bonus to AC.' },
+    { name: 'Shield Focus', src: 'CRB', type: 'combat', pre: { bab: 1, feats: ['Shield Proficiency'] }, benefit: '+1 shield bonus to AC.', eff: { shieldAc: 1 } },
+    { name: 'Greater Shield Focus', src: 'CRB', type: 'combat', pre: { bab: 8, cls: 'Fighter', feats: ['Shield Proficiency', 'Shield Focus'], text: 'Fighter level 8th.' }, benefit: '+1 more shield bonus to AC.', eff: { shieldAc: 1 } },
 
     /* ---------------------------------------------------------- ranged */
     { name: 'Point-Blank Shot', src: 'CRB', type: 'combat', pre: {}, benefit: '+1 attack and damage with ranged weapons within 30 ft.' },

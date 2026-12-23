@@ -381,6 +381,7 @@
     const f = captureFocus();
     E.syncTrack(CH);
     DER = E.derive(CH);
+    if (E.followMaxHp(CH, DER.hp.max)) DER.hp.current = CH.hp.current;
     renderAll();
     restoreFocus(f);
   }
@@ -635,7 +636,7 @@
     u.onclick = function () {
       modal('Undo level ' + E.totalLevel(CH) + '?', function (b) {
         b.appendChild(el('p', '', 'Classes, hit points, skill ranks, feats, spells and the ability increase go back '
-          + 'to how they were before that level. Gear, coin and notes stay as they are.'));
+          + 'to how they were before that level. Damage taken, gear, coin and notes stay as they are.'));
       }, [
         { label: 'Cancel', fn: function (c) { c(); } },
         { label: 'Undo it', primary: true, fn: function (c) {
@@ -951,7 +952,11 @@
     inp.type = 'number'; inp.value = hp.current; inp.dataset.fk = 'hp:current';
     inp.style.cssText = 'width:100%;font-family:var(--serif);font-size:19px;font-weight:600;'
       + 'background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:1px 5px';
-    inp.oninput = function () { CH.hp.current = inp.value === '' ? null : Number(inp.value); persist(); };
+    inp.oninput = function () {
+      CH.hp.current = inp.value === '' ? null : Number(inp.value);
+      CH.hp.currentOf = CH.hp.current === null ? undefined : hp.max;
+      persist();
+    };
     v.appendChild(inp);
     v.appendChild(el('div', 'v-sub', 'of ' + hp.max));
     host.appendChild(v);
@@ -1239,7 +1244,8 @@
         row.appendChild(inp);
         box.appendChild(row);
       }
-      problems.forEach(function (p) {
+      const idle = E.featChoiceProblem(CH, f);
+      problems.concat(idle ? [idle] : []).forEach(function (p) {
         box.appendChild(el('div', 'tiny', '⚠ ' + p));
       });
       host.appendChild(box);

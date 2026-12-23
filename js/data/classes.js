@@ -330,10 +330,13 @@
         type: 'prepared', ability: 'int', list: 'alchemist', extracts: true, maxSpellLvl: 3,
         spd: { 1: { 1: 1 }, 2: { 1: 2 }, 3: { 1: 3 }, 4: { 1: 3, 2: 1 }, 5: { 1: 4, 2: 2 }, 6: { 1: 4, 2: 3 }, 7: { 1: 4, 2: 3, 3: 1 } }
       },
+      /* Feats the class hands out free: [name, class level]. They take no feat slot. */
+      grants: [['Brew Potion', 1], ['Throw Anything', 1]],
       features: [
         { lvl: 1, name: 'Alchemy', text: 'Use Craft (alchemy) with a bonus equal to class level; identify potions as detect magic.' },
+        { lvl: 1, name: 'Brew Potion', text: 'Brew Potion as a bonus feat.' },
         { lvl: 1, name: 'Bomb', text: 'INT mod + class level bombs/day. 1d6 fire + INT mod, +1d6 every odd level. Splash = min damage + INT mod.' },
-        { lvl: 1, name: 'Mutagen', text: 'Brew a mutagen: +4 natural armor and +4 to one physical ability, -2 to its mental pair, 10 min/level.' },
+        { lvl: 1, name: 'Mutagen', text: 'Brew a mutagen: +2 natural armor and +4 to one physical ability, -2 to its mental pair, 10 min/level.' },
         { lvl: 1, name: 'Throw Anything', text: 'Throw Anything as a bonus feat; add INT mod to splash weapon damage.' },
         { lvl: 2, name: 'Discovery', text: 'Choose a discovery; another at every even level.' },
         { lvl: 2, name: 'Poison Resistance +2', text: '+2 on saves vs. poison, improving with level.' },

@@ -234,6 +234,7 @@
     (cd.inv || []).forEach(function (it) {
       const nm = (it.name || '').trim();
       if (!nm) return;
+      const qty = Math.max(1, Math.floor(Number(it.qty)) || 1);
       const seizedNote = [it.desc || '', 'Taken when captured — recover, replace or have the DM restore it.']
         .filter(Boolean).join(' ');
       /* A magical object leaves the gear list entirely and appears under Magic Items, which is
@@ -242,21 +243,22 @@
          a note nobody reads. A magical weapon keeps its seized name so it is still findable. */
       const verdict = I.magicVerdict(cd.name, nm);
       if (verdict) {
-        ch.magic.push({ name: nm + ' (seized)', slot: '', seized: true, note: I.magicNote(verdict) });
+        /* Magic items have no quantity field, so more than one is written in the name. */
+        ch.magic.push({ name: nm + (qty > 1 ? ' ×' + qty : '') + ' (seized)', slot: '', seized: true, note: I.magicNote(verdict) });
         return;
       }
 
       const weapon = matchWeapon(nm);
       if (weapon) {
         ch.weapons.push({
-          name: weapon, enh: 0, mw: false, equipped: false, qty: 1,
+          name: weapon, enh: 0, mw: false, equipped: false, qty: qty,
           seized: true,
           /* The table name replaces the pregame one, so keep what it was actually called. */
           note: nm.toLowerCase() === weapon.toLowerCase() ? seizedNote
             : 'In the pregame: "' + nm + '". ' + seizedNote
         });
       } else {
-        ch.items.push({ name: nm + ' (seized)', qty: 1, w: 0, c: 0, seized: true, note: seizedNote });
+        ch.items.push({ name: nm + ' (seized)', qty: qty, w: 0, c: 0, seized: true, note: seizedNote });
       }
     });
 
@@ -346,6 +348,7 @@
     if (was > 0) {
       if (!(full > 0)) ch.hp.current = was;          /* no maximum on record to compare with */
       else if (was < full) ch.hp.current = Math.max(1, PF.ENGINE.derive(ch).hp.max - (full - was));
+      PF.ENGINE.followMaxHp(ch, PF.ENGINE.derive(ch).hp.max);
     }
 
     return ch;

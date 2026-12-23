@@ -626,6 +626,20 @@ const FIXTURE = {
   ok('every real character derived', derived === roster.length, derived + ' of ' + roster.length);
 })();
 
+/* ---- pregame quantities (2026-12-23) ---- */
+(function () {
+  const rec = { status: 'captured', charData: { name: 'Brock Brewerman', cls: 'Alchemist', inv: [
+    { name: 'glass vial', qty: 12 }, { name: 'loaf of bread' }, { name: 'belt dagger', qty: 2 },
+    { name: 'marked shrine stone', qty: 4 }, { name: 'pitch cake', qty: '3' }, { name: 'twine', qty: 0 }] } };
+  const made = I.toCharacter(rec);
+  const qty = function (n) { const i = made.items.filter(function (x) { return x.name === n + ' (seized)'; })[0]; return i && i.qty; };
+  eq('item quantities carry across', [qty('glass vial'), qty('loaf of bread'), qty('pitch cake'), qty('twine')], [12, 1, 3, 1]);
+  eq('so does a weapon quantity', made.weapons[0].qty, 2);
+  eq('and it shows on the weapon line', / ×2$/.test(E.derive(made).weapons[0].name), true);
+  ok('a magic item says how many', made.magic.some(function (m) { return m.name === 'marked shrine stone ×4 (seized)'; }),
+    JSON.stringify(made.magic.map(function (m) { return m.name; })));
+})();
+
 console.log('\nTwo Snakes import tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));
 console.log('  pass ' + pass + '   fail ' + fail);
 if (failures.length) {

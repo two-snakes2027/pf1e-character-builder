@@ -100,6 +100,29 @@
     { name: 'Net', cat: 'exotic', hand: 'ranged', c: 20, dmg: '—', cr: 20, cm: 2, rng: 10, w: 6, t: '—', sp: ['entangle', 'touch attack'] },
     { name: 'Shuriken', cat: 'exotic', hand: 'ranged', c: 0.02, dmg: '1d2', cr: 20, cm: 2, rng: 10, w: 0.5, t: 'P', sp: ['thrown', 'monk'] }
   ];
+  /* The Core Rulebook fighter weapon groups, by the names above. Weapons the table does not
+     carry (orc double axe, gnome hooked hammer and the like) are left out. */
+  D.WEAPON_GROUPS = {
+    'Axes': ['Axe, throwing', 'Battleaxe', 'Greataxe', 'Handaxe', 'Pick, heavy', 'Pick, light', 'Waraxe, dwarven'],
+    'Blades, Heavy': ['Curve blade, elven', 'Falchion', 'Greatsword', 'Longsword', 'Scimitar', 'Scythe',
+      'Sword, bastard', 'Sword, two-bladed'],
+    'Blades, Light': ['Dagger', 'Kama', 'Kukri', 'Rapier', 'Sickle', 'Starknife', 'Sword, short'],
+    'Bows': ['Longbow', 'Longbow, composite', 'Shortbow', 'Shortbow, composite'],
+    'Close': ['Dagger, punching', 'Gauntlet', 'Gauntlet, spiked', 'Sap', 'Shield, heavy (bash)',
+      'Shield, light (bash)', 'Spiked armor', 'Spiked shield, heavy', 'Spiked shield, light', 'Unarmed strike'],
+    'Crossbows': ['Crossbow, hand', 'Crossbow, heavy', 'Crossbow, light', 'Crossbow, repeating heavy',
+      'Crossbow, repeating light'],
+    'Double': ['Flail, dire', 'Quarterstaff', 'Sword, two-bladed', 'Urgrosh, dwarven'],
+    'Flails': ['Chain, spiked', 'Flail', 'Flail, dire', 'Flail, heavy', 'Morningstar', 'Nunchaku', 'Whip'],
+    'Hammers': ['Club', 'Greatclub', 'Hammer, light', 'Mace, heavy', 'Mace, light', 'Warhammer'],
+    'Monk': ['Kama', 'Nunchaku', 'Quarterstaff', 'Sai', 'Shuriken', 'Siangham', 'Unarmed strike'],
+    'Natural': ['Unarmed strike'],
+    'Pole Arms': ['Glaive', 'Guisarme', 'Halberd', 'Ranseur'],
+    'Spears': ['Javelin', 'Lance', 'Longspear', 'Shortspear', 'Spear', 'Trident'],
+    'Thrown': ['Axe, throwing', 'Bolas', 'Club', 'Dagger', 'Dart', 'Hammer, light', 'Javelin', 'Net',
+      'Shortspear', 'Shuriken', 'Sling', 'Spear', 'Starknife', 'Trident']
+  };
+
   D.WEAPON_BY_NAME = {};
   D.WEAPONS.forEach(function (w) { D.WEAPON_BY_NAME[w.name] = w; });
 

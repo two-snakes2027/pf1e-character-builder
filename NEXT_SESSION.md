@@ -3,9 +3,17 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
-> **Hakim run done (later 2026-12-23).** Nine faults found, fixed and DEPLOYED: **live build is
-> `a01927ea126f`**. See the top entry of `CHANGES.md`. The task below is finished; its state line,
-> build stamp and test counts are older than that entry. Not tried signed in on the live site.
+> **Brock (Alchemist) and Testikles (Fighter) runs, 2026-12-23: fixed and DEPLOYED. Live build is
+> `680d58a92da6`.** Seven Brock faults and eight Testikles faults, the top two entries of
+> `CHANGES.md`. All suites pass: 143 engine, 417 import, 86 server, 130 class table, 19 drafts,
+> 126 level-up, plus mutation runs. Not tried signed in on the live site.
+> Seen and left alone: armor training's check penalty cut also applies to a shield or load penalty;
+> Skill Focus still needs the skill name typed exactly; no bonus/general split in the feat count;
+> an imported hunting bow is gear, not a weapon; bombs have no uses/attack/damage line; mutagen and
+> poison resistance are text only; alchemist formula tags at level 4 not checked.
+
+> The Hakim run below is also finished (nine faults, deployed as `a01927ea126f`). The task section,
+> build stamps and test counts further down are older than this block.
 
 ## NEXT TASK: import Hakim and level them up (owner's request)
 
