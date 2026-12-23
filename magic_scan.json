@@ -1,6 +1,6 @@
 {
  "note": "see scan_magic.mjs — this file is the provenance record; js/data/magic_import.js is generated from it",
- "scannedAt": "2026-09-10",
+ "scannedAt": "2026-12-23",
  "scans": [
   {
    "character": "Mel the Swell",
@@ -3561,6 +3561,426 @@
    "drawback": "",
    "evidence": "",
    "scannedAt": "2026-09-10"
+  },
+  {
+   "character": "Baelzar the Baelzarite",
+   "item": "skinning knife",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "a short-bladed skinning knife with a bone handle. Practical road kit",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Baelzar the Baelzarite",
+   "item": "palfrey",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "Your palfreys are fresh and the brigands' horses are not — you opened a gap inside the first mile",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Baelzar the Baelzarite",
+   "item": "second palfrey",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Laaar",
+   "item": "thin cord",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "He works through it methodically while Laaar holds the cord",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Laaar",
+   "item": "grey horse",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "It is a good animal — deep-chested, road-hardened, well-shod.",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Laaar",
+   "item": "saddlebags",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "The saddlebags hold trail provisions — hard biscuit, a wrapped heel of cheese, a small skin of watered wine.",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Laaar",
+   "item": "dark wool traveling cloak",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "A rolled traveling cloak is lashed behind his saddle on the grey horse",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Laaar",
+   "item": "turnip bundles",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "Turnips. I've got no carrots to spare this time of year. Copper a bundle",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Laaar",
+   "item": "tallow torches",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "The flint strikes once, twice — the torch catches, tallow-smoke curling up against the low ceiling.",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Laaar",
+   "item": "carrot bundles",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "carrots are the least he is owed",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Laaar",
+   "item": "dark sword scabbard",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "Dark leather over rigid form, iron throat and chape, plain and functional — old, made to be used",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Laaar",
+   "item": "iron token",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "a small iron token stamped with the same lidded eye as the brand on the dead man's throat",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Laaar",
+   "item": "lidded-eye iron token",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "A belt pouch: four silver coins and a small iron token stamped with the same lidded eye as the brand on the dead man's throat.",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Laaar",
+   "item": "folded parchment scrap",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "a folded scrap of parchment — two lines of script in a hand Laaar cannot read, but the lidded eye is drawn at the bottom",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Laaar",
+   "item": "hunter's parchment note",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "the lidded eye is drawn at the bottom, and below it, a rough sketch of the ruins. Someone knew where to send these men.",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Clooney",
+   "item": "spear",
+   "status": "dead",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Tulip",
+   "item": "priest's robe sack",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "The robe knots into a serviceable sack.",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Tulip",
+   "item": "serpent medallion",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "A thin chain around his neck holds a flat iron medallion stamped with a single-headed serpent, the same stamp as the wax seals.",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Tulip",
+   "item": "short curved knife",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "His belt yields a short curved knife, a small leather purse heavy enough to matter",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Tulip",
+   "item": "scout's parchment",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "a folded square of parchment — crude marks, what looks like the road northeast, and three symbols you don't recognize scratched in the margins",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Tulip",
+   "item": "short recurve bow",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "A short recurve bow and a quiver of twelve arrows on the first horse, lashed behind the cantle.",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Tulip",
+   "item": "oilskin with burned symbols",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "Inside: a strip of cured hide with markings burned into it — not writing, but symbols.",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Tulip",
+   "item": "thin cord",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "The second yields a coil of thin cord, a skin of sour wine, and a folded oilskin.",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Tulip",
+   "item": "skin of sour wine",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "a skin of sour wine",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Quenton Twohands",
+   "item": "charcoal sketch",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Quenton Twohands",
+   "item": "plain single-edged knife",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "A short, single-edged knife, plain-handled, adequate.",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Quenton Twohands",
+   "item": "letter of recommendation",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "He returns with a folded square of paper, sealed with wax — not an official seal, just his thumb pressed flat.",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Quenton Twohands",
+   "item": "letter of introduction to Sanguin",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "\"Tell him Anseau's garrison sent you and don't mention the shape-changer.\"",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Quenton Twohands",
+   "item": "wax-sealed letter",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "Sealed with plain brown wax, no crest or addressee; Turanian script inside",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Quenton Twohands",
+   "item": "short curved blade",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "A Turanian-style short curved blade taken from the sleeping rider, edge keen, plain hilt.",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Quenton Twohands",
+   "item": "serpent brooch",
+   "status": "captured",
+   "verdict": "magical",
+   "effect": "Worn at the collar, it transforms the wearer into a misshapen beast-form; the change collapses back to the man's true shape when he dies or is downed. Detect magic reads it as a cold, specific transmutation aura, and the metal stays colder than the surrounding air.",
+   "drawback": "The shape it grants is visibly wrong and provokes immediate violence; it marks the bearer as a member of a serpent-brooch brotherhood that a wizard like Sanguin recognizes at once and treats as very dangerous.",
+   "evidence": "the brooch blazes — not warmly, not like his amulet's dull pulse. This is cold and specific... Transmutation. The shape-change was in the brooch, not the man.",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Quenton Twohands",
+   "item": "folded vellum note",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "The vellum is covered in a close, careful hand — not a language Quenton reads at a glance... Zamorian script, dense and angular.",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Quenton Twohands",
+   "item": "bone-handled knife",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "a short bone-handled knife of no particular distinction",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Quenton Twohands",
+   "item": "iron ring",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Quenton Twohands",
+   "item": "folded paper",
+   "status": "captured",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "\"Papers,\" he says. \"Travel documents, guild chit, letter of passage. Something with a name on it.\"",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Torvach the White Wolf",
+   "item": "warding herb bundle",
+   "status": "dead",
+   "verdict": "uncertain",
+   "effect": "A tightly tied charm of woundwort and grey-sage concealing a third, bitter herb at its core, hung on a wagon axle-pin as a ward; Torvach thrusts it at the horse-thing but the narrative never shows a result.",
+   "drawback": "Its hidden component resists identification, so the bearer does not know what it wards against — or what carrying it signals to whoever hung it.",
+   "evidence": "Whatever the third herb is, it was deliberately hidden inside the bundle's heart. Someone knew what they were doing",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Torvach",
+   "item": "warding herb bundle (axle-pin, woundwort, grey-sage & unknow",
+   "status": "dead",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Torvach",
+   "item": "rust-brown tunic",
+   "status": "dead",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "a rust-brown tunic and loose trousers that read as a traveling merchant's apprentice",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Torvach",
+   "item": "loose trousers",
+   "status": "dead",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "Five silver changes hands. The woman folds nothing — she hands the tunic and trousers across the counter in a loose bundle",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Torvach",
+   "item": "grey wool cloak",
+   "status": "dead",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "a grey wool cloak heavy enough to cover whatever he wears beneath it",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Torvach",
+   "item": "improvised pine-branch torch",
+   "status": "dead",
+   "verdict": "mundane",
+   "effect": "",
+   "drawback": "",
+   "evidence": "He strikes sparks into the lichen with the flint. It catches on the third strike, a small fierce flame that spreads into the bark wrapping and steadies.",
+   "scannedAt": "2026-12-23"
+  },
+  {
+   "character": "Torvach",
+   "item": "bone token",
+   "status": "dead",
+   "verdict": "uncertain",
+   "effect": "A small carved bone pendant worn on a cord by the seated old man inside the deliberately sealed ruin; the rearing wolf it depicts matches the sigil on the lintel and the altar 'exactly, line for line,' tying its bearer to the cult of that place. It hangs on a man whose pallor suggests 'a body that has been running on something other than food and water for longer than it should,' but the token itself is never shown acting.",
+   "drawback": "Unknown. It is bound to a cult whose shrine someone mortared shut 'by hands that meant it to stay closed,' and its wearer sits unresponsive and unnaturally preserved within — association enough to warrant caution before handling or wearing it.",
+   "evidence": "Around his neck on a cord hangs a small carved token — not Mitra, not Set, not any god of the western kingdoms.",
+   "scannedAt": "2026-12-23"
   }
  ]
 }

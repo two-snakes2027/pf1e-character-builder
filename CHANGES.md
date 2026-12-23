@@ -4,6 +4,18 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-23 — Magic scan run on 42 unjudged items. DEPLOYED `266b2556ec8e`
+
+Items on 7 captured or dead characters had never been judged, so they imported as ordinary gear. Ran
+`node scan_magic.mjs --run` (owner approved, $0.46). New: Quenton Twohands' serpent brooch (magical);
+Torvach the White Wolf's warding herb bundle and Torvach's bone token (uncertain). The other 39 are
+ordinary. The table is now 17 magical, 28 uncertain. Import tests: 454 pass. Only affects imports made
+after deployment.
+
+Undo: copy `backups/magic_scan.pre-scan-2026-12-23.json` to `magic_scan.json` and
+`backups/magic_import.pre-scan-2026-12-23.js` to `js/data/magic_import.js`.
+On the server: `/opt/pf1cb/backups/pre-magicscan_20261223_235359.tar.gz` holds both old files (no restart needed).
+
 ## 2026-12-23 — Hidden magic items with clues the DM reveals. DEPLOYED `5c19fcc074bf`
 
 Owner: no magic can be bought; items are figured out as their effects are discovered; high Perception

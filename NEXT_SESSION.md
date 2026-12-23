@@ -3,6 +3,10 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **Live build is `266b2556ec8e`, 2026-12-23:** magic scan run on 42 unjudged items (top entry of
+> `CHANGES.md`): one new magical item, two uncertain. Deployed (no restart), committed and pushed. Saved
+> builds are unchanged; only later imports see it. This replaces the build stamps below.
+
 > **Live build is `5c19fcc074bf`, 2026-12-23:** hidden magic items with clues the DM reveals (top entry of
 > `CHANGES.md`). Deployed with a `pf1cb` restart, committed and pushed. Not tried with a real sign-in or in
 > print. The three approved items are in `~/Documents/Reunion2027_MainGame/DM_ITEMS.md`, not yet typed into
