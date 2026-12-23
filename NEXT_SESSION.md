@@ -6,7 +6,7 @@ below disagrees with it (build stamp, git head, test counts), this section is ri
 > **Live build is `c63cea5f68fc`, 2026-12-23.** Sword, score flag, Arduin double count and the two story
 > corrections are done. If anyone else is chosen, read their story and add to `js/data/lost_items.js`.
 
-**Story check done for the three chosen (Stef = Brock, Bill = Laaar, Jeff = Testikles), 2026-12-23.** All three stories read in full. No magic item lost at capture beyond Laaar's two, already in `lost_items.js`; the "Open" line above is closed for these three (still applies if anyone else is chosen). Brock's stale shrine stones and Testikles' doubled token are now left out of the import (`IMPORT_GONE`). **Live build is `c63cea5f68fc`.** Not committed or pushed yet.
+**Story check done for the three chosen (Stef = Brock, Bill = Laaar, Jeff = Testikles), 2026-12-23.** All three stories read in full. No magic item lost at capture beyond Laaar's two, already in `lost_items.js`; the "Open" line above is closed for these three (still applies if anyone else is chosen). Brock's stale shrine stones and Testikles' doubled token are now left out of the import (`IMPORT_GONE`). **Live build is `c63cea5f68fc`.**
 
 > **Ready for the players, 2026-12-23. Live build is `dc88e45f58e1`.** All 24 captured characters
 > import. Pregame weapons that arrived as gear are fixed (top entry of `CHANGES.md`). The owner is
