@@ -120,8 +120,9 @@ const FIXTURE = {
   eq('class seeded at 1 level', ch.levels, [{ cls: 'Druid', n: 1 }]);
 
   /* Ability scores ARE imported (owner, 2026-09-09). chr -> cha; luck has no PF1E home. */
+  /* The stored STR 18 already holds this fixture's Arduin +2 (2026-12-23), so the box gets 16. */
   eq('pregame ability scores become the base scores', ch.abilities.base,
-    { str: 18, dex: 12, con: 14, int: 16, wis: 17, cha: 12 });
+    { str: 16, dex: 12, con: 14, int: 16, wis: 17, cha: 12 });
   ok('pregame stats also kept as reference', ch.twoSnakes.pregameStats.str === 18
     && ch.twoSnakes.pregameStats.cha === 12, 'chr should map to cha');
   eq('luck has no PF1E home but is retained for reference', ch.twoSnakes.pregameStats.luck, 8);
@@ -138,9 +139,9 @@ const FIXTURE = {
   ok('an imported sheet draws no point-buy comment',
     !dImp.warnings.some(function (w) { return /over budget|point buy|7-18/i.test(w.msg); }),
     JSON.stringify(dImp.warnings.map(function (w) { return w.msg; })));
-  /* 18 imported + 2 wheel + 2 from this fixture's Arduin = 22; CON 14 + 2 wheel = 16. */
+  /* 18 stored (Arduin included) + 2 wheel = 20; CON 14 + 2 wheel = 16. */
   ok('the house +2/+2 and the Arduin both stack on top of the imported scores',
-    dImp.abilities.str === 22 && dImp.abilities.con === 16,
+    dImp.abilities.str === 20 && dImp.abilities.con === 16,
     'str ' + dImp.abilities.str + ' con ' + dImp.abilities.con);
 
   /* Full health stays blank, so it follows the derived maximum; an injury carries across. */
@@ -242,7 +243,7 @@ const FIXTURE = {
 
   /* the arduin STR +2 must actually reach the derived sheet */
   const d = E.derive(ch);
-  eq('arduin +2 STR reaches the sheet', d.abilities.str, 18 /* imported */ + 2 /* house */ + 2 /* arduin */);
+  eq('arduin +2 STR is on the sheet once', d.abilities.str, 16 /* base */ + 2 /* house */ + 2 /* arduin */);
 
   /* coin */
   eq('coin carried', ch.wealth, { pp: 0, gp: 0, sp: 6, cp: 3 });
@@ -350,7 +351,7 @@ const FIXTURE = {
   /* an archived record must build a character just like a current one */
   const ch = I.toCharacter(arch);
   eq('archived record still maps its class', ch.levels, [{ cls: 'Rogue', n: 1 }]);
-  eq('archived record imports its scores too', ch.abilities.base.str, 18);
+  eq('archived record imports its scores too', ch.abilities.base.str, 16);
 })();
 
 /* --------------------------------------------- the live feed ---------------------
@@ -580,9 +581,10 @@ const FIXTURE = {
     ok(rec.name + ': race forced Human', ch.race === 'Human');
     const st = (rec.charData || {}).stats || {};
     if (st.str) {
-      ok(rec.name + ': ability scores imported', ch.abilities.base.str === st.str,
-        'base str ' + ch.abilities.base.str + ' vs pregame ' + st.str);
-      ok(rec.name + ': chr mapped onto cha', ch.abilities.base.cha === (st.chr !== undefined ? st.chr : st.cha));
+      const ard = function (k) { return (ch.arduin && ch.arduin.mods && ch.arduin.mods[k]) || 0; };
+      ok(rec.name + ': ability scores imported', ch.abilities.base.str + ard('str') === st.str,
+        'base str ' + ch.abilities.base.str + ' + arduin ' + ard('str') + ' vs pregame ' + st.str);
+      ok(rec.name + ': chr mapped onto cha', ch.abilities.base.cha + ard('cha') === (st.chr !== undefined ? st.chr : st.cha));
     }
     ok(rec.name + ': every score is a sane number',
       ['str','dex','con','int','wis','cha'].every(function (k) {
@@ -703,6 +705,21 @@ const FIXTURE = {
   eq('a changed score is flagged', said(c), ['STR was 18 on import, now 20', 'CHA was 9 on import, now 8']);
   const fresh = E.blankCharacter(); fresh.abilities.base.str = 20;
   eq('a character built from scratch is not', said(fresh), []);
+})();
+
+/* Arduin changes are already in the game's scores (2026-12-23) */
+(function () {
+  const made = I.toCharacter({ charData: { name: 'B', cls: 'Wizard', stats: { str: 14, dex: 13, con: 10, int: 19, wis: 14, chr: 13 },
+    sheet: { arduin: { title: 'T', mods: { str: 2, int: 2, wis: -3, cha: 1 } } } } });
+  const s = E.abilityScores(made), b = made.abilities.base;
+  eq('the box holds the score without the Arduin change', [b.str, b.int, b.wis, b.cha, b.dex], [12, 17, 17, 12, 13]);
+  eq('so the change counts once (STR also has the wheel +2)', [s.str, s.int, s.wis, s.cha, s.dex], [16, 19, 14, 13, 13]);
+  const said = function (x) { return E.validate(x, E.derive(x)).filter(function (w) { return / on import, now /.test(w.msg); }).length; };
+  eq('and nothing is flagged as changed', said(made), 0);
+  made.abilities.base.int = 19;
+  eq('until a box is edited', said(made), 1);
+  const bare = I.toCharacter({ charData: { name: 'C', cls: 'Wizard', sheet: { arduin: { title: 'T', mods: { int: 2 } } } } });
+  eq('with no score on record nothing is taken out', bare.abilities.base.int, 10);
 })();
 
 console.log('\nTwo Snakes import tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));

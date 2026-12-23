@@ -4,6 +4,20 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-23 — Arduin stat changes counted once. DEPLOYED `e7d98000845b`
+
+The game adds an Arduin's stat changes into the stored scores (`applyArduinMods`, at creation and on a
+DM reroll). The import put those scores in the boxes and the engine added the changes again. The import
+now takes them out of the box, so the sheet shows each once; the comparison for "was X on import" uses
+`twoSnakes.importedBase`. No restart.
+
+Affected: Baelzar and Quenton Twohands, the only captured characters with stat changes. All 24 now show
+the game's scores plus the +2 STR / +2 CON. No saved build held either. Some older tests had asserted
+the double count and were corrected. 451 import tests pass; eight fail against the old code.
+
+Undo: copy the `backups/*_pre-20261223_arduin` files back, or on the server unpack
+`/opt/pf1cb/backups/pre-arduin_20261223_215412.tar.gz` in `/opt/pf1cb`.
+
 ## 2026-12-23 — Laaar's seized sword, and a flag on changed scores. DEPLOYED `0bd6e1adb621`
 
 From the players' chat (Bill). No restart (`server.js` unchanged). Served files match.
@@ -19,7 +33,7 @@ From the players' chat (Bill). No restart (`server.js` unchanged). Served files 
 pass. Run over all 24 captured characters: only Laaar changed, and no fresh import shows the flag.
 Browser-checked locally as Bill.
 
-**Found and NOT fixed (needs the owner's OK):** Arduin stat changes are counted twice. The game adds
+**Found here, fixed in the entry above:** Arduin stat changes are counted twice. The game adds
 them into the stored scores (`applyArduinMods`), and the Builder adds `arduin.mods` again
 (`E.abilityScores`). Captured characters affected: Baelzar and Quenton Twohands.
 

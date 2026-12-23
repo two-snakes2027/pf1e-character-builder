@@ -213,6 +213,13 @@
         chartKey: cd.sheet.arduin.chartKey || '',
         mods: cd.sheet.arduin.mods || {}
       };
+      /* The game has ALREADY added these into the stored scores (applyArduinMods), and the engine
+         adds them again from ch.arduin. Take them back out, so the base is the roll itself. A
+         score that is not on record was defaulted, and has nothing to take out. */
+      Object.keys(ch.arduin.mods).forEach(function (k) {
+        const raw = Number(k === 'cha' && st.chr !== undefined ? st.chr : st[k]);
+        if (ch.abilities.base[k] !== undefined && raw > 0) ch.abilities.base[k] -= Number(ch.arduin.mods[k]) || 0;
+      });
     }
 
     /* Coin. */
@@ -340,6 +347,8 @@
       status: rec.status || '',
       pregameClass: cd.cls || '',
       pregameStats: { str: st.str, dex: st.dex, con: st.con, int: st.int, wis: st.wis, cha: st.chr, luck: st.luck },
+      /* what the score boxes held on arrival, which the Rules Check compares against */
+      importedBase: Object.assign({}, ch.abilities.base),
       pregameSheet: cd.sheet ? {
         hp: cd.sheet.maxHp, ac: cd.sheet.ac, bab: cd.sheet.bab,
         fort: cd.sheet.fort, ref: cd.sheet.ref, will: cd.sheet.will

@@ -1793,7 +1793,9 @@
     /* The scores come over from the pregame, and the level-up increase is the only change. The box
        under each score can still overwrite one, so say when it has (owner, 2026-12-23). This flags
        a CHANGE from the import; it does not judge how high a rolled score is. */
-    const cameOver = (ch.twoSnakes && ch.twoSnakes.pregameStats) || {};
+    /* importedBase differs from the game's scores where an Arduin change was taken out; a build
+       saved before it existed has only pregameStats, and its boxes hold those. */
+    const cameOver = (ch.twoSnakes && (ch.twoSnakes.importedBase || ch.twoSnakes.pregameStats)) || {};
     ABIL.forEach(function (k) {
       const was = Number(cameOver[k]);
       if (!(was > 0) || ch.abilities.base[k] === was) return;
