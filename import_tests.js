@@ -650,15 +650,15 @@ const FIXTURE = {
 
 /* ---- pregame quantities (2026-12-23) ---- */
 (function () {
-  const rec = { status: 'captured', charData: { name: 'Brock Brewerman', cls: 'Alchemist', inv: [
+  const rec = { status: 'captured', charData: { name: 'Testikles', cls: 'Alchemist', inv: [
     { name: 'glass vial', qty: 12 }, { name: 'loaf of bread' }, { name: 'belt dagger', qty: 2 },
-    { name: 'marked shrine stone', qty: 4 }, { name: 'pitch cake', qty: '3' }, { name: 'twine', qty: 0 }] } };
+    { name: 'carved wooden token', qty: 4 }, { name: 'pitch cake', qty: '3' }, { name: 'twine', qty: 0 }] } };
   const made = I.toCharacter(rec);
   const qty = function (n) { const i = made.items.filter(function (x) { return x.name === n + ' (seized)'; })[0]; return i && i.qty; };
   eq('item quantities carry across', [qty('glass vial'), qty('loaf of bread'), qty('pitch cake'), qty('twine')], [12, 1, 3, 1]);
   eq('so does a weapon quantity', made.weapons[0].qty, 2);
   eq('and it shows on the weapon line', / ×2$/.test(E.derive(made).weapons[0].name), true);
-  ok('a magic item says how many', made.magic.some(function (m) { return m.name === 'marked shrine stone ×4 (seized)'; }),
+  ok('a magic item says how many', made.magic.some(function (m) { return m.name === 'carved wooden token ×4 (seized)'; }),
     JSON.stringify(made.magic.map(function (m) { return m.name; })));
 })();
 
@@ -683,6 +683,17 @@ const FIXTURE = {
     [m('staff contract translation'), m('serpent-bow iron key'), m('vial of tree sap'), m('tree sap'), m('cudgel strap')],
     [null, null, null, null, null]);
   eq('vague blades stay gear', [m('stabbing sword'), m('woodsman axe'), m('stone hammer')], [null, null, null]);
+})();
+
+/* entries the story says they should not have (2026-12-23) */
+(function () {
+  const of = function (name, inv) { return I.toCharacter({ status: 'captured', charData: { name: name, cls: 'Fighter', inv: inv } }); };
+  const all = function (c) { return c.magic.concat(c.items, c.weapons).map(function (x) { return x.name; }); };
+  const stones = [{ name: 'marked shrine stone', qty: 4 }, { name: 'cold chisel' }];
+  eq('the returned shrine stones are left out', all(of('Brock Brewerman', stones)), ['cold chisel (seized)']);
+  eq('only for Brock', of('Gus', stones).magic.length + of('Gus', stones).items.length, 2);
+  eq('one token is listed once', all(of('Testikles', [{ name: 'carved wooden token' }, { name: 'carved wooden token (sleeping figure)' }])),
+    ['carved wooden token (seized)']);
 })();
 
 /* what the capture scene took, and a changed score (2026-12-23) */

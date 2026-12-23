@@ -4,6 +4,19 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-23 — Two entries the story says they should not have. DEPLOYED `c63cea5f68fc`
+
+Found reading the three chosen characters' stories. `D.IMPORT_GONE` (in `js/data/lost_items.js`) leaves
+out Brock's `marked shrine stone` (×4; the stones went back into the shrine circle) and Testikles'
+`carved wooden token (sleeping figure)` (one token recorded twice; the plain `carved wooden token`
+stays). Matched by character name and exact item name, so nobody else is affected. No restart.
+
+A saved build made earlier keeps what it has: import again, or remove the entry with its × button.
+New tests fail against the old code. The quantity test now uses a different magic item as its example.
+
+Undo: copy the `backups/*_pre-20261223_extras` files back, or on the server unpack the
+`/opt/pf1cb/backups/pre-extras_*.tar.gz` in `/opt/pf1cb`.
+
 ## 2026-12-23 — Arduin stat changes counted once. DEPLOYED `e7d98000845b`
 
 The game adds an Arduin's stat changes into the stored scores (`applyArduinMods`, at creation and on a

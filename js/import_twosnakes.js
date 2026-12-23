@@ -238,9 +238,12 @@
        named in the story — but it is not equipment they have. Marking it in the NAME rather
        than a note means it cannot be missed on the sheet or on a printout, and no weapon
        arrives pre-equipped. */
+    /* Entries the story says they no longer had, or had only once (js/data/lost_items.js). */
+    const gone = (D.IMPORT_GONE || {})[String(cd.name || '').trim().toLowerCase()] || [];
     (cd.inv || []).forEach(function (it) {
       const nm = (it.name || '').trim();
       if (!nm) return;
+      if (gone.indexOf(nm.toLowerCase()) >= 0) return;
       const qty = Math.max(1, Math.floor(Number(it.qty)) || 1);
       const seizedNote = [it.desc || '', 'Taken when captured — recover, replace or have the DM restore it.']
         .filter(Boolean).join(' ');
