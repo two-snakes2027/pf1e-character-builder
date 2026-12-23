@@ -1547,7 +1547,7 @@
             return { level: r.level, total: r.slots, used: r.filled, open: r.open, why: r.why };
           }));
           note(b.book ? 'Fill these slots under Casting, above.'
-            : 'Nothing to record here: fill these slots under Casting, above, from the whole ' + b.cls + ' list.');
+            : 'Fill these slots with + Add spell, or with the drop-downs under Casting, above.');
         }
       }
       host.appendChild(box);
@@ -1772,15 +1772,35 @@
     if (card.hidden) return;
 
     const maxLv = cs.reduce(function (a, c) { return Math.max(a, c.maxSpellLevel); }, 0);
-    $('spellHint').textContent = cs.length
-      ? (list.length + ' recorded · castable up to level ' + maxLv)
-      : (list.length + ' recorded · no caster levels yet');
+    /* One entry per recorded spell, plus one per spell that is only in a slot. A spell from a
+       whole-list class is shown once however often it was picked, with how many slots hold it. */
+    const slots = E.inSlots(E.preparation(CH, cs));
+    const entries = [], named = {};
+    list.forEach(function (nm, i) {
+      const slotOnly = E.slotOnly(cs, D.SPELL_BY_NAME[nm]);
+      if (slotOnly && named[nm]) return;
+      entries.push({ nm: nm, i: i, slotOnly: slotOnly, held: named[nm] ? [] : (slots[nm] || []) });
+      named[nm] = true;
+    });
+    Object.keys(slots).forEach(function (nm) {
+      if (!named[nm]) entries.push({ nm: nm, i: -1, slotOnly: true, held: slots[nm] });
+    });
+
+    const prepared = Object.keys(slots).reduce(function (a, nm) { return a + slots[nm].length; }, 0);
+    const unprepared = entries.filter(function (e) { return e.slotOnly && !e.held.length; }).length;
+    const recorded = entries.filter(function (e) { return !e.slotOnly; }).length;
+    const counts = [];
+    if (prepared) counts.push(prepared + ' prepared');
+    if (unprepared) counts.push(unprepared + ' not prepared');
+    if (recorded || !counts.length) counts.push(recorded + ' recorded');
+    $('spellHint').textContent = counts.join(' · ')
+      + (cs.length ? ' · castable up to level ' + maxLv : ' · no caster levels yet');
     renderSpellBudget(cs);
 
     const host = $('spellList');
     host.innerHTML = '';
-    if (!list.length) {
-      host.appendChild(el('div', 'emptystate', 'No spells recorded yet.'));
+    if (!entries.length) {
+      host.appendChild(el('div', 'emptystate', 'No spells prepared or recorded yet.'));
       return;
     }
 
@@ -1788,14 +1808,16 @@
     const keys = cs.map(function (c) { return c.listKey; }).filter(Boolean);
 
     const byLevel = {};
-    list.forEach(function (nm, i) {
-      const def = D.SPELL_BY_NAME[nm];
+    entries.forEach(function (entry) {
+      const nm = entry.nm, def = D.SPELL_BY_NAME[nm];
       let lv = null;
       if (def) {
         /* prefer this character's own lists; fall back to the lowest level any class gets it */
         keys.forEach(function (k) {
           if (def.lv[k] !== undefined) lv = lv === null ? def.lv[k] : Math.min(lv, def.lv[k]);
         });
+        /* a domain spell from off the class list takes the level of its slot */
+        if (lv === null && entry.held.length) lv = entry.held[0].level;
         if (lv === null) {
           Object.keys(def.lv).forEach(function (k) {
             lv = lv === null ? def.lv[k] : Math.min(lv, def.lv[k]);
@@ -1803,7 +1825,8 @@
         }
       }
       const bucket = lv === null ? 'x' : lv;
-      (byLevel[bucket] = byLevel[bucket] || []).push({ nm: nm, def: def, i: i, lv: lv });
+      (byLevel[bucket] = byLevel[bucket] || []).push({ nm: nm, def: def, lv: lv,
+        i: entry.i, slotOnly: entry.slotOnly, held: entry.held });
     });
 
     const order = Object.keys(byLevel).filter(function (k) { return k !== 'x'; })
@@ -1826,9 +1849,19 @@
         if (lv !== 'x' && cs.length && lv > maxLv) {
           head.appendChild(el('span', ' badge warn', 'above your caster level'));
         }
+        if (row.held.length) {
+          head.appendChild(el('span', ' badge ok', 'prepared' + (row.held.length > 1 ? ' ×' + row.held.length : '')));
+        } else if (row.slotOnly) {
+          head.appendChild(el('span', ' badge warn', 'not prepared'));
+        }
         const x = el('button', 'btn sm e-x no-print', '×');
-        x.title = 'Remove';
-        x.onclick = function () { CH.spells.known.splice(row.i, 1); recompute(); };
+        x.title = row.held.length ? 'Take out of a slot' : 'Remove';
+        x.onclick = function () {
+          if (row.held.length) E.prepare(CH, row.held[row.held.length - 1].key, '');
+          else if (row.slotOnly) CH.spells.known = CH.spells.known.filter(function (n) { return n !== row.nm; });
+          else CH.spells.known.splice(row.i, 1);
+          recompute();
+        };
         head.appendChild(x);
         box.appendChild(head);
 
@@ -2270,24 +2303,36 @@
     const casting = DER.casting || [];
     const keys = casting.map(function (c) { return c.listKey; });
     /* A spell this character cannot cast is listed with the reason and cannot be chosen (owner). */
+    const prep = E.preparation(CH, casting);
     const items = D.SPELLS.filter(function (s) {
       return keys.some(function (k) { return s.lv[k] !== undefined; });
     }).map(function (s) {
       const a = E.spellAccess(CH, casting, s);
+      /* for a whole-list class a pick fills a slot, so it needs an open one */
+      let why = a.why;
+      if (a.ok && E.slotOnly(casting, s) && !E.openSlot(prep, s)) {
+        why = 'no open ' + (a.level ? ordinal(a.level) + '-level' : 'orison') + ' slot';
+      }
       return {
         value: s.name, search: (s.name + ' ' + s.school + ' ' + s.desc).toLowerCase(),
-        label: s.name, locked: !a.ok,
+        label: s.name, locked: !!why,
         meta: 'level ' + a.level + ' · ' + s.school + ' · ' + s.ct + ' · ' + s.rng + ' · ' + s.dur
-          + (a.ok ? '' : ' · ' + a.why),
+          + (why ? ' · ' + why : ''),
         desc: s.desc, _lv: a.level
       };
     }).sort(function (a, b) { return (a.locked - b.locked) || a._lv - b._lv || a.label.localeCompare(b.label); });
     const open = items.filter(function (x) { return !x.locked; }).length;
     buildPicker('spellPicker', items, function (name) {
-      if (!CH.spells.known) CH.spells.known = [];
-      CH.spells.known.push(name);
+      const sp = D.SPELL_BY_NAME[name];
+      if (E.slotOnly(casting, sp)) {
+        const slot = E.openSlot(prep, sp);
+        if (slot) E.prepare(CH, slot.key, name);
+      } else {
+        if (!CH.spells.known) CH.spells.known = [];
+        CH.spells.known.push(name);
+      }
       recompute();
-    }, { placeholder: 'Search your class spell lists — ' + open + ' you can cast now…' });
+    }, { placeholder: 'Search your class spell lists — ' + open + ' you can choose now…' });
   }
 
   function toggleMagicPicker() {

@@ -3,6 +3,10 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **Live build is `e897996ae361`, 2026-12-23:** a Druid, Cleric, Paladin or Ranger's "+ Add spell" pick now
+> fills a slot (top entry of `CHANGES.md`). Deployed, committed and pushed. Not tried signed in on the live
+> site. This replaces the build stamp in the block below.
+
 > **Live build is `d1de8b1ae06c`, 2026-12-23: the spell picker and per-level spell counts are DEPLOYED, committed
 > and pushed** (top two entries of `CHANGES.md`). Served files match local. Not tried signed in on the live site.
 

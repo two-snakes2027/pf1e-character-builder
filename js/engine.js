@@ -1623,6 +1623,38 @@
     Object.keys(p).forEach(function (k) { p[k].cast = false; });
   };
 
+  /* A cleric, druid, paladin or ranger prepares from the whole class list, so choosing such a spell
+     fills a slot and there is nothing to record. A spell that another of the character's classes
+     also has on its list (a spellbook, spells known) is recorded as before. */
+  E.slotOnly = function (casting, sp) {
+    const on = sp ? casting.filter(function (c) { return sp.lv[c.listKey] !== undefined; }) : [];
+    return on.length > 0 && on.every(function (c) { return FULL_LIST.indexOf(c.cls) >= 0; });
+  };
+  /* The first empty slot of the spell's own level that can hold it. Putting it in a higher slot
+     is left to the drop-downs, so one is never used up without the player choosing to. */
+  E.openSlot = function (prep, sp) {
+    let found = null;
+    prep.forEach(function (p) {
+      p.rows.forEach(function (r) {
+        if (found || r.spell) return;
+        const fits = r.options.some(function (g) { return g.level === r.level && g.names.indexOf(sp.name) >= 0; });
+        if (fits) found = { key: r.key, level: r.level };
+      });
+    });
+    return found;
+  };
+  /* Spell name to the whole-list slots holding it, in slot order. */
+  E.inSlots = function (prep) {
+    const out = {};
+    prep.forEach(function (p) {
+      if (FULL_LIST.indexOf(p.cls) < 0) return;
+      p.rows.forEach(function (r) {
+        if (r.spell && !r.problem) (out[r.spell] = out[r.spell] || []).push({ key: r.key, level: r.level });
+      });
+    });
+    return out;
+  };
+
   /* Whether any of this character's classes can cast a spell today: the class must have reached that
      spell level AND the casting ability must be at least 10 + the level (CRB ch.9). Returns the
      spell level on this character's list, and why not when it cannot be cast. */

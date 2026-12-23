@@ -624,6 +624,45 @@ function mk(over) {
     (two[0] || {}).uncounted, (two[1] || {}).uncounted], [[2, 0, 2], 0, 1, 1]);
 })();
 
+/* Add spell fills a slot for whole-list classes (2026-12-23) */
+(function () {
+  const slotOnly = E.slotOnly || function () {};
+  const openSlot = E.openSlot || function () {};
+  const inSlots = E.inSlots || function () { return {}; };
+  const make = function (levels) {
+    const c = mk({ levels: levels });
+    c.abilities.base.wis = 16; c.abilities.base.int = 16; c.abilities.base.cha = 16;
+    return c;
+  };
+  const casting = function (c) { return E.derive(c).casting; };
+  const prep = function (c) { return E.preparation(c, casting(c)); };
+  const spell = function (n) { return D.SPELL_BY_NAME[n]; };
+  const take = function (c, name) {
+    const slot = openSlot(prep(c), spell(name));
+    if (slot) E.prepare(c, slot.key, name);
+    return slot ? slot.key : null;
+  };
+
+  const druid = make([{ cls: 'Druid', n: 2 }]);
+  eq('a druid spell goes to a slot', slotOnly(casting(druid), spell('Entangle')), true);
+  eq('1st-level picks fill the 1st-level slots and then stop',
+    [take(druid, 'Entangle'), take(druid, 'Entangle'), take(druid, 'Faerie Fire'), take(druid, 'Longstrider')],
+    ['Druid|1|0', 'Druid|1|1', 'Druid|1|2', null]);
+  eq('the same spell twice is counted twice', (inSlots(prep(druid)).Entangle || []).length, 2);
+  eq('an orison takes an orison slot', take(druid, 'Guidance'), 'Druid|0|0');
+  E.prepare(druid, 'Druid|1|1', '');
+  eq('an emptied slot is offered again', take(druid, 'Longstrider'), 'Druid|1|1');
+
+  const full = make([{ cls: 'Druid', n: 3 }]);
+  ['Entangle', 'Entangle', 'Entangle', 'Entangle'].forEach(function (n) { take(full, n); });
+  eq('a higher slot is not used up by a pick', (inSlots(prep(full)).Entangle || []).length, 3);
+
+  eq('a wizard still records', slotOnly(casting(make([{ cls: 'Wizard', n: 1 }])), spell('Magic Missile')), false);
+  eq('a sorcerer still records', slotOnly(casting(make([{ cls: 'Sorcerer', n: 1 }])), spell('Magic Missile')), false);
+  eq('a spell also on a spellbook list is recorded',
+    slotOnly(casting(make([{ cls: 'Cleric', n: 1 }, { cls: 'Wizard', n: 1 }])), spell('Detect Magic')), false);
+})();
+
 /* ============================================================ REPORT */
 console.log('\nPathfinder 1E Character Builder — engine tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));
 console.log('  pass ' + pass + '   fail ' + fail);

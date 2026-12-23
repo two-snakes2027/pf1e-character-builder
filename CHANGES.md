@@ -4,6 +4,27 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-23 — A Druid's "+ Add spell" pick fills a slot. DEPLOYED `e897996ae361`
+
+Owner saw Hakim (Druid 2) with 6 recorded 1st-level spells and 0 of 3 slots filled. A Cleric, Druid,
+Paladin or Ranger prepares from the whole class list, so the recorded list never reached the slots.
+
+- "+ Add spell" now puts such a pick in the first empty slot of the spell's own level (`E.openSlot`).
+  With none left it is listed but cannot be chosen ("no open 1st-level slot"). A higher slot is only
+  used through the drop-downs under Casting.
+- The list shows what is in the slots, one entry per spell, marked "prepared" or "prepared ×2". Older
+  recorded picks are kept and marked "not prepared". × takes one copy out of a slot; on an unprepared
+  entry it removes the record.
+- Wizard, Witch, Alchemist and spontaneous casters are unchanged. So is a spell that a multiclass
+  character also has on one of those lists: it is recorded.
+
+9 new engine tests (they fail against the old engine). Full `test.sh` passes: 179 engine, 454 import,
+86 server, 130 class table, 19 drafts, 323 level-up, plus mutation runs. Browser-checked locally with a
+made-up druid. Not tried signed in, on a phone width or in print view. No `server.js` change, no restart.
+Files: `js/engine.js`, `js/ui.js`, `engine_tests.js`.
+
+Undo: copy the `backups/*_pre-20261223_slotpick` files back.
+
 ## 2026-12-23 — The Spells section says how many can be chosen and how many are open. DEPLOYED `d1de8b1ae06c`
 
 Owner asked for the number that can be chosen per level, and the open slots, at the top of the Spells section.
