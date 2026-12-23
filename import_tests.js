@@ -666,6 +666,23 @@ const FIXTURE = {
   eq('the specialty is kept', [c.skills.Craft.spec, c.skills.Profession.spec, c.skills.Heal.spec], ['Alchemy', 'Sailor', undefined]);
 })();
 
+/* weapons that used to arrive as gear (2026-12-23) */
+(function () {
+  const m = function (n) { return I.matchWeapon(n); };
+  eq('"shortsword" is a short sword', m('shortsword'), 'Sword, short');
+  eq('a leather sap is a sap', m('leather sap'), 'Sap');
+  eq('a broad sword is a longsword', m('broad sword'), 'Longsword');
+  eq('staffs are quarterstaffs', [m('iron-shod staff'), m('fighting staff')], ['Quarterstaff', 'Quarterstaff']);
+  eq('a cudgel is a club', [m('hardwood cudgel'), m("hardwood cudgel (thief's)")], ['Club', 'Club']);
+  eq('a recurve bow is a shortbow', [m('short recurve bow'), m('Turanian recurve bow')], ['Shortbow', 'Shortbow']);
+  eq('a mace is a light mace', m('mace'), 'Mace, light');
+  eq('a heavy mace stays heavy', m('heavy mace'), 'Mace, heavy');
+  eq('a thing that only mentions one stays gear',
+    [m('staff contract translation'), m('serpent-bow iron key'), m('vial of tree sap'), m('tree sap'), m('cudgel strap')],
+    [null, null, null, null, null]);
+  eq('vague blades stay gear', [m('stabbing sword'), m('woodsman axe'), m('stone hammer')], [null, null, null]);
+})();
+
 console.log('\nTwo Snakes import tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));
 console.log('  pass ' + pass + '   fail ' + fail);
 if (failures.length) {

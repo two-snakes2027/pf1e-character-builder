@@ -420,9 +420,14 @@
   /* What goes with a weapon is not one: a knife sheath, a sharpener, arrows for a bow. The word
      that says what the thing is ends the first phrase, so "sheath knife" stays a knife. */
   const ACCESSORY = /^(sheaths?|scabbards?|sharpener|whetstones?|strings?|bowstrings?|cases?|rolls?|straps?|holsters?|belts?|bandoliers?|pouch|bags?|box|rack|oil|handles?|hilts?|arrows?|bolts?|quivers?)$/;
+  /* The first phrase, without "a" or "pair of": "hardwood cudgel (thief's)" is "hardwood cudgel". */
+  function mainPhrase(n) {
+    const bare = n.replace(/^(an? |the |one |two |three |some |set of |pair of |brace of |bundle of )+/, '');
+    return bare.split(/\s*(?:[,(;]|\b(?:for|in|with|and|on|from|of)\b)/)[0].trim();
+  }
   function isAccessory(n) {
     const bare = n.replace(/^(an? |the |one |two |three |some |set of |pair of |brace of |bundle of )+/, '');
-    const head = bare.split(/\s*(?:[,(;]|\b(?:for|in|with|and|on|from|of)\b)/)[0].trim().split(/[\s-]+/).pop();
+    const head = mainPhrase(n).split(/[\s-]+/).pop();
     return ACCESSORY.test(head) || /\b(sharpening|honing|whet)[ -]?(stone|steel)/.test(bare);
   }
 
@@ -431,6 +436,18 @@
     [/(^|[^a-z])hunting[ -]bows?(?![a-z])/, 'Shortbow'],
     [/(^|[^a-z])(knife|knives|dirks?)(?![a-z])/, 'Dagger'],
     [/(^|[^a-z])short,? heavy blades?(?![a-z])/, 'Sword, short']
+  ];
+
+  /* More of the owner's picks. These words also turn up inside other things ("staff contract
+     translation"), so they count only when the first phrase ENDS with them. "sap" is here because
+     the table pass skips three-letter names, and only a made sap counts, not tree sap. */
+  const VAGUE_END = [
+    [/(^|[ -])broad[ -]?swords?$/, 'Longsword'],
+    [/(^|[ -])(staff|staffs|staves)$/, 'Quarterstaff'],
+    [/(^|[ -])cudgels?$/, 'Club'],
+    [/(^|[ -])recurved?[ -]bows?$/, 'Shortbow'],
+    [/(^|[ -])maces?$/, 'Mace, light'],
+    [/^saps?$|(^|[ -])(leather|lead|weighted) saps?$/, 'Sap']
   ];
 
   function matchWeapon(name) {
@@ -442,6 +459,8 @@
       const parts = w.name.toLowerCase().split(',').map(function (p) { return p.trim(); });
       const forms = [w.name.toLowerCase()];
       if (parts.length === 2) forms.push(parts[1] + ' ' + parts[0]);
+      /* "Sword, short" is also written "shortsword" */
+      if (parts.length === 2 && parts[0] === 'sword') forms.push(parts[1] + 'sword', parts[1] + '-sword');
       /* a joined name is also written as two words: "hand axe", "great-sword" */
       const joined = /^(hand|great|battle|long|short|war|quarter|morning)(axe|sword|bow|spear|hammer|staff|star|club)$/
         .exec(w.name.toLowerCase());
@@ -451,7 +470,9 @@
       });
     });
     if (best) return best;
-    const vague = VAGUE.filter(function (v) { return v[0].test(n); })[0];
+    const phrase = mainPhrase(n);
+    const vague = VAGUE.filter(function (v) { return v[0].test(n); })[0]
+      || VAGUE_END.filter(function (v) { return v[0].test(phrase); })[0];
     return vague ? vague[1] : null;
   }
 

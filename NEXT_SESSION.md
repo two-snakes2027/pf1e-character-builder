@@ -3,6 +3,11 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **Ready for the players, 2026-12-23. Live build is `dc88e45f58e1`.** All 24 captured characters
+> import. Pregame weapons that arrived as gear are fixed (top entry of `CHANGES.md`). The owner is
+> messaging the group to start importing, so assume players have saved builds from here on.
+> Nobody has checked a signed-in import on the live site.
+
 > **Leftover and Monk faults, 2026-12-23: committed (`092a259`) and DEPLOYED. Live build is
 > `59841a0d41d7`.** This includes items 7, 14 (forms), 17 and 18, the ten Monk faults and two minor
 > ones (top entry of `CHANGES.md`, with undo and the choices made while building).

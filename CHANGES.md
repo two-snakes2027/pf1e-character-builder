@@ -4,6 +4,29 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-23 — Pregame weapons that arrived as gear. DEPLOYED `dc88e45f58e1`
+
+Found while checking that the Builder was ready for the players: all 24 captured characters imported,
+but some weapons stayed in the gear list. Only `js/import_twosnakes.js` changed (and `import_tests.js`).
+No restart. Served file matches the local one byte for byte.
+
+- **Bugs:** "shortsword" (one word) is now Sword, short; "leather sap" is now a Sap (the table pass
+  skips three-letter names).
+- **Owner's picks:** broad sword = Longsword, staff = Quarterstaff, cudgel = Club, recurve bow =
+  Shortbow, mace = Mace, light. These count only when the first phrase of the item ENDS with the word,
+  so "staff contract translation" and "tree sap" stay gear.
+- **Left as gear on purpose:** stabbing sword, short blade, blade, straight iron sword, short curved
+  blade, stone hammer, woodsman axe.
+
+Run over every item name in every live record before and after: 11 of 428 names changed, all intended.
+438 import tests pass; seven of the new ones fail against the old matcher. All suites and mutation
+runs pass. A character saved before this keeps the old gear list until imported again, which replaces
+the saved build.
+
+Undo: copy `backups/import_twosnakes.js_pre-20261223_weapons` and `backups/import_tests.js_pre-20261223_weapons`
+back over the files, or on the server unpack `/opt/pf1cb/backups/pre-weapons_20261223_211721.tar.gz` in
+`/opt/pf1cb`.
+
 ## 2026-12-23 — Leftover faults from the run notes (parts 1 to 3). DEPLOYED `59841a0d41d7`
 
 Commit `092a259`. Served files match it byte for byte. No restart (`server.js` unchanged). Not tried
