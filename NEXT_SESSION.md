@@ -2,6 +2,9 @@
 
 **Updated 2026-09-09.** Everything below was checked in the session that wrote it, not recalled.
 
+> **2026-12-23:** level order, guided level-up, Riddle character pick, more feats and spells: see the
+> newest CHANGES.md entry, including class pick-lists.
+
 > **Read this first, then `CHANGES.md` entries (j) back to (a).** `README.md` is the reference
 > for what the app does; this file is the state of play and the traps.
 

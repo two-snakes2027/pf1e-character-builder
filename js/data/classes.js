@@ -353,7 +353,7 @@
       saves: { fort: 'good', ref: 'poor', will: 'poor' }, skillRanks: 4,
       align: 'Any.',
       classSkills: ['Bluff', 'Climb', 'Craft', 'Diplomacy', 'Handle Animal', 'Intimidate',
-        'Knowledge (nobility)', 'Profession', 'Ride', 'Sense Motive', 'Swim'],
+        'Profession', 'Ride', 'Sense Motive', 'Swim'],
       prof: { armor: ['light', 'medium', 'heavy', 'shields (excl. tower)'], weapons: ['simple', 'martial'] },
       casting: null,
       features: [

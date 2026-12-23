@@ -134,10 +134,10 @@
   /* Every imported build records which Two Snakes record it came from. That makes a
      re-import detectable, which is what stops the same character quietly accumulating one
      new file per attempt. */
-  S.findByTwoSnakesKey = function (key) {
-    if (!key) return [];
+  S.findByPregame = function (identity) {
+    if (!identity) return [];
     return S.list().map(function (row) { return S.load(row.id); })
-      .filter(function (c) { return c && c.twoSnakes && c.twoSnakes.key === key; });
+      .filter(function (c) { return c && PF.ENGINE.pregameId(c) === identity; });
   };
 
   S.lastId = function () { return lsGet(LAST); };
@@ -154,11 +154,13 @@
     ['base', 'racial', 'house', 'levelUp', 'misc'].forEach(function (k) {
       out.abilities[k] = Object.assign({}, blank.abilities[k], (ch.abilities && ch.abilities[k]) || {});
     });
-    ['levels', 'feats', 'specials', 'weapons', 'items', 'magic', 'traits', 'languages'].forEach(function (k) {
+    ['levels', 'track', 'history', 'feats', 'specials', 'weapons', 'items', 'magic', 'traits', 'languages'].forEach(function (k) {
       if (!Array.isArray(out[k])) out[k] = [];
     });
     if (!out.skills || typeof out.skills !== 'object') out.skills = {};
+    if (!out.choices || typeof out.choices !== 'object') out.choices = {};
     out.race = 'Human';                                /* house rule: humans only */
+    PF.ENGINE.syncTrack(out);
     return out;
   };
 
@@ -317,6 +319,24 @@
         R.status = 'error'; R.lastError = e.message; announce();
         throw e;
       });
+  };
+
+  /* The one character each player takes into the Riddle of Steel. Held by the server apart
+     from the builds, so that saving an old copy of another character can never take it back. */
+  S.picks = function () {
+    return api('GET', 'api/picks').then(function (res) {
+      if (res.status !== 200) throw new Error('the server answered ' + res.status);
+      return res.json();
+    }).then(function (j) { return j.picks || []; });
+  };
+  S.setPick = function (characterId) {
+    return api(characterId ? 'PUT' : 'DELETE', 'api/picks',
+      characterId ? { characterId: characterId } : undefined).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (j) {
+        if (res.status !== 200) throw new Error(j.error || ('the server answered ' + res.status));
+        return j;
+      });
+    });
   };
 
   /* Kept so nothing else has to know the push is gone. */

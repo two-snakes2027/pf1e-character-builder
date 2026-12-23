@@ -43,6 +43,7 @@ function loadData() {
   try { DATA = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); }
   catch (e) { DATA = { characters: {} }; }
   if (!DATA.characters) DATA.characters = {};
+  if (!DATA.picks) DATA.picks = {};          /* owner -> { id, at } */
 }
 
 let writeTimer = null;
@@ -250,10 +251,55 @@ function levelOf(ch) {
   return ((ch && ch.levels) || []).reduce(function (a, l) { return a + (Number(l.n) || 0); }, 0);
 }
 
+/* Same rule as E.pregameId in js/engine.js: player plus character name. The storage key alone
+   names a slot, which holds a different character once the player starts another. */
+function pregameId(ch) {
+  const t = ch && ch.twoSnakes;
+  if (!t || !t.key) return '';
+  return String(t.key).split(':')[1] + '|' + String(t.charName || ch.name || '').trim().toLowerCase();
+}
+
 function handleApi(req, res, url, who) {
   if (url === '/api/me') {
     if (!who) return send(res, 401, { error: 'not signed in' });
     return send(res, 200, { user: who.user, role: who.role });
+  }
+
+  /* The character each player takes into the Riddle of Steel: one per player. */
+  if (url.split('?')[0] === '/api/picks') {
+    if (!who) return send(res, 401, { error: 'not signed in' });
+
+    if (req.method === 'GET') {
+      const picks = Object.keys(DATA.picks).filter(function (owner) {
+        return (who.role === 'dm' || owner === who.user) && DATA.characters[DATA.picks[owner].id];
+      }).sort().map(function (owner) {
+        const p = DATA.picks[owner], d = DATA.characters[p.id].data || {};
+        return {
+          owner: owner, id: p.id, at: p.at, name: d.name || '(unnamed)', levels: d.levels || [],
+          status: (d.twoSnakes && d.twoSnakes.status) || ''
+        };
+      });
+      return send(res, 200, { picks: picks });
+    }
+
+    if (req.method === 'PUT') {
+      return readBody(req, function (err, body) {
+        const c = !err && body && Object.prototype.hasOwnProperty.call(DATA.characters, body.characterId)
+          && DATA.characters[body.characterId];
+        if (!c) return send(res, 404, { error: 'Save the character first, then choose it.' });
+        if (who.role !== 'dm' && c.owner !== who.user) return send(res, 403, { error: 'not yours' });
+        DATA.picks[c.owner] = { id: c.id, at: Date.now() };
+        saveData();
+        return send(res, 200, { ok: true, owner: c.owner });
+      });
+    }
+
+    if (req.method === 'DELETE') {                       /* a player clears their own */
+      delete DATA.picks[who.user];
+      saveData();
+      return send(res, 200, { ok: true });
+    }
+    return send(res, 405, { error: 'method not allowed' });
   }
 
   if (url.indexOf('/api/characters') === 0) {
@@ -307,11 +353,11 @@ function handleApi(req, res, url, who) {
           return send(res, 400, { error: 'A character needs a name before it can be saved.' });
         }
 
-        const key = incoming.twoSnakes && incoming.twoSnakes.key;
+        const key = pregameId(incoming);
         const dupes = key ? Object.keys(DATA.characters).filter(function (k) {
           const c = DATA.characters[k];
           return k !== id && c.owner === (existing ? existing.owner : who.user)
-            && c.data && c.data.twoSnakes && c.data.twoSnakes.key === key;
+            && pregameId(c.data) === key;
         }) : [];
 
         if (dupes.length && !body.force) {
@@ -341,6 +387,10 @@ function handleApi(req, res, url, who) {
           data: body.character,
           savedAt: Date.now()
         };
+        /* A pick follows the build that replaces the picked one. */
+        Object.keys(DATA.picks).forEach(function (owner) {
+          if (dupes.indexOf(DATA.picks[owner].id) >= 0) DATA.picks[owner].id = id;
+        });
         /* Fold away the other copies of the same pregame character. */
         dupes.forEach(function (k) { delete DATA.characters[k]; });
         saveData();
@@ -356,6 +406,7 @@ function handleApi(req, res, url, who) {
       if (!c) return send(res, 404, { error: 'not found' });
       if (who.role !== 'dm' && c.owner !== who.user) return send(res, 403, { error: 'not yours' });
       delete DATA.characters[id];
+      if (DATA.picks[c.owner] && DATA.picks[c.owner].id === id) delete DATA.picks[c.owner];
       saveData();
       return send(res, 200, { ok: true });
     }

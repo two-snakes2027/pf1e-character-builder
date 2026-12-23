@@ -4,6 +4,29 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+
+## 2026-12-23 — Level order, guided level-up, Riddle character, more feats and spells
+
+- **Level order (bug).** HP rolls were indexed by position in class rows grouped by class, so a level
+  added to an earlier row moved later rolls. Each level now has its own entry in `ch.track`.
+- **Level up** button: one level, only what is new, undo (gear, coin and notes are not undone).
+  Editing class rows by hand clears the undo history.
+- **Riddle character**: one pick per player, held in `DATA.picks` (`GET/PUT/DELETE /api/picks`).
+  Warns, does not block, when the run is not recorded as captured.
+- **Build identity (bug).** Duplicates were matched on the Two Snakes key alone, and `ts_char:<player>`
+  is a slot: importing a second character from it could delete the first build. Now player + name.
+- **Feats +129, spells +372** (CRB + APG, spells 0-4) from SpoodBooter's data:
+  `python3 tools/import_spoodbooter.py`. OGL notice in `js/data/ogl.html`.
+- **Cavalier** no longer lists Knowledge (nobility) as a class skill. The other martial tables matched
+  aonprd.com (one source).
+- **Class choices** (second deploy, same day): a pick-list per choice on tab 2 (bloodline, domains,
+  school, mystery, revelations, rage powers, talents, hexes, discoveries, order and others), from the
+  Core Rulebook and APG: `python3 -I tools/import_psrd_choices.py <folder with book-cr.db, book-apg.db>`
+  (PSRD-Data, branch release). Bloodline, mystery and order class skills are applied; their bonus
+  spells and feats are shown as text only. Companions and eidolons stay free text.
+- Tests: new `levelup_tests.js`; server and class table suites extended.
+- Undo: `backups/*_pre-levelup_*`, or `git` (previous commit `2d00193`).
+
 ## 2026-09-10 — (p) NO UNNAMED CHARACTERS, AND DRAFTS BELONG TO WHOEVER MADE THEM. ✅ DEPLOYED `f4da6f28194a`
 
 **Why.** The owner, with a screenshot of the picker showing four rows — `Dude`, `(unnamed)`,

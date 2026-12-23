@@ -351,6 +351,39 @@ async function waitUp(ms) {
   r = await req('GET', '/api/characters/does-not-exist', { cookie: mikeCookie });
   eq('a missing character is 404', r.status, 404);
 
+  /* ------------------------------------------- two characters from one slot ---- */
+  const slot = function (id, name) {
+    return { id: id, name: name, levels: [{ cls: 'Rogue', n: 1 }],
+             twoSnakes: { key: 'ts_char:michael', charName: name, status: 'captured' } };
+  };
+  await req('PUT', '/api/characters/s1', { cookie: mikeCookie, body: { character: slot('s1', 'Slotone') } });
+  await req('PUT', '/api/characters/s2', { cookie: mikeCookie, body: { character: slot('s2', 'Slottwo') } });
+  r = await req('GET', '/api/characters/s1', { cookie: mikeCookie });
+  eq('a second character from the same slot does not delete the first', r.status, 200);
+
+  /* ------------------------------------------- the Riddle of Steel pick ---- */
+  r = await req('GET', '/api/picks');
+  eq('picks need a sign-in', r.status, 401);
+  r = await req('PUT', '/api/picks', { cookie: mikeCookie, body: { characterId: 'nope' } });
+  eq('an unsaved character cannot be picked', r.status, 404);
+  r = await req('PUT', '/api/picks', { cookie: huckCookie, body: { characterId: 's1' } });
+  eq('another player cannot pick yours', r.status, 403);
+  await req('PUT', '/api/picks', { cookie: mikeCookie, body: { characterId: 's1' } });
+  await req('PUT', '/api/picks', { cookie: mikeCookie, body: { characterId: 's2' } });
+  r = await req('GET', '/api/picks', { cookie: mikeCookie });
+  eq('one pick per player, the latest', (r.json.picks || []).map(function (p) { return [p.id, p.status]; }),
+    [['s2', 'captured']]);
+  r = await req('GET', '/api/picks', { cookie: huckCookie });
+  eq('a player does not see another\'s pick', r.json.picks, []);
+  r = await req('GET', '/api/picks', { cookie: dmCookie });
+  eq('the dm sees the party', (r.json.picks || []).map(function (p) { return p.owner; }), ['michael']);
+  await req('PUT', '/api/characters/s3', { cookie: mikeCookie, body: { character: slot('s3', 'Slottwo') } });
+  r = await req('GET', '/api/picks', { cookie: mikeCookie });
+  eq('a pick follows the build that replaces it', ((r.json.picks || [])[0] || {}).id, 's3');
+  await req('DELETE', '/api/characters/s3', { cookie: mikeCookie });
+  r = await req('GET', '/api/picks', { cookie: mikeCookie });
+  eq('deleting the picked build clears the pick', r.json.picks, []);
+
   /* ---------------------------------------------------------- the game being down */
   tsDown = true;
   r = await req('GET', '/api/me', { cookie: mikeCookie });

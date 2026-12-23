@@ -7,6 +7,7 @@
   let CH = null;            /* current character */
   let DER = null;           /* last derivation */
   let onlyRanked = false;
+  let picks = [];             /* who plays what in the Riddle of Steel, from the server */
   let dirty = false;          /* edited since the last successful Save */
   let saving = false;
   /* Collapsed state for the Rules Check panel. Kept outside render, because the panel is
@@ -65,6 +66,7 @@
       if (r.active && r.status === 'signed-out') openLogin();
       else if (r.active && r.status === 'signed-in') {
         S.pullAll().then(function (n) { afterPull(n); });
+        loadPicks();
       }
     });
   }
@@ -218,6 +220,8 @@
       if (c) { CH = c; S.setLast(id); render(); dirty = false; renderSync(); }
     };
     $('btnEditLevels').onclick = openLevels;
+    $('btnLevelUp').onclick = openLevelUp;
+    $('btnPick').onclick = openPick;
   }
 
   function wireTabs() {
@@ -363,6 +367,7 @@
 
   function recompute() {
     const f = captureFocus();
+    E.syncTrack(CH);
     DER = E.derive(CH);
     renderAll();
     restoreFocus(f);
@@ -385,6 +390,7 @@
     renderSkills();
     renderFeats();
     renderClassFeatures();
+    renderChoices();
     renderArduin();
     renderTraitsAndLanguages();
     renderSpecials();
@@ -419,7 +425,308 @@
     const lv = E.totalLevel(CH);
     $('levelBadge').textContent = 'Level ' + lv;
     $('levelBadge').className = 'badge' + (lv >= 1 && lv <= 7 ? ' ok' : (lv > 7 ? ' warn' : ''));
+    renderPick();
     $('xpBadge').textContent = (CH.xp || 0).toLocaleString() + ' XP';
+  }
+
+  /* ================================================== the Riddle of Steel character */
+  function renderPick() {
+    const b = $('btnPick');
+    b.hidden = !(S.remote.active && S.remote.status !== 'signed-out' && S.remote.user);
+    const chosen = picks.some(function (p) { return CH && p.id === CH.id; });
+    b.textContent = chosen ? '★ Riddle character' : (S.remote.role === 'dm' ? '☆ Riddle party' : '☆ Riddle character');
+  }
+
+  function loadPicks() {
+    return S.picks().then(function (list) { picks = list; renderPick(); return list; })
+      .catch(function () { return picks; });
+  }
+
+  function levelText(levels) {
+    return (levels || []).map(function (l) { return l.cls + ' ' + l.n; }).join(' / ') || 'no class levels';
+  }
+
+  function openPick() {
+    loadPicks().then(function () {
+      modal('Riddle of Steel', function (body, close) {
+        const dm = S.remote.role === 'dm';
+        body.appendChild(el('p', '',
+          'Each player takes one captured character into the game.'));
+        if (!picks.length) body.appendChild(el('div', 'emptystate',
+          dm ? 'Nobody has chosen yet.' : 'You have not chosen yet.'));
+        picks.forEach(function (p) {
+          const row = el('div', 'picker-item');
+          const nm = el('div', 'pi-name', p.name + ' ');
+          nm.appendChild(el('span', 'badge' + (p.status === 'captured' ? ' ok' : ' warn'),
+            p.status || 'capture not recorded'));
+          row.appendChild(nm);
+          row.appendChild(el('div', 'pi-meta', (dm ? p.owner + ' · ' : '') + levelText(p.levels)));
+          row.onclick = function () {
+            const c = S.load(p.id);
+            if (c) { close(); CH = c; S.setLast(p.id); render(); dirty = false; renderSync(); }
+          };
+          body.appendChild(row);
+        });
+
+        const mine = picks.filter(function (p) { return p.owner === S.remote.user; })[0];
+        const actions = el('div', 'row');
+        actions.style.marginTop = '12px';
+        if (!(CH && picks.some(function (p) { return p.id === CH.id; }))) {
+          const pick = el('button', 'btn primary', 'Choose ' + (CH.name || 'this character'));
+          pick.onclick = function () { close(); choosePick(); };
+          actions.appendChild(pick);
+        }
+        if (mine) {
+          const clear = el('button', 'btn', 'Clear my choice');
+          clear.onclick = function () {
+            S.setPick(null).then(loadPicks).then(function () { close(); toast('Choice cleared.', 'info'); })
+              .catch(function (e) { toast('Could not clear it: ' + e.message, 'warn', 6000); });
+          };
+          actions.appendChild(clear);
+        }
+        body.appendChild(actions);
+      }, [{ label: 'Close', fn: function (close) { close(); } }]);
+    });
+  }
+
+  /* Saves first, so what was chosen is what the server holds. */
+  function choosePick() {
+    if (!String(CH.name || '').trim()) { toast('Give the character a name first.', 'warn', 5000); return; }
+    const chosen = CH;
+    function send() {
+      S.setPick(chosen.id).then(loadPicks).then(function () {
+        toast(chosen.name + ' is the Riddle of Steel character. You can change it here.', 'info', 5000);
+      }).catch(function (e) { toast('Could not choose: ' + e.message, 'warn', 7000); });
+    }
+    function saveThenSend() {
+      S.saveLocalOnly(chosen);
+      S.commit(chosen, false).then(function (r) {
+        if (!r || !r.saved) { toast('Sign in to Two Snakes first.', 'warn', 6000); return; }
+        dirty = false; renderSync(); renderPicker(); send();
+      }).catch(function (e) {
+        if (e && e.code === 'CONFLICT') return conflictModal(e.conflict);
+        toast('Could not save, so nothing was chosen: ' + e.message, 'warn', 8000);
+      });
+    }
+    /* Warn, never block: a player with a written background has no captured run. */
+    function confirmStatus(status) {
+      if (chosen.twoSnakes) chosen.twoSnakes.status = status || chosen.twoSnakes.status || '';
+      if (status === 'captured') return saveThenSend();
+      modal('Not recorded as captured', function (body) {
+        body.appendChild(el('p', '', (status
+          ? 'Two Snakes records this run as "' + status + '", not captured.'
+          : 'There is no record that this character was captured in Two Snakes.')
+          + ' The Riddle of Steel starts its characters on the Wheel. Talk to the DM.'));
+      }, [
+        { label: 'Cancel', fn: function (close) { close(); } },
+        { label: 'Choose anyway', primary: true, fn: function (close) { close(); saveThenSend(); } }
+      ]);
+    }
+    const t = chosen.twoSnakes;
+    if (!t) return confirmStatus('');
+    /* Ask the game for the run's status now: it may have changed since the import. */
+    IMP.fetchLive().then(function (roster) {
+      const id = E.pregameId(chosen);
+      const rec = roster.filter(function (r) {
+        return String(r.player || '') + '|' + String(r.name || '').trim().toLowerCase() === id;
+      })[0];
+      confirmStatus(rec ? rec.status : t.status);
+    }).catch(function () { confirmStatus(t.status); });
+  }
+
+  /* ================================================== levelling up */
+  function ladderNote(next) {
+    if (next <= 3) return 'Day 1 is played at 3rd level: build a legal 1st, then raise it to 3rd.';
+    if (next === 7) return '7th level is earned after Doom, at the close of the adventure.';
+    return next + 'th level is reached at the end of day ' + (next - 3) + '.';
+  }
+
+  function selectOf(options, value) {
+    const sel = document.createElement('select');
+    sel.className = 'btn';
+    options.forEach(function (o) { sel.appendChild(new Option(o[1], o[0])); });
+    sel.value = value;
+    return sel;
+  }
+
+  function labelled(body, text, node) {
+    const f = el('div', 'field');
+    f.style.marginBottom = '10px';
+    f.appendChild(el('label', '', text));
+    f.appendChild(node);
+    body.appendChild(f);
+    return f;
+  }
+
+  function openLevelUp() {
+    E.syncTrack(CH);
+    const next = E.totalLevel(CH) + 1;
+    if (next > E.MAX_LEVEL) {
+      return modal('Level ' + E.MAX_LEVEL + ' is the top', function (body) {
+        body.appendChild(el('p', '', 'The class tables here stop at ' + E.MAX_LEVEL + ', where the Riddle of Steel ends.'));
+        undoButton(body);
+      });
+    }
+    const first = CH.track.length ? CH.track[0].cls : '';
+    const last = CH.track.length ? CH.track[CH.track.length - 1].cls : '';
+    modal('Level up to ' + next, function (body, close) {
+      body.appendChild(el('p', 'tiny', ladderNote(next)));
+
+      const cls = selectOf(D.CLASSES.map(function (c) { return [c.name, c.name + '  (d' + c.hd + ')']; }),
+        last || (CH.twoSnakes && CH.levels[0] && CH.levels[0].cls) || 'Fighter');
+      labelled(body, 'Class', cls);
+
+      const hp = document.createElement('input');
+      hp.type = 'number'; hp.min = 1; hp.className = 'btn';
+      const hpField = labelled(body, 'Hit points rolled (blank takes the average)', hp);
+
+      const fav = selectOf([['hp', '+1 hit point'], ['rank', '+1 skill rank'], ['', 'Nothing (not my favored class)']],
+        !first || cls.value === first ? 'hp' : '');
+      labelled(body, 'Favored class bonus', fav);
+
+      let ab = null;
+      if (next % 4 === 0) {
+        ab = selectOf([['str', 'Strength'], ['dex', 'Dexterity'], ['con', 'Constitution'],
+          ['int', 'Intelligence'], ['wis', 'Wisdom'], ['cha', 'Charisma']], 'str');
+        labelled(body, '+1 to one ability score', ab);
+      }
+
+      function sync() {
+        const c = D.CLASS_BY_NAME[cls.value];
+        hp.max = c.hd;
+        hpField.style.display = next === 1 && CH.hp.maxFirst ? 'none' : '';
+        if (first) fav.value = cls.value === first ? 'hp' : '';
+      }
+      cls.onchange = sync; sync();
+
+      const go = el('button', 'btn primary', 'Take level ' + next);
+      go.onclick = function () {
+        const before = E.derive(CH);
+        if (!E.levelUp(CH, { cls: cls.value, hp: next === 1 && CH.hp.maxFirst ? '' : hp.value,
+          favored: fav.value, ability: ab ? ab.value : '' })) return;
+        close();
+        recompute();
+        showGains(before, DER, cls.value);
+      };
+      body.appendChild(go);
+      undoButton(body, close);
+    }, [{ label: 'Cancel', fn: function (close) { close(); } }]);
+  }
+
+  function undoButton(body, close) {
+    if (!(CH.history || []).length) return;
+    const u = el('button', 'btn', 'Undo the last level');
+    u.style.marginLeft = '8px';
+    u.onclick = function () {
+      modal('Undo level ' + E.totalLevel(CH) + '?', function (b) {
+        b.appendChild(el('p', '', 'Classes, hit points, skill ranks, feats, spells and the ability increase go back '
+          + 'to how they were before that level. Gear, coin and notes stay as they are.'));
+      }, [
+        { label: 'Cancel', fn: function (c) { c(); } },
+        { label: 'Undo it', primary: true, fn: function (c) {
+          document.querySelectorAll('.modal-back').forEach(function (n) { n.remove(); });
+          E.undoLevel(CH); recompute();
+          toast('Back to level ' + E.totalLevel(CH) + '. Press Save to keep it.', 'info', 5000);
+        } }
+      ]);
+    };
+    body.appendChild(u);
+  }
+
+  /* Only what this level changed, then what is still to be chosen. */
+  function showGains(before, after, cls) {
+    const n = E.classLevel(CH, cls), def = D.CLASS_BY_NAME[cls];
+    modal('Level ' + after.level + ': ' + cls + ' ' + n, function (body, close) {
+      const list = el('ul');
+      function change(label, a, b, fmt) {
+        if (a !== b) list.appendChild(el('li', '', label + ' ' + (fmt ? fmt(a) : a) + ' → ' + (fmt ? fmt(b) : b)));
+      }
+      change('Hit points', before.hp.max, after.hp.max);
+      change('Base attack bonus', before.babBase, after.babBase, sign);
+      change('Fortitude', before.saves.fort.total, after.saves.fort.total, sign);
+      change('Reflex', before.saves.ref.total, after.saves.ref.total, sign);
+      change('Will', before.saves.will.total, after.saves.will.total, sign);
+      body.appendChild(list);
+
+      const features = (def.features || []).filter(function (f) { return f.lvl === n; });
+      if (features.length) {
+        body.appendChild(el('strong', '', 'New from ' + cls));
+        features.forEach(function (f) {
+          const p = el('p', '');
+          p.appendChild(el('strong', '', f.name + '. '));
+          p.appendChild(document.createTextNode(f.text || ''));
+          body.appendChild(p);
+        });
+      }
+
+      const todo = el('ul');
+      const ranks = after.skillRanks.total - after.skillRanks.spent;
+      if (ranks > 0) todo.appendChild(el('li', '', ranks + ' skill rank(s) to spend'));
+      const feats = E.featsEarned(CH) - CH.feats.length;
+      if (feats > 0) todo.appendChild(el('li', '', feats + ' feat(s) to choose'));
+      after.casting.filter(function (c) { return c.cls === cls; }).forEach(function (c) {
+        const per = Object.keys(c.slots).sort().map(function (lv) {
+          return (lv === '0' ? c.zeroLabel : ordinal(Number(lv))) + ' ' + c.slots[lv];
+        }).join(', ');
+        if (per) todo.appendChild(el('li', '', 'Spells per day: ' + per));
+        if (c.known) {
+          todo.appendChild(el('li', '', 'Spells known: ' + Object.keys(c.known).sort().map(function (lv) {
+            return (lv === '0' ? c.zeroLabel : ordinal(Number(lv))) + ' ' + c.known[lv];
+          }).join(', ')));
+        }
+      });
+      E.choiceSlots(CH).filter(function (x) { return !x.value; }).forEach(function (x) {
+        todo.appendChild(el('li', '', x.label + ' (' + x.cls + ' ' + x.level + ')'));
+      });
+      if (todo.children.length) { body.appendChild(el('strong', '', 'Still to choose')); body.appendChild(todo); }
+
+      const go = el('div', 'row');
+      function jump(label, panel, then) {
+        const b = el('button', 'btn', label);
+        b.onclick = function () {
+          close();
+          const tab = document.querySelector('.tab[data-panel="' + panel + '"]');
+          tab.click(); tab.scrollIntoView();
+          if (then) then();
+        };
+        go.appendChild(b);
+      }
+      if (E.choiceSlots(CH).some(function (x) { return !x.value; })) jump('Make class choices', 'p2', function () { $('choiceCard').scrollIntoView(); });
+      if (ranks > 0) jump('Spend skill ranks', 'p2');
+      if (feats > 0) jump('Add a feat', 'p2', toggleFeatPicker);
+      if (after.casting.length) jump('Add a spell', 'p1', toggleSpellPicker);
+      body.appendChild(go);
+      body.appendChild(el('p', 'tiny', 'Press Save when you are done.'));
+    }, [{ label: 'Done', primary: true, fn: function (close) { close(); } }]);
+  }
+
+  function renderChoices() {
+    const slots = E.choiceSlots(CH);
+    $('choiceCard').hidden = !slots.length;
+    const host = $('choiceList');
+    host.innerHTML = '';
+    slots.forEach(function (slot) {
+      const box = el('div', 'field');
+      box.style.marginBottom = '12px';
+      const at = slot.cls + ' ' + slot.level;
+      box.appendChild(el('label', '', slot.label + ' (' + at + ')' + (slot.value ? ': ' + slot.value : '')));
+      const sel = document.createElement('select');
+      sel.className = 'btn no-print';
+      sel.dataset.fk = 'choice:' + slot.key;
+      sel.appendChild(new Option(slot.list === 'revelation:' ? 'Choose a mystery first' : '— choose —', ''));
+      slot.options.forEach(function (o) {
+        sel.appendChild(new Option(o.name + (o.lvl ? '  (level ' + o.lvl + '+)' : '') + (o.src ? '  · ' + o.src : ''), o.name));
+      });
+      sel.value = slot.value;
+      sel.onchange = function () {
+        if (!CH.choices) CH.choices = {};
+        if (sel.value) CH.choices[slot.key] = sel.value; else delete CH.choices[slot.key];
+        recompute();
+      };
+      box.appendChild(sel);
+      if (slot.option && slot.option.text) box.appendChild(el('div', 'tiny', slot.option.text));
+      host.appendChild(box);
+    });
   }
 
   function renderWarnings() {
@@ -1440,7 +1747,7 @@
     buildPicker('featPicker', items, function (name) {
       CH.feats.push({ name: name, choice: '' });
       recompute();
-    }, { placeholder: 'Search 233 feats — ones you do not qualify for are marked, not hidden…' });
+    }, { placeholder: 'Search ' + D.FEATS.length + ' feats — ones you do not qualify for are marked, not hidden…' });
   }
 
   function toggleSpellPicker() {
@@ -1603,22 +1910,31 @@
             sel.appendChild(o);
           });
           sel.value = l.cls;
-          sel.onchange = function () { CH.levels[i].cls = sel.value; recompute(); draw(); };
+          sel.onchange = function () { CH.history = []; E.changeClass(CH, i, sel.value); recompute(); draw(); };
           const num = document.createElement('input');
           num.type = 'number'; num.min = 1; num.max = 20; num.value = l.n;
           num.style.cssText = 'width:70px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:5px 8px;text-align:right';
-          num.oninput = function () { CH.levels[i].n = Number(num.value) || 0; recompute(); };
+          /* 'change', not 'input': typing over the number passes through empty, which would
+             drop every level of this class, and its hit point rolls with them. */
+          num.onchange = function () { CH.history = []; CH.levels[i].n = Number(num.value) || 0; recompute(); draw(); };
           const x = el('button', 'btn sm', '×');
-          x.onclick = function () { CH.levels.splice(i, 1); recompute(); draw(); };
+          x.onclick = function () { CH.history = []; CH.levels.splice(i, 1); recompute(); draw(); };
           row.appendChild(sel); row.appendChild(num); row.appendChild(x);
           listHost.appendChild(row);
         });
         if (!CH.levels.length) listHost.appendChild(el('div', 'emptystate', 'No class levels yet.'));
+        if (drawHpLater) drawHpLater();
       }
+      let drawHpLater = null;
       draw();
 
       const add = el('button', 'btn', '+ Add a class');
-      add.onclick = function () { CH.levels.push({ cls: 'Fighter', n: 1 }); recompute(); draw(); };
+      add.onclick = function () {
+        const taken = CH.levels.map(function (l) { return l.cls; });
+        const next = D.CLASSES.filter(function (c) { return taken.indexOf(c.name) < 0; })[0];
+        if (!next) return;
+        CH.history = []; CH.levels.push({ cls: next.name, n: 1 }); recompute(); draw();
+      };
       body.appendChild(add);
 
       body.appendChild(el('hr', 'hr'));
@@ -1631,6 +1947,9 @@
       body.appendChild(hpNote);
 
       const hpHost = el('div', 'row');
+      body.appendChild(hpHost);
+      function drawHp() {
+      hpHost.innerHTML = '';
       E.levelSequence(CH).forEach(function (cls, i) {
         const c = D.CLASS_BY_NAME[cls];
         const f = el('div', 'field');
@@ -1639,12 +1958,14 @@
         const inp = document.createElement('input');
         inp.type = 'number';
         if (i === 0 && CH.hp.maxFirst) { inp.value = c ? c.hd : 8; inp.disabled = true; inp.title = 'Max at 1st level'; }
-        else { inp.value = CH.hp.rolls[i] === undefined ? '' : CH.hp.rolls[i]; }
-        inp.oninput = function () { CH.hp.rolls[i] = inp.value === '' ? undefined : Number(inp.value); recompute(); };
+        else { const r = CH.track[i].hp; inp.value = r === undefined || r === null ? '' : r; }
+        inp.oninput = function () { CH.track[i].hp = inp.value === '' ? undefined : Number(inp.value); recompute(); };
         f.appendChild(inp);
         hpHost.appendChild(f);
       });
-      body.appendChild(hpHost);
+      }
+      drawHp();
+      drawHpLater = drawHp;
 
       const favRow = el('div', 'row');
       favRow.style.marginTop = '10px';
@@ -1869,8 +2190,9 @@
                HIGHER LEVEL than the import would produce, in which case replacing it would
                throw away levelling that the pregame record cannot give back, so it has to be
                a confirmed choice (owner). An import always arrives at level 1. */
-            const existing = S.findByTwoSnakesKey(rec.key);
-            const incomingLevel = E.totalLevel(IMP.toCharacter(rec));
+            const fresh = IMP.toCharacter(rec);
+            const existing = S.findByPregame(E.pregameId(fresh));
+            const incomingLevel = E.totalLevel(fresh);
             const higher = existing.filter(function (c) { return E.totalLevel(c) > incomingLevel; })
               .sort(function (a, b) { return E.totalLevel(b) - E.totalLevel(a); });
             document.querySelectorAll('.modal-back').forEach(function (n) { n.remove(); });

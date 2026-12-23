@@ -315,6 +315,8 @@
     ch.twoSnakes = {
       importedAt: new Date().toISOString(),
       key: rec.key || '',
+      charName: cd.name || '',
+      status: rec.status || '',
       pregameClass: cd.cls || '',
       pregameStats: { str: st.str, dex: st.dex, con: st.con, int: st.int, wis: st.wis, cha: st.chr, luck: st.luck },
       pregameSheet: cd.sheet ? {

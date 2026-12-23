@@ -44,8 +44,8 @@ and nothing breaks — worth knowing if you run this offline at the table.
 | Levels | **1–7**, with free multiclassing |
 | Races | **Human only** — house rule, locked. The Hyborian Age has no elves or dwarves. Homeland is flavour. |
 | Skills | all 35 |
-| Feats | 233, with machine-readable prerequisites |
-| Spells | 212, **levels 0–4 only** |
+| Feats | 362, with prerequisites checked where they can be |
+| Spells | 584, **levels 0–4 only** |
 | Weapons | 73, full Core table |
 | Armor | 13 suits + 7 shields |
 | Gear | 56 items, 31 magic items |

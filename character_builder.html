@@ -30,6 +30,7 @@
     <button class="btn primary" id="btnSave">Save</button>
     <button class="btn" id="btnNew">New</button>
     <button class="btn" id="btnImport">Import from Two Snakes</button>
+    <button class="btn" id="btnPick" hidden>☆ Riddle character</button>
     <button class="btn" id="btnExport">Export</button>
     <button class="btn" id="btnLoad">Load file</button>
     <button class="btn" id="btnPrint">Print</button>
@@ -64,6 +65,7 @@
           <strong id="classLine">No class levels</strong>
           <span class="badge" id="levelBadge">Level 0</span>
           <span class="badge" id="xpBadge">0 XP</span>
+          <button class="btn sm primary no-print" id="btnLevelUp">Level up</button>
           <button class="btn sm no-print" id="btnEditLevels" title="Edit classes and levels">Edit</button>
         </div>
       </div>
@@ -212,6 +214,11 @@
       <div id="classFeatures"></div>
     </div>
 
+    <div class="card" id="choiceCard" hidden>
+      <h2>Class Choices <span class="hint">bloodline, domains, rage powers and the like</span></h2>
+      <div id="choiceList"></div>
+    </div>
+
     <div class="card">
       <h2>Arduin Special Ability
         <span class="spacer"></span>
@@ -332,14 +339,19 @@
 
 </div>
 
+<p class="tiny no-print" style="text-align:center">Some rules text is Open Game Content. <a href="js/data/ogl.html" target="_blank" rel="noopener">Open Game License</a></p>
+
 <div id="modalHost"></div>
 
 <script src="js/data/core.js"></script>
 <script src="js/data/classes.js"></script>
 <script src="js/data/equipment.js"></script>
 <script src="js/data/feats.js"></script>
+<script src="js/data/feats_extra.js"></script>
 <script src="js/data/spells.js"></script>
+<script src="js/data/spells_extra.js"></script>
 <script src="js/data/magic_import.js"></script>
+<script src="js/data/choices.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/staleguard.js"></script>
 <script src="js/storage.js"></script>

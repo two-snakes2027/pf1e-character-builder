@@ -18,7 +18,10 @@
       v: 1, id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
       name: '', player: '', race: 'Human', homeland: '', deity: '', gender: '',
       alignment: '', age: '', height: '', weight: '', eyes: '', hair: '',
-      levels: [],                       /* [{cls:'Fighter', n:3}] in the order taken */
+      levels: [],                       /* [{cls:'Fighter', n:3}] one row per class */
+      track: [],                        /* [{cls:'Fighter', hp:7}] one per level, in the order taken */
+      history: [],                      /* snapshots taken by levelUp, newest last, for undo */
+      choices: {},                      /* class choices by slot, {'Sorcerer|bloodline|1|0':'Arcane'} */
       abilities: {
         base: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
         racial: { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 },
@@ -81,6 +84,7 @@
     if (!ch) return false;
     if ((ch.feats || []).length) return true;
     if ((ch.specials || []).length) return true;
+    if (Object.keys(ch.choices || {}).length) return true;
     if ((ch.magic || []).length) return true;
     if (Object.keys(ch.skills || {}).some(function (k) { return (ch.skills[k].ranks || 0) > 0; })) return true;
     if (E.totalLevel(ch) > 1) return true;
@@ -90,6 +94,17 @@
     if ((ch.notes || {}).appearance && ch.notes.appearance.trim()) return true;
     if ((ch.notes || {}).allies && ch.notes.allies.trim()) return true;
     return false;
+  };
+
+  /* Which pregame character a build came from. NOT the storage key alone: `ts_char:bill` is a
+     SLOT, and holds whichever character Bill is playing now, so matching on it folded two
+     different characters into one and deleted a build. Player plus name is the identity; it is
+     also the same for the live slot and the archived copy of one run. */
+  E.pregameId = function (ch) {
+    const t = ch && ch.twoSnakes;
+    if (!t || !t.key) return '';
+    const name = String(t.charName || ch.name || '').trim().toLowerCase();
+    return String(t.key).split(':')[1] + '|' + name;
   };
 
   /* ------------------------------------------------------------------ levels */
@@ -378,14 +393,15 @@
   /* Hit points: level 1 is the class's full hit die by default, later levels use entered
      rolls (or the PF average, rounded up, when a roll is blank). */
   E.hitPoints = function (ch, conMod) {
-    const perLevel = E.levelSequence(ch);
+    const track = E.trackView(ch);
+    const perLevel = track.map(function (t) { return t.cls; });
     let total = 0; const detail = [];
     perLevel.forEach(function (cls, i) {
       const c = D.CLASS_BY_NAME[cls];
       const hd = c ? c.hd : 8;
       let roll;
       if (i === 0 && ch.hp.maxFirst) roll = hd;
-      else if (ch.hp.rolls[i] !== undefined && ch.hp.rolls[i] !== null && ch.hp.rolls[i] !== '') roll = Number(ch.hp.rolls[i]);
+      else if (track[i].hp !== undefined && track[i].hp !== null && track[i].hp !== '') roll = Number(track[i].hp);
       else roll = Math.floor(hd / 2) + 1;              /* PF average, rounded up */
       const line = roll + conMod;
       total += line;
@@ -404,11 +420,147 @@
     };
   };
 
-  /* Expand [{cls:'Fighter',n:2},{cls:'Rogue',n:1}] into ['Fighter','Fighter','Rogue']. */
-  E.levelSequence = function (ch) {
-    const out = [];
+  /* THE ORDER LEVELS WERE TAKEN IN. `levels` holds one count per class, which cannot say
+     whether the third level was Fighter or Wizard. Hit point rolls used to be indexed by
+     position in the grouped list, so adding a level to an earlier class row moved every later
+     roll onto a different level. Each level now carries its own roll in `track`.
+
+     Reconciles `track` with the class counts without mutating: levels removed come off the
+     END of that class, new ones go on the end of the whole list. A record with no track is an
+     old one, so its rolls are read from hp.rolls in the grouped order they were typed in. */
+  E.trackView = function (ch) {
+    const want = {}, order = [];
     (ch.levels || []).forEach(function (l) {
-      for (let i = 0; i < (l.n || 0); i++) out.push(l.cls);
+      if (want[l.cls] === undefined) { want[l.cls] = 0; order.push(l.cls); }
+      want[l.cls] += l.n || 0;
+    });
+    const out = [], have = {};
+    const had = ch.track || [];
+    had.forEach(function (t) {
+      have[t.cls] = (have[t.cls] || 0) + 1;
+      if (have[t.cls] <= (want[t.cls] || 0)) out.push({ cls: t.cls, hp: t.hp });
+      else have[t.cls]--;
+    });
+    const rolls = had.length ? [] : ((ch.hp && ch.hp.rolls) || []);
+    order.forEach(function (cls) {
+      for (let i = have[cls] || 0; i < want[cls]; i++) out.push({ cls: cls, hp: rolls[out.length] });
+    });
+    return out;
+  };
+
+  /* Write the reconciled track back, and fold two rows of one class into one — saves and BAB
+     are computed per row, so "Fighter 1" twice is not the same as "Fighter 2". */
+  E.syncTrack = function (ch) {
+    ch.track = E.trackView(ch);
+    if (ch.hp && ch.track.length) ch.hp.rolls = [];
+    const rows = [], by = {};
+    (ch.levels || []).forEach(function (l) {
+      if (by[l.cls]) by[l.cls].n += l.n || 0;
+      else { by[l.cls] = l; rows.push(l); }
+    });
+    if (rows.length !== (ch.levels || []).length) ch.levels = rows;
+    return ch;
+  };
+
+  /* Changing a row's class keeps each of its levels in place in the order, with its roll. */
+  E.changeClass = function (ch, index, cls) {
+    E.syncTrack(ch);
+    const old = ch.levels[index].cls;
+    ch.levels[index].cls = cls;
+    ch.track.forEach(function (t) { if (t.cls === old) t.cls = cls; });
+    E.syncTrack(ch);
+  };
+
+  E.levelSequence = function (ch) {
+    return E.trackView(ch).map(function (t) { return t.cls; });
+  };
+
+  /* ------------------------------------------------------------------ levelling up */
+  E.MAX_LEVEL = 7;                      /* the class tables stop here */
+
+  function clone(v) { return v === undefined ? v : JSON.parse(JSON.stringify(v)); }
+
+  /* What a level changes, and therefore what undo puts back. Gear, notes, coin and the rest
+     are left alone: undoing a level must not throw away an evening's shopping. */
+  const LEVEL_FIELDS = ['levels', 'track', 'hp', 'favoredSkillRanks', 'feats', 'skills', 'spells', 'choices'];
+
+  /* opts: {cls, hp, favored: 'hp'|'rank'|'', ability: 'str'...} */
+  E.levelUp = function (ch, opts) {
+    E.syncTrack(ch);
+    if (!opts || !D.CLASS_BY_NAME[opts.cls]) return false;
+    if (E.totalLevel(ch) >= E.MAX_LEVEL) return false;
+    const snap = { levelUp: clone(ch.abilities.levelUp) };
+    LEVEL_FIELDS.forEach(function (k) { snap[k] = clone(ch[k]); });
+    ch.history = (ch.history || []).concat([snap]);
+
+    const row = ch.levels.filter(function (l) { return l.cls === opts.cls; })[0];
+    if (row) row.n += 1; else ch.levels.push({ cls: opts.cls, n: 1 });
+    const hp = opts.hp === '' || opts.hp === undefined || opts.hp === null ? undefined : Number(opts.hp);
+    ch.track.push({ cls: opts.cls, hp: hp });
+    if (opts.favored === 'hp') ch.hp.favoredHp = (ch.hp.favoredHp || 0) + 1;
+    if (opts.favored === 'rank') ch.favoredSkillRanks = (ch.favoredSkillRanks || 0) + 1;
+    if (opts.ability && E.totalLevel(ch) % 4 === 0) {
+      ch.abilities.levelUp[opts.ability] = (ch.abilities.levelUp[opts.ability] || 0) + 1;
+    }
+    /* A character at full health stays at full health; a typed current total is left alone. */
+    return true;
+  };
+
+  E.undoLevel = function (ch) {
+    const snap = (ch.history || []).slice(-1)[0];
+    if (!snap) return false;
+    ch.history = ch.history.slice(0, -1);
+    LEVEL_FIELDS.forEach(function (k) { ch[k] = clone(snap[k]); });
+    ch.abilities.levelUp = clone(snap.levelUp);
+    return true;
+  };
+
+  /* ------------------------------------------------------------------ class choices */
+  /* [class, list, label, class levels that each grant one, how many at once] */
+  const CHOICE_RULES = [
+    ['Alchemist', 'discovery', 'Discovery', [2, 4, 6]],
+    ['Barbarian', 'ragePower', 'Rage power', [2, 4, 6]],
+    ['Cavalier', 'order', 'Order', [1]],
+    ['Cleric', 'domain', 'Domain', [1], 2],
+    ['Druid', 'natureBond', 'Nature bond', [1]],
+    ['Fighter', 'weaponTraining', 'Weapon training group', [5]],
+    ['Inquisitor', 'domain', 'Domain', [1]],
+    ['Oracle', 'mystery', 'Mystery', [1]],
+    ['Oracle', 'curse', 'Curse', [1]],
+    ['Oracle', 'revelation', 'Revelation', [1, 3, 7]],
+    ['Paladin', 'mercy', 'Mercy', [3, 6]],
+    ['Ranger', 'favoredEnemy', 'Favored enemy', [1, 5]],
+    ['Ranger', 'combatStyle', 'Combat style', [2]],
+    ['Ranger', 'favoredTerrain', 'Favored terrain', [3]],
+    ['Rogue', 'rogueTalent', 'Rogue talent', [2, 4, 6]],
+    ['Sorcerer', 'bloodline', 'Bloodline', [1]],
+    ['Witch', 'patron', 'Patron', [1]],
+    ['Witch', 'hex', 'Hex', [1, 2, 4, 6]],
+    ['Wizard', 'school', 'Arcane school', [1]],
+    ['Wizard', 'opposition', 'Opposition school', [1], 2],
+    ['Wizard', 'arcaneBond', 'Arcane bond', [1]]
+  ];
+
+  /* Every choice this character's class levels entitle them to, filled or not. */
+  E.choiceSlots = function (ch) {
+    const lists = D.CHOICES || {}, out = [], picked = ch.choices || {};
+    CHOICE_RULES.forEach(function (r) {
+      const n = E.classLevel(ch, r[0]);
+      if (r[1] === 'opposition' && picked['Wizard|school|1|0'] === 'Universalist') return;
+      r[3].forEach(function (lv) {
+        if (lv > n) return;
+        for (let i = 0; i < (r[4] || 1); i++) {
+          let list = r[1];
+          if (list === 'revelation') list = 'revelation:' + (picked['Oracle|mystery|1|0'] || '');
+          const key = r[0] + '|' + r[1] + '|' + lv + '|' + i;
+          const value = picked[key] || '';
+          out.push({
+            key: key, cls: r[0], classLevel: n, level: lv, list: list, value: value,
+            label: r[2], options: lists[list] || [],
+            option: (lists[list] || []).filter(function (o) { return o.name === value; })[0] || null
+          });
+        }
+      });
     });
     return out;
   };
@@ -504,6 +656,10 @@
     (ch.levels || []).forEach(function (l) {
       const c = D.CLASS_BY_NAME[l.cls];
       if (c) c.classSkills.forEach(function (s) { set[s] = true; });
+    });
+    /* A bloodline, mystery or order adds class skills of its own. */
+    E.choiceSlots(ch).forEach(function (slot) {
+      ((slot.option && slot.option.classSkills) || []).forEach(function (s) { set[s] = true; });
     });
     return set;
   };
@@ -684,6 +840,21 @@
       if (!d.overridden || !d.overridden[o.key]) return;
       warn('info', 'Manual edit', o.label + ' is set by hand to ' + o.get(d) +
         '; the sheet computes ' + d.computed[o.key] + '.');
+    });
+
+    /* class choices */
+    const slots = E.choiceSlots(ch), taken = {};
+    const open = slots.filter(function (s) { return !s.value; }).length;
+    if (open && (D.CHOICES)) warn('info', 'Class', open + ' class choice(s) still to make.');
+    slots.forEach(function (s) {
+      if (!s.value) return;
+      const k = s.cls + '|' + s.list + '|' + s.value;
+      if (taken[k]) warn('warn', 'Class', s.label + ': ' + s.value + ' is chosen twice.');
+      taken[k] = true;
+      if (!s.option) warn('warn', 'Class', s.label + ': ' + s.value + ' is not on the list for this character.');
+      else if (s.option.lvl && s.classLevel < s.option.lvl) {
+        warn('warn', 'Class', s.value + ' needs ' + s.cls + ' level ' + s.option.lvl + '.');
+      }
     });
 
     /* skills */

@@ -104,6 +104,16 @@ eq('Summoner has Knowledge (all) — ten of them',
 eq('no class table is still flagged verify:true',
    D.CLASSES.filter(function (c) { return c.verify; }).map(function (c) { return c.name; }), []);
 
+/* ------------------------------------------------- the five non-casting classes
+   Checked against aonprd.com on 2026-12-23 (one source): hit die, skill ranks, class skills,
+   proficiencies, BAB, saves and feature levels. One cell was wrong: Cavalier had Knowledge
+   (nobility) as a class skill, which the base APG cavalier does not. */
+eq('Cavalier class skills', D.CLASS_BY_NAME['Cavalier'].classSkills,
+  ['Bluff', 'Climb', 'Craft', 'Diplomacy', 'Handle Animal', 'Intimidate', 'Profession', 'Ride', 'Sense Motive', 'Swim']);
+[['Barbarian', 12, 4], ['Fighter', 10, 2], ['Monk', 8, 4], ['Rogue', 8, 8], ['Cavalier', 10, 4]].forEach(function (r) {
+  eq(r[0] + ' hit die and skill ranks', [D.CLASS_BY_NAME[r[0]].hd, D.CLASS_BY_NAME[r[0]].skillRanks], [r[1], r[2]]);
+});
+
 console.log('\nPathfinder 1E Character Builder — class table tests');
 console.log('  pass ' + pass + '   fail ' + fails.length);
 if (fails.length) {
