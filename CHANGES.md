@@ -4,6 +4,53 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-23 — The Spells section says how many can be chosen and how many are open. DEPLOYED `d1de8b1ae06c`
+
+Owner asked for the number that can be chosen per level, and the open slots, at the top of the Spells section.
+One block per casting class (`E.spellBudget` in `js/engine.js`, drawn by `renderSpellBudget` in `js/ui.js`):
+
+- **Spontaneous** (Bard, Sorcerer, Oracle, Inquisitor, Summoner): per level, can choose / chosen / open.
+- **Prepared** (Cleric, Druid, Paladin, Ranger, Wizard, Witch, Alchemist): per level, slots today / filled / open.
+- **Wizard, Witch** also: free spellbook or familiar entries, 3 + INT mod at 1st level then 2 per level,
+  cantrips free. **Alchemist**: 2 + INT mod, then 1 per level. INT is taken without level increases or items.
+  Copied spells are extra, so this is a count, not a limit.
+- A level the ability score is too low for says "needs CHA 12" in place of the open count. Nothing new is
+  blocked.
+- The spell list is not tagged by class, so on a multiclass a recorded spell on two of its lists is not
+  counted; the block says how many. For Sorcerer/Wizard that is nearly every spell.
+
+Also: the Wizard's Spellbook text said "three 1st-level spells per point of INT bonus" (now "three, plus one
+per point"), and the Casting card labelled cantrips "0th".
+
+14 new engine tests (all fail against the old engine). Full `test.sh` passes: 170 engine, 454 import,
+86 server, 130 class table, 19 drafts, 323 level-up, plus mutation runs. Browser-checked locally, desktop and
+phone width. No `server.js` change, no restart. Files: `js/engine.js`, `js/ui.js`, `js/data/classes.js`,
+`css/styles.css`, `character_builder.html`, `engine_tests.js`.
+
+Undo (this change only, keeps the picker change): copy the `backups/*_pre-20261223_budget` files back.
+On the server, `/opt/pf1cb/backups/pre-spells_20261223_223808.tar.gz` undoes both spell changes (unpack in `/opt/pf1cb`).
+
+## 2026-12-23 — Spells you cannot cast cannot be chosen; pickers show the whole list. DEPLOYED `d1de8b1ae06c`
+
+Owner asked: the spell selection looked limited, and a spell beyond your ability could be picked with only
+a warning.
+
+- `+ Add spell` lists spells you cannot cast **last, greyed, with the reason, and not clickable**. The class
+  level must reach the spell level and the casting ability must be at least 10 + the level
+  (`E.spellAccess` in `js/engine.js`).
+- It looked limited because every picker stopped at 60 rows until you searched. That cap is gone (spells,
+  feats, items, gear, weapons). Books are unchanged: Core Rulebook and Advanced Player's Guide.
+- The spells-known limit for spontaneous casters is still only a warning: blocking it would stop bloodline
+  and mystery bonus spells from being added.
+- Spells already on a character that are above its level keep their badge; nothing is removed.
+
+Five new engine tests (they fail against the old engine). Full `test.sh` passes: 156 engine, 454 import,
+86 server, 130 class table, 19 drafts, 323 level-up, plus mutation runs. Browser-checked locally with a
+made-up Wizard. No `server.js` change, no restart. Files: `js/engine.js`, `js/ui.js`, `css/styles.css`,
+`engine_tests.js`.
+
+Undo: copy the `backups/*_pre-20261223_spells` files back.
+
 ## 2026-12-23 — Pick traits from a list. DEPLOYED `7409dc7af421`
 
 `+ Trait` now opens a searchable list of 63 traits from the Advanced Player's Guide (combat, faith, magic,

@@ -563,6 +563,67 @@ function mk(over) {
   eq('typed ones are left alone', said(['Friend of Ghost', 'Another']), 0);
 })();
 
+/* which spells can be chosen (2026-12-23) */
+(function () {
+  const access = E.spellAccess || function () { return {}; };
+  const wiz = function (n, int) {
+    const c = mk({ levels: [{ cls: 'Wizard', n: n }] }); c.abilities.base.int = int; return c;
+  };
+  const may = function (c, name) { return access(c, E.derive(c).casting, D.SPELL_BY_NAME[name]); };
+  eq('a 1st-level wizard may take Magic Missile', may(wiz(1, 16), 'Magic Missile').ok, true);
+  eq('but not Fireball', may(wiz(1, 16), 'Fireball').ok, false);
+  eq('a 5th-level wizard may', may(wiz(5, 16), 'Fireball').ok, true);
+  eq('not with too low a casting score', may(wiz(5, 10), 'Fireball').why, 'needs INT 13');
+  eq('a spell off the class list', may(wiz(5, 16), 'Cure Light Wounds').ok, false);
+})();
+
+/* what can be chosen per spell level, and what is open (2026-12-23) */
+(function () {
+  const budget = E.spellBudget || function () { return []; };
+  const mkc = function (levels, known) {
+    const c = mk({ levels: levels });
+    c.abilities.base = { str: 10, dex: 10, con: 10, int: 16, wis: 16, cha: 16 };
+    c.spells = { known: known || [], prepared: {}, notes: '' };
+    return c;
+  };
+  const of = function (c) { return budget(c, E.derive(c).casting); };
+  const row = function (list, L) {
+    const r = (list || []).filter(function (x) { return x.level === L; })[0] || {};
+    return [r.allowed === undefined ? r.slots : r.allowed, r.have === undefined ? r.filled : r.have, r.open];
+  };
+
+  const sor = of(mkc([{ cls: 'Sorcerer', n: 1 }], ['Magic Missile']))[0] || {};
+  eq('sorcerer 1st-level spells known: allowed, chosen, open', row(sor.known, 1), [2, 1, 1]);
+  eq('sorcerer cantrips', row(sor.known, 0), [4, 0, 4]);
+  eq('a sorcerer prepares nothing', sor.prepared, null);
+  eq('over the limit is a negative open count',
+    row((of(mkc([{ cls: 'Sorcerer', n: 1 }], ['Mage Armor', 'Magic Missile', 'Charm Person']))[0] || {}).known, 1), [2, 3, -1]);
+
+  const w = mkc([{ cls: 'Wizard', n: 3 }], ['Magic Missile', 'Scorching Ray', 'Detect Magic']);
+  const wiz = of(w)[0] || {};
+  eq('wizard free spellbook entries: 3 + INT 3 + 2 per level, cantrips free', wiz.book, { name: 'spellbook', free: 10, have: 2 });
+  eq('wizard has no spells-known column', wiz.known, null);
+  eq('wizard empty 1st-level slots', row(wiz.prepared, 1), [3, 0, 3]);
+  E.prepare(w, 'Wizard|1|0', 'Magic Missile');
+  eq('a filled slot is counted', row((of(w)[0] || {}).prepared, 1), [3, 1, 2]);
+  w.abilities.levelUp.int = 2;
+  eq('a later INT increase adds no free spells', ((of(w)[0] || {}).book || {}).free, 10);
+
+  eq('alchemist formulae: 2 + INT 3 + 1 per level', (of(mkc([{ cls: 'Alchemist', n: 3 }]))[0] || {}).book,
+    { name: 'formula book', free: 7, have: 0 });
+  eq('a witch keeps them in the familiar', ((of(mkc([{ cls: 'Witch', n: 1 }]))[0] || {}).book || {}).name, 'familiar');
+  eq('a cleric records nothing', (of(mkc([{ cls: 'Cleric', n: 1 }]))[0] || {}).book, null);
+
+  const dull = mkc([{ cls: 'Sorcerer', n: 4 }]);
+  dull.abilities.base.cha = 11;
+  eq('too low a score says so', (((of(dull)[0] || {}).known || []).filter(function (x) { return x.level === 2; })[0] || {}).why,
+    'needs CHA 12');
+
+  const two = of(mkc([{ cls: 'Sorcerer', n: 1 }, { cls: 'Wizard', n: 1 }], ['Magic Missile']));
+  eq('a spell on both lists is not charged to either', [row((two[0] || {}).known, 1), ((two[1] || {}).book || {}).have,
+    (two[0] || {}).uncounted, (two[1] || {}).uncounted], [[2, 0, 2], 0, 1, 1]);
+})();
+
 /* ============================================================ REPORT */
 console.log('\nPathfinder 1E Character Builder — engine tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));
 console.log('  pass ' + pass + '   fail ' + fail);

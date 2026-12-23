@@ -1416,7 +1416,7 @@
       }
       if (c.known) {
         const kn = Object.keys(c.known).map(Number).sort(function (a, b) { return a - b; })
-          .map(function (L) { return ordinal(L) + ' ' + c.known[L]; }).join('  ·  ');
+          .map(function (L) { return (L ? ordinal(L) : (c.zeroLabel || 'cantrips')) + ' ' + c.known[L]; }).join('  ·  ');
         box.appendChild(el('div', 'tiny dim', 'spells known — ' + kn));
       }
       body.appendChild(box);
@@ -1491,6 +1491,67 @@
       CH.languages = CH.languages || []; CH.languages.push(''); recompute();
     };
     $('btnAddSpell').onclick = function () { toggleSpellPicker(); };
+  }
+
+  /* At the top of the Spells card: per class and spell level, what can be chosen and what is open. */
+  function renderSpellBudget(cs) {
+    const host = $('spellBudget');
+    host.innerHTML = '';
+    E.spellBudget(CH, cs).forEach(function (b) {
+      const box = el('div', 'spell-budget');
+      const note = function (text) { box.appendChild(el('div', 'tiny dim', text)); };
+      const label = function (L) { return L ? ordinal(L) : (b.zeroLabel || 'cantrips'); };
+      const table = function (title, heads, rows) {
+        box.appendChild(el('div', 'budget-title', b.cls + ': ' + title));
+        const t = el('table', 'grid budget'), head = el('tr');
+        ['Level'].concat(heads, 'Open').forEach(function (h, i) { head.appendChild(el('th', i ? 'num' : '', h)); });
+        t.appendChild(head);
+        rows.forEach(function (r) {
+          const tr = el('tr');
+          tr.appendChild(el('td', '', label(r.level)));
+          tr.appendChild(el('td', 'num', String(r.total)));
+          tr.appendChild(el('td', 'num', String(r.used)));
+          tr.appendChild(el('td', 'num' + (r.why || r.open < 0 ? ' form-warn' : (r.open ? ' tot' : ' dim')),
+            r.why || (r.open < 0 ? (-r.open) + ' over' : String(r.open))));
+          t.appendChild(tr);
+        });
+        box.appendChild(t);
+      };
+
+      if (b.known) {
+        table('spells known', ['Can choose', 'Chosen'], b.known.map(function (r) {
+          return { level: r.level, total: r.allowed, used: r.have, open: r.open, why: r.why };
+        }));
+        if (b.cls === 'Sorcerer' || b.cls === 'Oracle') {
+          note('Bonus spells from a bloodline, mystery, cure or inflict do not use these up, but any you record here are counted.');
+        }
+      }
+      if (b.book) {
+        const what = b.book.name === 'formula book' ? 'formulae' : 'spells';
+        const left = b.book.free - b.book.have;
+        box.appendChild(el('div', 'budget-title', b.cls + ': ' + b.book.name));
+        box.appendChild(el('div', 'budget-line', left >= 0
+          ? b.book.have + ' of ' + b.book.free + ' free ' + what + ' chosen, ' + left + ' left.'
+          : b.book.have + ' ' + what + ' recorded, ' + b.book.free + ' free: the other ' + (-left) + ' must be copied in during play.'));
+        note((b.book.name === 'formula book'
+          ? 'Free: 2 + INT modifier at 1st level, then 1 per level.'
+          : 'Free: every cantrip, 3 + INT modifier 1st-level spells at 1st level, then 2 per level.')
+          + ' ' + what.charAt(0).toUpperCase() + what.slice(1) + ' copied in during play are extra, with no limit.');
+      }
+      if (b.uncounted) note(b.uncounted + ' recorded spell(s) also on another of your class lists are not counted here.');
+      if (b.prepared) {
+        if (!b.prepared.length) {
+          box.appendChild(el('div', 'budget-title', b.cls + ': no spell slots at this level yet'));
+        } else {
+          table('prepared today', ['Slots', 'Filled'], b.prepared.map(function (r) {
+            return { level: r.level, total: r.slots, used: r.filled, open: r.open, why: r.why };
+          }));
+          note(b.book ? 'Fill these slots under Casting, above.'
+            : 'Nothing to record here: fill these slots under Casting, above, from the whole ' + b.cls + ' list.');
+        }
+      }
+      host.appendChild(box);
+    });
   }
 
   function renderSkills() {
@@ -1714,6 +1775,7 @@
     $('spellHint').textContent = cs.length
       ? (list.length + ' recorded · castable up to level ' + maxLv)
       : (list.length + ' recorded · no caster levels yet');
+    renderSpellBudget(cs);
 
     const host = $('spellList');
     host.innerHTML = '';
@@ -2123,14 +2185,15 @@
       list.innerHTML = '';
       const hits = items.filter(function (it) {
         return !q || it.search.indexOf(q) >= 0;
-      }).slice(0, (opts && opts.limit) || 60);
+      });
       if (!hits.length) { list.appendChild(el('div', 'picker-item dim', 'Nothing matches.')); return; }
       hits.forEach(function (it) {
-        const row = el('div', 'picker-item' + (it.blocked ? ' blocked' : ''));
+        const row = el('div', 'picker-item' + (it.blocked ? ' blocked' : '') + (it.locked ? ' locked' : ''));
         row.appendChild(el('div', 'pi-name', it.label));
         if (it.meta) row.appendChild(el('div', 'pi-meta', it.meta));
         if (it.desc) row.appendChild(el('div', 'pi-desc', it.desc));
-        row.onclick = function () { host.hidden = true; onPick(it.value); };
+        if (it.locked) row.setAttribute('aria-disabled', 'true');
+        else row.onclick = function () { host.hidden = true; onPick(it.value); };
         list.appendChild(row);
       });
     }
@@ -2198,30 +2261,33 @@
       CH.traits = CH.traits || [];
       CH.traits.push(name);
       recompute();
-    }, { placeholder: 'Search ' + items.length + ' traits — usually two, from different lists…', limit: items.length });
+    }, { placeholder: 'Search ' + items.length + ' traits — usually two, from different lists…' });
   }
 
   function toggleSpellPicker() {
     const host = $('spellPicker');
     if (!host.hidden) { host.hidden = true; return; }
-    const keys = (DER.casting || []).map(function (c) { return c.listKey; });
-    const maxLv = (DER.casting || []).reduce(function (a, c) { return Math.max(a, c.maxSpellLevel); }, 0);
+    const casting = DER.casting || [];
+    const keys = casting.map(function (c) { return c.listKey; });
+    /* A spell this character cannot cast is listed with the reason and cannot be chosen (owner). */
     const items = D.SPELLS.filter(function (s) {
       return keys.some(function (k) { return s.lv[k] !== undefined; });
     }).map(function (s) {
-      const lv = keys.reduce(function (a, k) { return s.lv[k] !== undefined ? Math.min(a, s.lv[k]) : a; }, 9);
+      const a = E.spellAccess(CH, casting, s);
       return {
         value: s.name, search: (s.name + ' ' + s.school + ' ' + s.desc).toLowerCase(),
-        label: s.name, blocked: lv > maxLv,
-        meta: 'level ' + lv + ' · ' + s.school + ' · ' + s.ct + ' · ' + s.rng + ' · ' + s.dur,
-        desc: s.desc, _lv: lv
+        label: s.name, locked: !a.ok,
+        meta: 'level ' + a.level + ' · ' + s.school + ' · ' + s.ct + ' · ' + s.rng + ' · ' + s.dur
+          + (a.ok ? '' : ' · ' + a.why),
+        desc: s.desc, _lv: a.level
       };
-    }).sort(function (a, b) { return a._lv - b._lv || a.label.localeCompare(b.label); });
+    }).sort(function (a, b) { return (a.locked - b.locked) || a._lv - b._lv || a.label.localeCompare(b.label); });
+    const open = items.filter(function (x) { return !x.locked; }).length;
     buildPicker('spellPicker', items, function (name) {
       if (!CH.spells.known) CH.spells.known = [];
       CH.spells.known.push(name);
       recompute();
-    }, { placeholder: 'Search your class spell lists…' });
+    }, { placeholder: 'Search your class spell lists — ' + open + ' you can cast now…' });
   }
 
   function toggleMagicPicker() {

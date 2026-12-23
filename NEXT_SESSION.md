@@ -3,7 +3,10 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
-> **Live build is `7409dc7af421`, 2026-12-23.** Sword, score flag, Arduin double count and the two story
+> **Live build is `d1de8b1ae06c`, 2026-12-23: the spell picker and per-level spell counts are DEPLOYED, committed
+> and pushed** (top two entries of `CHANGES.md`). Served files match local. Not tried signed in on the live site.
+
+> Earlier build `7409dc7af421`, 2026-12-23. Sword, score flag, Arduin double count and the two story
 > corrections are done. If anyone else is chosen, read their story and add to `js/data/lost_items.js`.
 
 **Trait picker deployed** (top entry of `CHANGES.md`). Open idea: a Roll button for Arduin (the dialog cannot roll).

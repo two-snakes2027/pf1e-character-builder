@@ -350,6 +350,12 @@ table.grid input[type="number"] { width: 58px; text-align: right; font-family: v
 .picker-item .pi-name { font-weight: 600; font-size: 13.5px; }
 .picker-item .pi-meta { font-size: 11px; color: var(--ink-faint); font-family: var(--mono); }
 .picker-item .pi-desc { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+.picker-item.locked { opacity: .5; cursor: not-allowed; }
+.picker-item.locked:hover { background: none; }
+.spell-budget { margin-bottom: 12px; }
+.budget-title { font-weight: 700; font-size: 12.5px; margin: 8px 0 3px; }
+.budget-line { font-size: 13.5px; }
+table.grid.budget { width: auto; min-width: min(360px, 100%); }
 .picker-item.blocked .pi-name::after {
   content: 'prereq'; font-size: 9px; background: var(--warn); color: var(--warn-bg);
   padding: 1px 5px; border-radius: 3px; margin-left: 7px; vertical-align: middle; letter-spacing: .05em;

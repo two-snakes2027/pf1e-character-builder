@@ -1623,6 +1623,27 @@
     Object.keys(p).forEach(function (k) { p[k].cast = false; });
   };
 
+  /* Whether any of this character's classes can cast a spell today: the class must have reached that
+     spell level AND the casting ability must be at least 10 + the level (CRB ch.9). Returns the
+     spell level on this character's list, and why not when it cannot be cast. */
+  E.spellAccess = function (ch, casting, sp) {
+    const scores = E.abilityScores(ch);
+    const on = casting.filter(function (c) { return sp.lv[c.listKey] !== undefined; })
+      .map(function (c) { return { c: c, level: sp.lv[c.listKey] }; })
+      .sort(function (a, b) { return a.level - b.level; });
+    if (!on.length) return { ok: false, level: null, why: 'not on your class list' };
+    const reached = on.filter(function (x) { return x.level <= x.c.maxSpellLevel; });
+    const able = reached.filter(function (x) { return (scores[x.c.ability] || 0) >= 10 + x.level; })[0];
+    if (able) return { ok: true, level: able.level, why: '' };
+    const x = reached[0] || on[0];
+    return {
+      ok: false, level: x.level,
+      why: reached.length
+        ? 'needs ' + x.c.ability.toUpperCase() + ' ' + (10 + x.level)
+        : 'your ' + x.c.cls + ' levels do not reach this spell level yet'
+    };
+  };
+
   /* Save DC of one spell for one caster: 10 + level + ability, +1 for Spell Focus in the
      spell's school and +1 more for Greater Spell Focus. */
   E.spellFocusBonus = function (ch, school) {
@@ -1665,7 +1686,7 @@
         cls: c.name, type: cast.type, ability: cast.ability, abilityMod: abilityMod,
         casterLevel: n, slots: slots, known: cast.known ? cast.known[n] : null,
         maxSpellLevel: maxLv, cantripsAtWill: !!cast.cantripsAtWill,
-        spellbook: !!cast.spellbook, extracts: !!cast.extracts, school: school,
+        spellbook: !!cast.spellbook, familiarBook: !!cast.familiarBook, extracts: !!cast.extracts, school: school,
         listKey: D.CLASS_SPELL_KEY[c.name],
         saveDcBase: 10 + abilityMod,
         concentration: n + abilityMod,
@@ -1684,7 +1705,7 @@
      so a spell that some spellbook or full-list class of this character could also hold is
      never counted: on a multiclass this can miss an excess, but it cannot invent one. */
   const SPELL_LEVEL_NAME = ['0', '1st', '2nd', '3rd', '4th'];
-  E.spellsKnownOver = function (ch, casting) {
+  const countKnown = function (ch, casting) {
     const count = {}, shared = [];
     const bump = function (c, level) {
       count[c.cls] = count[c.cls] || {};
@@ -1706,6 +1727,11 @@
       })[0] || s.can[0];
       bump(room, s.sp.lv[room.listKey]);
     });
+    return count;
+  };
+
+  E.spellsKnownOver = function (ch, casting) {
+    const count = countKnown(ch, casting);
     const out = [];
     casting.forEach(function (c) {
       if (!c.known) return;
@@ -1717,6 +1743,58 @@
       });
     });
     return out;
+  };
+
+  /* What each casting class may choose at each spell level, and what is still open. Three kinds:
+     spells known (spontaneous), slots filled today (prepared), and the free entries in a
+     spellbook, familiar or formula book, which have a total but no limit per level. */
+  E.spellBudget = function (ch, casting) {
+    const scores = E.abilityScores(ch);
+    const items = E.magicAbilityBonuses(ch);
+    const counted = countKnown(ch, casting);
+    const prep = E.preparation(ch, casting);
+    const numeric = function (o) { return Object.keys(o).map(Number).sort(function (a, b) { return a - b; }); };
+    return casting.map(function (c) {
+      const why = function (L) {
+        return (scores[c.ability] || 0) >= 10 + L ? '' : 'needs ' + c.ability.toUpperCase() + ' ' + (10 + L);
+      };
+      const out = { cls: c.cls, zeroLabel: c.zeroLabel, known: null, prepared: null, book: null, uncounted: 0 };
+      const mine = ((ch.spells && ch.spells.known) || []).map(function (n) { return D.SPELL_BY_NAME[n]; })
+        .filter(function (sp) { return sp && sp.lv[c.listKey] !== undefined; });
+      const onList = function (sp, type) {
+        return casting.some(function (o) { return type(o) && sp.lv[o.listKey] !== undefined; });
+      };
+      if (c.known) {
+        out.known = numeric(c.known).map(function (L) {
+          const have = (counted[c.cls] || {})[L] || 0;
+          return { level: L, allowed: c.known[L], have: have, open: c.known[L] - have, why: why(L) };
+        });
+        /* The list is not tagged by class, so a spell another class could also hold is not counted. */
+        out.uncounted = mine.filter(function (sp) { return onList(sp, function (o) { return !o.known; }); }).length;
+      }
+      if (c.type === 'prepared') {
+        const rows = (prep.filter(function (p) { return p.cls === c.cls; })[0] || { rows: [] }).rows;
+        out.prepared = numeric(c.slots).map(function (L) {
+          const filled = rows.filter(function (r) { return r.level === L && r.spell && !r.problem; }).length;
+          return { level: L, slots: c.slots[L], filled: filled, open: c.slots[L] - filled, why: why(L) };
+        });
+      }
+      if (c.spellbook || c.familiarBook || c.extracts) {
+        /* The starting entries use the ability as it was at 1st level: no level increases, no items. */
+        const atStart = (scores[c.ability] || 0) - (ch.abilities.levelUp[c.ability] || 0) - (items[c.ability] || 0);
+        const mod = Math.max(0, E.mod(atStart));
+        const first = c.extracts ? 2 : 3, each = c.extracts ? 1 : 2;
+        const entries = mine.filter(function (sp) { return sp.lv[c.listKey] > 0; });
+        const shared = entries.filter(function (sp) { return onList(sp, function (o) { return !!o.known; }); });
+        const have = entries.length - shared.length;
+        out.uncounted = shared.length;
+        out.book = {
+          name: c.extracts ? 'formula book' : (c.familiarBook ? 'familiar' : 'spellbook'),
+          free: first + mod + each * (c.casterLevel - 1), have: have
+        };
+      }
+      return out;
+    });
   };
 
   /* ------------------------------------------------------------------ money & weight */

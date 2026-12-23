@@ -318,7 +318,7 @@
         { lvl: 1, name: 'Arcane School', text: 'Choose a school (or universalist); grants powers and one bonus spell slot per level.' },
         { lvl: 1, name: 'Cantrips', text: 'Prepared 0-level spells are not expended when cast.' },
         { lvl: 1, name: 'Scribe Scroll', text: 'Scribe Scroll as a bonus feat.' },
-        { lvl: 1, name: 'Spellbook', text: 'Begins with all cantrips plus three 1st-level spells per point of INT bonus; adds two spells per level gained.' },
+        { lvl: 1, name: 'Spellbook', text: 'Begins with all cantrips plus three 1st-level spells, plus one per point of INT bonus; adds two spells per level gained.' },
         { lvl: 5, name: 'Bonus Feat', text: 'A metamagic, item creation, or Spell Mastery feat. Another every five levels.' }
       ]
     },
