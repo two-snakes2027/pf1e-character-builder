@@ -4,7 +4,14 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
-## 2026-12-23 — Leftover faults from the run notes (parts 1 to 3). NOT committed or deployed
+## 2026-12-23 — Leftover faults from the run notes (parts 1 to 3). DEPLOYED `59841a0d41d7`
+
+Commit `092a259`. Served files match it byte for byte. No restart (`server.js` unchanged). Not tried
+signed in on the live site. Undo: revert the commit, or on the server unpack
+`/opt/pf1cb/backups/pre-leftover-monk_20261223_210515.tar.gz` in `/opt/pf1cb` and delete
+`js/data/companions.js`. The player data as it stood before is beside it
+(`pf1cb_data_pre-leftover-monk_20261223_210515.json`). The undo notes further down are for the
+working copy before the commit.
 
 1. **Weapon proficiency by name** matches whole names (`E.classNamesWeapon`): "Sword, short" and the
    crossbows count; "club" no longer covers Greatclub, nor "spear" Longspear.

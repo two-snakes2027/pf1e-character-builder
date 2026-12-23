@@ -3,14 +3,13 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
-> **UNCOMMITTED AND NOT DEPLOYED, 2026-12-23: the leftover faults are fixed in the working copy**,
-> including items 7, 14 (forms), 17 and 18, the ten Monk faults and two minor ones (top entry of
-> `CHANGES.md`, with undo and the choices made while building).
+> **Leftover and Monk faults, 2026-12-23: committed (`092a259`) and DEPLOYED. Live build is
+> `59841a0d41d7`.** This includes items 7, 14 (forms), 17 and 18, the ten Monk faults and two minor
+> ones (top entry of `CHANGES.md`, with undo and the choices made while building).
 > Tests: 143 engine, 428 import, 86 server, 130 class table, 19 drafts, 323 level-up, plus mutation
 > runs. Browser-checked locally with made-up characters; print view, light theme and the signed-in
 > live site not looked at.
-> **NEXT: the owner decides on commit and deploy.** `js/data/companions.js` is new and untracked: it
-> must go in the commit.
+
 > Noticed, not fixed: a light weapon in two hands gets x1.5 STR; bomb-changing discoveries and
 > Craft (alchemy)'s class-level bonus are not applied; Deadly Aim is text only; the Swift Foot rage power
 > adds no speed; a typed override of Max HP or AC ignores the switches; a non-Monk with Improved
