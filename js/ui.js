@@ -95,13 +95,18 @@
     if (n) toast('Loaded ' + n + ' saved character(s) from the server.', 'info');
   }
 
-  /* The greyed spells open up for the DM, so the Spells cards are drawn again once the role is known. */
+  /* What the DM may do differs from what a player may, so draw again once the role is known. */
   let roleShown = null;
   function wireAuth() {
     S.onRemoteChange(function () {
       renderSync();
-      if (S.remote.role !== roleShown && DER) { roleShown = S.remote.role; renderCasting(); }
+      if (S.remote.role !== roleShown && DER) { roleShown = S.remote.role; MYST = { id: null, data: null }; draw(); }
     });
+    /* A clue the DM reveals reaches an open sheet without a reload. */
+    window.addEventListener('focus', function () { loadMysteries(true); });
+    setInterval(function () {
+      if (document.visibilityState === 'visible') loadMysteries(true);
+    }, 20000);
     $('btnAuth').onclick = function () {
       if (S.remote.status === 'signed-in') { window.location.href = S.gameUrl(); }
       else { openLogin(); }
@@ -322,7 +327,7 @@
   function commitNow(force) {
     saving = true; renderSync();
     S.commit(CH, force).then(function (r) {
-      saving = false; renderSync(); renderPicker();
+      saving = false; renderSync(); renderPicker(); loadMysteries(true);
       if (r && r.saved) {
         toast(r.merged && r.merged.length
           ? 'Saved — and folded in ' + r.merged.length + ' duplicate build(s) of this character '
@@ -418,6 +423,7 @@
     renderSpecials();
     renderSpells();
     renderLoad();
+    renderMysteries();
     renderMagic();
     renderGear();
     renderProvenance();
@@ -1321,6 +1327,7 @@
   function renderArmorControls() {
     $('selArmor').value = CH.armor; $('selShield').value = CH.shield;
     $('selArmorEnh').value = CH.armorEnh || 0; $('selShieldEnh').value = CH.shieldEnh || 0;
+    $('selArmorEnh').disabled = $('selShieldEnh').disabled = !isDM();      /* magic is the DM's to give */
     $('ckArmorMw').checked = !!CH.armorMw; $('ckShieldMw').checked = !!CH.shieldMw;
     const a = E.armorDef(CH), s = E.shieldDef(CH);
     $('armorParts').innerHTML = '<b>Armor check penalty</b> ' + DER.acp
@@ -1914,6 +1921,7 @@
 
   /* ---------------------------------------------------------------- tab 3 */
   function wireTab3() {
+    $('btnAddMystery').onclick = function () { editMystery(null); };
     $('btnAddMagic').onclick = function () { toggleMagicPicker(); };
     $('btnAddGear').onclick = function () { toggleGearPicker(); };
     $('btnAddCustom').onclick = function () {
@@ -2061,6 +2069,9 @@
   }
 
   function renderMagic() {
+    /* Nobody buys magic: only the DM adds it. */
+    $('btnAddMagic').hidden = !isDM();
+    if (!isDM()) $('magicPicker').hidden = true;
     const tb = $('magicTable').querySelector('tbody');
     tb.innerHTML = '';
     $('magicEmpty').hidden = CH.magic.length > 0;
@@ -2108,6 +2119,186 @@
       act.appendChild(x); tr.appendChild(act);
       tb.appendChild(tr);
     });
+  }
+
+  /* ---------------------------------------------------------------- hidden items
+     Magic the players have to figure out. It lives on the server and never in CH (see server.js),
+     and what arrives here is already cut down to what this viewer may see. */
+  let MYST = { id: null, data: null };
+
+  function isDM() { return S.remote.role === 'dm'; }
+  function copyOf(x) { return JSON.parse(JSON.stringify(x)); }
+
+  /* `again` asks once more for the character already shown, keeping it on screen meanwhile. */
+  function loadMysteries(again) {
+    if (!CH || !S.remote.role) return;
+    const id = CH.id;
+    if (!again && MYST.id === id) return;
+    if (MYST.id !== id) MYST = { id: id, data: null };
+    S.loadItems(id).then(function (j) {
+      if (CH.id !== id || JSON.stringify(j) === JSON.stringify(MYST.data)) return;
+      MYST = { id: id, data: j };
+      renderMysteries();
+    }).catch(function () { /* offline: what is on screen stays */ });
+  }
+
+  function saveMysteries(id, items, rev) {
+    return S.saveItems(id, items, rev).then(function (j) {
+      if ((j.status === 200 || j.status === 409) && CH.id === id) {
+        MYST = { id: id, data: { status: 200, items: j.items, rev: j.rev } };
+        renderMysteries();
+      }
+      if (j.status !== 200) {
+        toast(j.status === 409 ? 'These items had changed elsewhere and were reloaded. Try again.'
+          : (j.error || 'Could not save the items.'), 'warn', 7000);
+      }
+      return j.status === 200;
+    }).catch(function () {
+      toast('Could not reach the server, so nothing was changed.', 'warn', 7000);
+      return false;
+    });
+  }
+
+  function changeMysteries(change) {
+    const items = copyOf(MYST.data.items);
+    change(items);
+    saveMysteries(CH.id, items, MYST.data.rev);
+  }
+
+  function renderMysteries() {
+    const card = $('mysteryCard'), body = $('mysteryBody');
+    const dm = isDM();
+    body.innerHTML = '';
+    $('btnAddMystery').hidden = true;
+    if (!S.remote.role) { card.hidden = true; return; }
+    loadMysteries(false);
+    const d = MYST.id === CH.id ? MYST.data : null;
+    if (!d || d.status !== 200) {
+      card.hidden = !(dm && d && d.status === 404);
+      if (!card.hidden) {
+        body.appendChild(el('div', 'emptystate no-print', 'Press Save first; then you can add hidden items.'));
+      }
+      return;
+    }
+    const items = d.items || [];
+    card.hidden = !dm && !items.length;
+    $('btnAddMystery').hidden = !dm;
+    /* the DM's working notes never print */
+    card.classList.toggle('no-print', !items.some(function (it) { return !dm || it.visible; }));
+    if (!items.length) body.appendChild(el('div', 'emptystate no-print', 'No hidden items for this character.'));
+
+    const button = function (label, fn) {
+      const b = el('button', 'btn sm no-print', label); b.onclick = fn; return b;
+    };
+    items.forEach(function (it, i) {
+      const box = el('div', 'entry' + (dm && !it.visible ? ' no-print' : ''));
+      const head = el('div', 'e-head');
+      head.appendChild(el('span', 'e-name', it.name));
+      if (dm) {
+        head.appendChild(el('span', ' no-print badge ' + (it.visible ? 'ok' : 'warn'),
+          it.visible ? 'on their sheet' : 'hidden from player'));
+        const show = button(it.visible ? 'Hide' : 'Show to player', function () {
+          changeMysteries(function (list) { list[i].visible = !list[i].visible; });
+        });
+        show.classList.add('e-x');
+        head.appendChild(show);
+        head.appendChild(button('Edit', function () { editMystery(i); }));
+        head.appendChild(button('×', function () {
+          confirmModal('Delete this item?', '"' + it.name + '", its clues and its truth will be gone.',
+            function () { changeMysteries(function (list) { list.splice(i, 1); }); });
+        }));
+      }
+      box.appendChild(head);
+      if (it.look) box.appendChild(el('div', 'e-body myst-text', it.look));
+
+      if (dm) {
+        it.clues.forEach(function (cl, n) {
+          const row = el('div', 'myst-clue' + (cl.shown ? '' : ' no-print'));
+          row.appendChild(el('span', 'myst-dc no-print', cl.dc ? 'Perception ' + cl.dc : 'No roll'));
+          row.appendChild(el('span', 'myst-text', cl.text));
+          row.appendChild(button(cl.shown ? 'Take back' : 'Reveal', function () {
+            changeMysteries(function (list) { list[i].clues[n].shown = !list[i].clues[n].shown; });
+          }));
+          if (cl.shown) row.appendChild(el('span', 'badge ok no-print', 'revealed'));
+          box.appendChild(row);
+        });
+        if (it.truth) box.appendChild(el('div', 'myst-truth myst-text no-print', 'Only you: ' + it.truth));
+      } else if (it.clues.length) {
+        box.appendChild(el('div', 'tiny dim', 'What you have discovered'));
+        it.clues.forEach(function (cl) { box.appendChild(el('div', 'myst-clue myst-text', cl.text)); });
+      }
+      body.appendChild(box);
+    });
+  }
+
+  /* index null = a new item. */
+  function editMystery(index) {
+    const id = CH.id;
+    const blank = function (dc) { return { dc: dc, text: '', shown: false }; };
+    const it = index === null
+      ? { name: '', look: '', truth: '', visible: false, clues: [blank(15), blank(20), blank(25)] }
+      : copyOf(MYST.data.items[index]);
+    const field = function (label, value, rows, set) {
+      const f = el('div', 'field');
+      f.appendChild(el('label', '', label));
+      const inp = document.createElement(rows ? 'textarea' : 'input');
+      if (rows) inp.rows = rows; else inp.type = 'text';
+      inp.value = value; inp.oninput = function () { set(inp.value); };
+      f.appendChild(inp);
+      return f;
+    };
+    modal(index === null ? 'New hidden item' : 'Edit hidden item', function (body) {
+      body.appendChild(field('What the player calls it', it.name, 0, function (v) { it.name = v; }));
+      body.appendChild(field('What they can see', it.look, 3, function (v) { it.look = v; }));
+      body.appendChild(el('div', 'tiny dim', 'Clues. Leave the number empty for one that is found through use.'));
+      const rows = el('div');
+      const draw = function () {
+        rows.innerHTML = '';
+        it.clues.forEach(function (cl, n) {
+          const row = el('div', 'myst-edit');
+          const dc = document.createElement('input');
+          dc.type = 'number'; dc.min = 1; dc.value = cl.dc; dc.setAttribute('aria-label', 'Perception number');
+          dc.oninput = function () { cl.dc = dc.value; };
+          const tx = document.createElement('textarea');
+          tx.rows = 2; tx.value = cl.text; tx.setAttribute('aria-label', 'Clue');
+          tx.oninput = function () { cl.text = tx.value; };
+          const x = el('button', 'btn sm', '×');
+          x.onclick = function () { it.clues.splice(n, 1); draw(); };
+          row.appendChild(dc); row.appendChild(tx); row.appendChild(x);
+          rows.appendChild(row);
+        });
+      };
+      draw();
+      body.appendChild(rows);
+      const add = el('button', 'btn sm', '+ Add clue');
+      add.onclick = function () { it.clues.push(blank('')); draw(); };
+      body.appendChild(add);
+      body.appendChild(field('The truth (only you ever see this)', it.truth, 5, function (v) { it.truth = v; }));
+    }, [
+      { label: 'Cancel', fn: function (close) { close(); } },
+      { label: 'Save', primary: true, fn: function (close) {
+        if (!it.name.trim()) { toast('Give the item a name first.', 'warn', 4000); return; }
+        it.clues = it.clues.filter(function (cl) { return cl.text.trim(); });
+        /* Put it into the newest list, so a change made meanwhile is not undone. */
+        S.loadItems(id).then(function (j) {
+          if (j.status !== 200) throw new Error();
+          const list = j.items;
+          const at = it.id ? list.map(function (x) { return x.id; }).indexOf(it.id) : -1;
+          if (at < 0) list.push(it);
+          else {
+            it.visible = list[at].visible;
+            it.clues.forEach(function (cl) {
+              const now = list[at].clues.filter(function (x) { return x.id === cl.id; })[0];
+              if (now) cl.shown = now.shown;
+            });
+            list[at] = it;
+          }
+          return saveMysteries(id, list, j.rev).then(function (saved) { if (saved) close(); });
+        }).catch(function () { toast('Could not reach the server, so nothing was saved.', 'warn', 7000); });
+      } }
+    ]);
+    /* a stray click beside the box must not throw away what has been typed */
+    $('modalHost').lastChild.onclick = null;
   }
 
   /* Seized gear counts for nothing until the character gets it back. */
@@ -2574,6 +2765,7 @@
       const enh = document.createElement('select');
       for (let n = 0; n <= 5; n++) enh.appendChild(new Option(n ? '+' + n : '—', n));
       enh.value = w.enh || 0;
+      enh.disabled = !isDM();
       enh.onchange = function () { CH.weapons[i].enh = Number(enh.value); recompute(); };
       enhF.appendChild(enh); g.appendChild(enhF);
 

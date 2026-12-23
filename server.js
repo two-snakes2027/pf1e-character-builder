@@ -44,6 +44,7 @@ function loadData() {
   catch (e) { DATA = { characters: {} }; }
   if (!DATA.characters) DATA.characters = {};
   if (!DATA.picks) DATA.picks = {};          /* owner -> { id, at } */
+  if (!DATA.items) DATA.items = {};          /* itemKey -> { rev, list }: the DM's hidden items */
 }
 
 let writeTimer = null;
@@ -259,6 +260,51 @@ function pregameId(ch) {
   return String(t.key).split(':')[1] + '|' + String(t.charName || ch.name || '').trim().toLowerCase();
 }
 
+/* ------------------------------------------------------------------ hidden items
+   Magic items the players have to figure out. They are kept HERE and never inside the character
+   record: the record is sent whole to its player's browser and written back by it, so anything
+   secret in it could be read there, and a stale copy would undo what the DM had revealed. */
+
+/* An imported character is found by its pregame identity, so the items survive a re-import and
+   reach the DM's own copy of it. A player cannot claim another player's pregame identity. */
+function itemKey(c, who) {
+  const pid = pregameId(c.data);
+  if (pid && (who.role === 'dm' || pid.split('|')[0] === c.owner)) return 'ts|' + pid;
+  return 'id|' + c.id;
+}
+
+function cleanItems(list) {
+  const text = function (v, max) { return String(v === undefined || v === null ? '' : v).slice(0, max); };
+  const newId = function () { return crypto.randomBytes(6).toString('hex'); };
+  return (Array.isArray(list) ? list : []).slice(0, 40).map(function (it) {
+    it = it || {};
+    return {
+      id: text(it.id, 40) || newId(),
+      name: text(it.name, 120), look: text(it.look, 2000), truth: text(it.truth, 4000),
+      visible: it.visible === true,
+      clues: (Array.isArray(it.clues) ? it.clues : []).slice(0, 30).map(function (cl) {
+        cl = cl || {};
+        const dc = Math.round(Number(cl.dc));
+        return {
+          id: text(cl.id, 40) || newId(), dc: dc > 0 && dc < 100 ? dc : '',
+          text: text(cl.text, 600), shown: cl.shown === true
+        };
+      })
+    };
+  });
+}
+
+/* What a player gets: only items the DM has put on their sheet, only clues the DM has revealed,
+   and never the DCs or the truth. Built field by field so nothing new leaks by default. */
+function playerView(list) {
+  return list.filter(function (it) { return it.visible; }).map(function (it) {
+    return {
+      name: it.name, look: it.look,
+      clues: it.clues.filter(function (cl) { return cl.shown; }).map(function (cl) { return { text: cl.text }; })
+    };
+  });
+}
+
 function handleApi(req, res, url, who) {
   if (url === '/api/me') {
     if (!who) return send(res, 401, { error: 'not signed in' });
@@ -298,6 +344,37 @@ function handleApi(req, res, url, who) {
       delete DATA.picks[who.user];
       saveData();
       return send(res, 200, { ok: true });
+    }
+    return send(res, 405, { error: 'method not allowed' });
+  }
+
+  if (url.indexOf('/api/items/') === 0) {
+    if (!who) return send(res, 401, { error: 'not signed in' });
+    const id = url.slice('/api/items/'.length).split('?')[0];
+    const c = Object.prototype.hasOwnProperty.call(DATA.characters, id) && DATA.characters[id];
+    if (!c) return send(res, 404, { error: 'not found' });
+    if (who.role !== 'dm' && c.owner !== who.user) return send(res, 403, { error: 'not yours' });
+
+    if (req.method === 'GET') {
+      const kept = DATA.items[itemKey(c, who)] || { rev: 0, list: [] };
+      if (who.role !== 'dm') return send(res, 200, { items: playerView(kept.list) });
+      return send(res, 200, { items: kept.list, rev: kept.rev });
+    }
+
+    if (req.method === 'PUT') {
+      if (who.role !== 'dm') return send(res, 403, { error: 'only the DM can do that' });
+      return readBody(req, function (err, body) {
+        if (err || !body || !Array.isArray(body.items)) return send(res, 400, { error: 'bad request' });
+        const key = itemKey(c, who);
+        const kept = DATA.items[key] || { rev: 0, list: [] };
+        /* Two of the DM's devices: the older one must not silently undo a reveal. */
+        if (body.rev !== kept.rev) {
+          return send(res, 409, { error: 'These items changed elsewhere.', items: kept.list, rev: kept.rev });
+        }
+        DATA.items[key] = { rev: kept.rev + 1, list: cleanItems(body.items) };
+        saveData();
+        return send(res, 200, { items: DATA.items[key].list, rev: DATA.items[key].rev });
+      });
     }
     return send(res, 405, { error: 'method not allowed' });
   }

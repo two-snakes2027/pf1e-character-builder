@@ -3,6 +3,11 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **Live build is `5c19fcc074bf`, 2026-12-23:** hidden magic items with clues the DM reveals (top entry of
+> `CHANGES.md`). Deployed with a `pf1cb` restart, committed and pushed. Not tried with a real sign-in or in
+> print. The three approved items are in `~/Documents/Reunion2027_MainGame/DM_ITEMS.md`, not yet typed into
+> the Builder. This replaces the build stamps below.
+
 > **Live build is `4b1b10eb9ade`, 2026-12-23:** six spells are greyed out for players (top entry of
 > `CHANGES.md`, which also lists what the owner chose to leave allowed). Deployed, committed and pushed. Not
 > tried with a real sign-in. This replaces the build stamps below.

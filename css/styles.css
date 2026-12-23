@@ -353,6 +353,15 @@ table.grid input[type="number"] { width: 58px; text-align: right; font-family: v
 .picker-item.locked { opacity: .5; cursor: not-allowed; }
 .picker-item.locked:hover { background: none; }
 .picker-item.faded, .entry.spell-banned { opacity: .5; }
+.myst-text { white-space: pre-wrap; }
+.myst-clue { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-top: 5px; font-size: 13px; }
+.myst-clue .myst-text { flex: 1 1 220px; }
+#mysteryBody .e-head { flex-wrap: wrap; }
+.myst-dc { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); min-width: 92px; }
+.myst-truth { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); font-size: 12.5px; color: var(--ink-faint); }
+.myst-edit { display: flex; gap: 6px; align-items: flex-start; margin: 5px 0; }
+.myst-edit input { width: 64px; }
+.myst-edit textarea { flex: 1; }
 .spell-budget { margin-bottom: 12px; }
 .budget-title { font-weight: 700; font-size: 12.5px; margin: 8px 0 3px; }
 .budget-line { font-size: 13.5px; }

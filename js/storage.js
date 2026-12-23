@@ -269,6 +269,22 @@
     return base.replace(/builder\/?$/, '') || '/';
   };
 
+  /* The DM's hidden items for a saved character. A player gets only what has been revealed. */
+  S.loadItems = function (id) {
+    return api('GET', 'api/items/' + encodeURIComponent(id)).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (j) {
+        j.status = res.status; return j;
+      });
+    });
+  };
+  S.saveItems = function (id, items, rev) {
+    return api('PUT', 'api/items/' + encodeURIComponent(id), { items: items, rev: rev }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (j) {
+        j.status = res.status; return j;
+      });
+    });
+  };
+
   /* Pull every character this account can see and merge by savedAt. */
   S.pullAll = function () {
     if (!R.active || R.status !== 'signed-in') return Promise.resolve(0);

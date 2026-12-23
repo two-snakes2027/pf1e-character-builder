@@ -396,6 +396,45 @@ async function waitUp(ms) {
   r = await req('GET', '/api/me', { cookie: mikeCookie });
   eq('and recovers when the game comes back', r.status, 200);
 
+  /* ---------------------------------------------------------- hidden items */
+  const laaar = { id: 'laaar1', name: 'Laaar', levels: [], twoSnakes: { key: 'ts_hist:michael:laaar', charName: 'Laaar' } };
+  await req('PUT', '/api/characters/laaar1', { cookie: mikeCookie, body: { character: laaar } });
+  const item = { name: 'dark sword', look: 'A long dark blade.', truth: 'SECRET-TRUTH', visible: false,
+    clues: [{ dc: 15, text: 'CLUE-ONE', shown: false }, { dc: 20, text: 'CLUE-TWO', shown: false }] };
+  const get = function (cookie, id) { return req('GET', '/api/items/' + (id || 'laaar1'), { cookie: cookie }); };
+  const put = function (cookie, items, rev, id) {
+    return req('PUT', '/api/items/' + (id || 'laaar1'), { cookie: cookie, body: { items: items, rev: rev } });
+  };
+
+  eq('items need a sign-in', (await get('')).status, 401);
+  eq('a player cannot write items', (await put(mikeCookie, [item], 0)).status, 403);
+  r = await put(dmCookie, [item], 0);
+  eq('the DM can', [r.status, (r.json || {}).rev], [200, 1]);
+  r = await get(mikeCookie);
+  eq('an item not yet on the sheet is not sent to the player', [r.status, (r.json || {}).items], [200, []]);
+  eq('another player is refused', (await get(huckCookie)).status, 403);
+
+  const stored = ((await get(dmCookie)).json || {}).items || [];
+  const one = stored[0] || { clues: [{}, {}] };
+  one.visible = true; if (one.clues[0]) one.clues[0].shown = true;
+  eq('a stale copy cannot overwrite', (await put(dmCookie, [item], 0)).status, 409);
+  await put(dmCookie, [one], 1);
+  r = await get(mikeCookie);
+  eq('the player sees the look and only the revealed clue, with no number', (r.json || {}).items,
+    [{ name: 'dark sword', look: 'A long dark blade.', clues: [{ text: 'CLUE-ONE' }] }]);
+  ok('neither the truth nor the hidden clue is in the reply',
+    !/SECRET-TRUTH|CLUE-TWO/.test(JSON.stringify(r.json)));
+  r = await req('GET', '/api/characters/laaar1', { cookie: mikeCookie });
+  ok('the character record holds none of it', !/SECRET-TRUTH|CLUE-|dark sword/.test(JSON.stringify(r.json)));
+
+  await req('PUT', '/api/characters/laaar2', { cookie: mikeCookie, body: { character: Object.assign({}, laaar, { id: 'laaar2' }) } });
+  r = await get(mikeCookie, 'laaar2');
+  eq('a re-import keeps the items', (((r.json || {}).items || [])[0] || {}).name, 'dark sword');
+
+  await req('PUT', '/api/characters/spoof', { cookie: huckCookie, body: { character: Object.assign({}, laaar, { id: 'spoof' }) } });
+  r = await get(huckCookie, 'spoof');
+  eq('claiming another player\'s pregame character gets nothing', (r.json || {}).items, []);
+
   report();
 })().catch(function (e) {
   fail++; failures.push('harness threw: ' + e.message);

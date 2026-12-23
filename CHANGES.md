@@ -4,6 +4,30 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-23 — Hidden magic items with clues the DM reveals. DEPLOYED `5c19fcc074bf`
+
+Owner: no magic can be bought; items are figured out as their effects are discovered; high Perception
+rolls give clues.
+
+- A "Mysteries" card on Items & Wealth. Signed in as DM: add an item (name, what they can see, clues
+  with Perception numbers, the truth), "Show to player", and "Reveal" each clue. A player sees only
+  shown items and revealed clues, never the numbers or the truth. An open sheet picks up a reveal
+  within 20 seconds.
+- Kept on the server in `DATA.items`, never in the character record. New `GET`/`PUT /api/items/:id`;
+  only the DM can write. An imported character's items are keyed by its pregame identity, so they
+  survive a re-import; a character built from scratch, by its id.
+- Only the DM sees "+ Add magic item" and can set weapon, armor or shield enhancement. These are
+  screen controls only: the server does not check what a character record contains.
+- Items already on a sheet stay. Item-crafting feats are unchanged.
+
+11 new server tests (9 fail against the old server; the other 2 check that nothing leaks). Full `test.sh` passes:
+184 engine, 454 import, 97 server, 130 class table, 19 drafts, 323 level-up, plus mutation runs.
+Browser-checked locally as player and DM with a stand-in sign-in, and at phone width. Not tried with a
+real sign-in or in print. **`server.js` changed: deploy needs a `pf1cb` restart.** Files: `server.js`,
+`server_tests.js`, `js/storage.js`, `js/ui.js`, `character_builder.html`, `css/styles.css`.
+
+Undo: copy the `backups/*_pre-20261223_hidden` files back.
+
 ## 2026-12-23 — Six spells greyed out for players. DEPLOYED `4b1b10eb9ade`
 
 Owner does not allow these in this adventure, but wants them kept for NPCs: Detect Magic,
