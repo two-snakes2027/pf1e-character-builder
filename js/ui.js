@@ -1483,7 +1483,8 @@
       CH.specials.push({ name: 'New ability', text: '' }); recompute();
     };
     $('btnArduin').onclick = openArduin;
-    $('btnAddTrait').onclick = function () {
+    $('btnAddTrait').onclick = function () { toggleTraitPicker(); };
+    $('btnCustomTrait').onclick = function () {
       CH.traits = CH.traits || []; CH.traits.push(''); recompute();
     };
     $('btnAddLanguage').onclick = function () {
@@ -1840,9 +1841,8 @@
       + (wbl ? ' &nbsp;of a ' + wbl + ' gp guideline' : '');
   }
 
-  /* Traits and languages have been in the character model since the first commit with nowhere
-     on the page to type them. Both are free text on purpose: a campaign trait from a book and
-     one a DM invented at the table are the same kind of thing to this sheet. */
+  /* A trait is stored as its name. One from the list shows the book's text; anything else is a
+     box to type in, so a trait the DM invented works the same as before. Languages are free text. */
   function renderTraitsAndLanguages() {
     const th = $('traitList'), lh = $('languageList');
     if (!th || !lh) return;
@@ -1860,7 +1860,20 @@
     };
     CH.traits = CH.traits || [];
     CH.languages = CH.languages || [];
-    CH.traits.forEach(function (t, i) { rowFor(CH.traits, i, th, 'Trait'); });
+    CH.traits.forEach(function (t, i) {
+      const def = E.traitByName(t);
+      if (!def) return rowFor(CH.traits, i, th, 'Trait');
+      const item = el('div');
+      const row = el('div', 'row');
+      const name = el('div', '', def.name + ' (' + def.type.toLowerCase() + ')');
+      name.style.cssText = 'flex:1;font-weight:600';
+      const x = el('button', 'btn sm no-print', '×');
+      x.onclick = function () { CH.traits.splice(i, 1); recompute(); };
+      row.appendChild(name); row.appendChild(x);
+      item.appendChild(row);
+      item.appendChild(el('div', 'tiny dim', def.text));
+      th.appendChild(item);
+    });
     CH.languages.forEach(function (l, i) { rowFor(CH.languages, i, lh, 'Language'); });
     E.classLanguages(CH).forEach(function (l) {
       lh.appendChild(el('div', 'row', l.name + ' (' + l.from + ')'));
@@ -2110,7 +2123,7 @@
       list.innerHTML = '';
       const hits = items.filter(function (it) {
         return !q || it.search.indexOf(q) >= 0;
-      }).slice(0, 60);
+      }).slice(0, (opts && opts.limit) || 60);
       if (!hits.length) { list.appendChild(el('div', 'picker-item dim', 'Nothing matches.')); return; }
       hits.forEach(function (it) {
         const row = el('div', 'picker-item' + (it.blocked ? ' blocked' : ''));
@@ -2166,6 +2179,26 @@
       CH.feats.push({ name: name, choice: '' });
       recompute();
     }, { placeholder: 'Search ' + D.FEATS.length + ' feats — ones you do not qualify for are marked, not hidden…' });
+  }
+
+  function toggleTraitPicker() {
+    const host = $('traitPicker');
+    if (!host.hidden) { host.hidden = true; return; }
+    const held = (CH.traits || []).map(E.traitByName).filter(Boolean);
+    const items = (D.TRAITS || []).filter(function (t) { return held.indexOf(t) < 0; }).map(function (t) {
+      const same = held.filter(function (h) { return h.type === t.type; })[0];
+      return {
+        value: t.name, search: (t.name + ' ' + t.type + ' ' + t.text).toLowerCase(), label: t.name,
+        meta: t.type + (t.from ? ' · raised in ' + t.from : '')
+          + (same ? ' · you already have a ' + t.type.toLowerCase() + ' trait (' + same.name + ')' : ''),
+        desc: t.text, _taken: same ? 1 : 0
+      };
+    }).sort(function (a, b) { return a._taken - b._taken; });
+    buildPicker('traitPicker', items, function (name) {
+      CH.traits = CH.traits || [];
+      CH.traits.push(name);
+      recompute();
+    }, { placeholder: 'Search ' + items.length + ' traits — usually two, from different lists…', limit: items.length });
   }
 
   function toggleSpellPicker() {

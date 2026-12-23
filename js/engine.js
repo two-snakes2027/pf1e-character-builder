@@ -1770,6 +1770,11 @@
 
   /* ------------------------------------------------------------------ validation
      Every finding is a warning. Nothing here prevents a change. */
+  E.traitByName = function (name) {
+    const n = String(name || '').trim().toLowerCase();
+    return (D.TRAITS || []).filter(function (t) { return t.name.toLowerCase() === n; })[0] || null;
+  };
+
   E.validate = function (ch, d) {
     const out = [];
     const warn = function (sev, where, msg) { out.push({ sev: sev, where: where, msg: msg }); };
@@ -1957,6 +1962,17 @@
     }
 
     ((d.companion && d.companion.warnings) || []).forEach(function (w) { warn('warn', 'Companion', w); });
+
+    /* Traits: the book allows one from each list. */
+    const byList = {};
+    (ch.traits || []).map(E.traitByName).filter(Boolean).forEach(function (t) {
+      (byList[t.type] = byList[t.type] || []).push(t.name);
+    });
+    Object.keys(byList).forEach(function (k) {
+      if (byList[k].length > 1) {
+        warn('warn', 'Traits', byList[k].join(' and ') + ' are both ' + k.toLowerCase() + ' traits. The book allows one from each list.');
+      }
+    });
 
     /* Arduin */
     if (!ch.arduin) warn('info', 'Arduin', 'No Arduin special ability rolled yet.');

@@ -6,7 +6,7 @@
    which patches one formula before testing. A mutation that produces no failure means the
    suite does not actually cover that formula. */
 global.window = {};
-['core', 'classes', 'equipment', 'feats', 'spells', 'magic_import'].forEach(function (f) { require('./js/data/' + f + '.js'); });
+['core', 'classes', 'equipment', 'feats', 'spells', 'magic_import', 'traits'].forEach(function (f) { require('./js/data/' + f + '.js'); });
 require('./js/engine.js');
 const PF = global.window.PF, E = PF.ENGINE, D = PF.DATA;
 
@@ -543,6 +543,24 @@ function mk(over) {
   const only = mk({ levels: [{ cls: 'Fighter', n: 1 }] });
   only.wealth = { pp: 0, gp: 100, sp: 0, cp: 0 };
   eq('100 coins weigh 2 lb', E.totalWeight(only), 2);
+})();
+
+/* character traits (2026-12-23) */
+(function () {
+  const list = D.TRAITS || [];
+  eq('63 traits to pick from', list.length, 63);
+  eq('every one has a name, list and clean text', list.filter(function (t) { return !t.name || !t.type || !t.text || /[<>]/.test(t.text); }).length, 0);
+  eq('no name twice', new Set(list.map(function (t) { return t.name; })).size, list.length);
+  const look = E.traitByName || function () { return null; };
+  eq('found however it was typed', (look(' reactionary ') || {}).type, 'Combat');
+  eq('an invented one is not', look('Friend of Ghost'), null);
+  const said = function (traits) {
+    const c = mk({ levels: [{ cls: 'Fighter', n: 1 }] }); c.traits = traits;
+    return E.validate(c, E.derive(c)).filter(function (w) { return w.where === 'Traits'; }).length;
+  };
+  eq('two from one list is pointed out', said(['Reactionary', 'Anatomist']), 1);
+  eq('two different lists are fine', said(['Reactionary', 'Highlander']), 0);
+  eq('typed ones are left alone', said(['Friend of Ghost', 'Another']), 0);
 })();
 
 /* ============================================================ REPORT */

@@ -3,8 +3,10 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
-> **Live build is `c63cea5f68fc`, 2026-12-23.** Sword, score flag, Arduin double count and the two story
+> **Live build is `7409dc7af421`, 2026-12-23.** Sword, score flag, Arduin double count and the two story
 > corrections are done. If anyone else is chosen, read their story and add to `js/data/lost_items.js`.
+
+**Trait picker deployed** (top entry of `CHANGES.md`). Open idea: a Roll button for Arduin (the dialog cannot roll).
 
 **Story check done for the three chosen (Stef = Brock, Bill = Laaar, Jeff = Testikles), 2026-12-23.** All three stories read in full. No magic item lost at capture beyond Laaar's two, already in `lost_items.js`; the "Open" line above is closed for these three (still applies if anyone else is chosen). Brock's stale shrine stones and Testikles' doubled token are now left out of the import (`IMPORT_GONE`). **Live build is `c63cea5f68fc`.**
 
