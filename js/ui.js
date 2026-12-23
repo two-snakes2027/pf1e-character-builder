@@ -1123,6 +1123,10 @@
         return ordinal(L) + ' ' + n + ' (DC ' + (c.saveDcBase + L) + ')';
       }).join('  ·  ');
       box.appendChild(el('div', 'e-body', line || 'No spell slots at this level.'));
+      if (c.domain) {
+        box.appendChild(el('div', 'tiny dim', c.domain.name + ' domain (one of each level’s slots) — '
+          + c.domain.spells.map(function (x) { return ordinal(x.level) + ' ' + x.name; }).join('  ·  ')));
+      }
       if (c.known) {
         const kn = Object.keys(c.known).map(Number).sort(function (a, b) { return a - b; })
           .map(function (L) { return ordinal(L) + ' ' + c.known[L]; }).join('  ·  ');
@@ -1155,7 +1159,8 @@
     tb.innerHTML = '';
     const budget = DER.skillRanks;
     $('skillHint').textContent = budget.spent + ' of ' + budget.total + ' ranks spent'
-      + (budget.left < 0 ? ' — ' + (-budget.left) + ' over' : ', ' + budget.left + ' left');
+      + (budget.left < 0 ? ' — ' + (-budget.left) + ' over' : ', ' + budget.left + ' left')
+      + (budget.free ? ' · ' + budget.free + ' of the total free from the pregame' : '');
     const meter = $('skillMeter');
     const pct = budget.total ? Math.min(100, budget.spent / budget.total * 100) : 0;
     meter.className = 'meter no-print' + (budget.left < 0 ? ' over' : '');
@@ -1182,7 +1187,7 @@
       rk.appendChild(inp); tr.appendChild(rk);
 
       tr.appendChild(el('td', 'num', sign(s.ability)));
-      tr.appendChild(el('td', 'num', s.classBonus ? '+3' : '—'));
+      tr.appendChild(el('td', 'num', s.classBonus ? '+' + s.classBonus : '—'));
       tr.appendChild(el('td', 'num', s.feat ? sign(s.feat) : '—'));
       tr.appendChild(el('td', 'num', s.item ? sign(s.item) : '—'));
 
@@ -1407,7 +1412,8 @@
           if (cs.length) {
             const dcs = cs.filter(function (c) { return c.listKey && row.def.lv[c.listKey] !== undefined; })
               .map(function (c) {
-                return c.cls + ' DC ' + (c.saveDcBase + row.def.lv[c.listKey]);
+                return c.cls + ' DC ' + E.spellDC(CH, c, row.def)
+                  + (E.spellFocusBonus(CH, row.def.school) ? ' (Spell Focus)' : '');
               });
             if (dcs.length) box.appendChild(el('div', 'tiny dim', 'Save DC — ' + dcs.join(' · ')));
           }

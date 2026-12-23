@@ -1,8 +1,59 @@
 # NEXT SESSION — Pathfinder 1E Character Builder
 
-**Updated 2026-12-23.** Read this section first. It was checked that day; older sections below are
-history, and where they disagree with this one (stored characters, git head, build stamp, test
-counts, what a character can do) this one is right.
+**Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
+below disagrees with it (build stamp, git head, test counts), this section is right.
+
+> **Hakim run done (later 2026-12-23).** Nine faults found, fixed and DEPLOYED: **live build is
+> `a01927ea126f`**. See the top entry of `CHANGES.md`. The task below is finished; its state line,
+> build stamp and test counts are older than that entry. Not tried signed in on the live site.
+
+## NEXT TASK: import Hakim and level them up (owner's request)
+
+Run Michael's character **Hakim** through import and leveling on a local test copy, then report what
+works and what breaks. The same run with Dude found nine problems, all fixed and deployed. Do not
+fix, deploy or commit anything without the owner's OK.
+
+**State:** live build `e4dc3d139058`, code commit `050e8ee`, pushed. Tests passed: 143 engine,
+400 import, 86 server, 130 class table, 19 drafts, 38 level-up, plus mutation runs.
+
+**Hakim, as read from live data on 2026-12-23:** Druid, Hyrkania, captured (archived under
+`ts_hist:michael:hakim`), 15 encounters. STR 11, DEX 8, CON 13, INT 13, WIS 16, CHA 15, luck 11.
+27 inventory items, 3 pregame spells, no Arduin ability. "wooden-hafted sickle" should import as a
+Sickle.
+
+**Worth watching for a Druid (none of this has been checked):**
+- Nature bond: does choosing a domain ask which domain? The bloodlines had this gap.
+- Prepared spells and orisons (Dude only exercised spells known).
+- Wild shape at 4th level, the alignment warning, and the feat count.
+- Actually picking feats, spells and skill ranks. Dude's run never did.
+- Multiclassing. Also never tried.
+
+**Set up the test copy** (nothing on the live server is written):
+1. In a scratch folder, pull only Michael's records, read-only:
+   `ssh root@172.234.254.210 'node -' < pull.js > michael.json`, where `pull.js` reads
+   `/home/deploy/two-snakes/two_snakes_data.json` and prints only `ts_char:michael` and
+   `ts_hist:michael:*`. Never print the whole file: it holds the API key and PINs.
+2. Copy `devproxy.js` there and change the `melicious` session user to `michael`.
+3. Run the builder: `PF1CB_PORT=8750 PF1CB_DATA=<scratch>/test_builds.json
+   PF1CB_TS_ORIGIN=http://127.0.0.1:8741 node server.js`
+4. Run the stand-in: `PF1CB_PORT=8750 PF1CB_SNAPSHOT=<scratch>/michael.json node <copy>`
+5. Open `http://localhost:8740/stub-login`, then `/builder/`. Clear the `pf1cb:*` character keys in
+   localStorage first: drafts from earlier test runs stay in the browser.
+6. When done, stop both servers and delete `michael.json`.
+
+**Things that cost time last time:**
+- The local `two_snakes_data.json` is from August and the newest backup is empty. Use the live pull.
+- `/api/build` never matches between Mac and server (the hash includes full paths). Compare file
+  md5s instead.
+- "Undo the last level" opens a second confirm box ("Undo it").
+- Opening a character must not count as an edit: `render()` draws, `recompute()` is for edits.
+
+**Deployed this session, for reference:** the "saved" status surviving reload, the Sorcerer feat
+count, whole-word weapon matching, a spells-known warning, themed input boxes, the import message,
+no preselected ability at 4th, and element and dragon type choices (details in `CHANGES.md`).
+Still not tried signed in on the live site.
+
+---
 
 ## Session of 2026-12-23
 

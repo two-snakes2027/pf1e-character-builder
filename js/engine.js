@@ -257,7 +257,8 @@
     };
     d.ac.total = 10 + armorBonus + shieldBonus + dexToAc + natural + deflect + dodge + monkAc + (ch.acMisc.misc || 0);
     d.ac.touch = 10 + dexToAc + deflect + dodge + monkAc + (ch.acMisc.misc || 0);
-    d.ac.flatFooted = 10 + armorBonus + shieldBonus + natural + deflect + (ch.acMisc.misc || 0);
+    /* Flat-footed loses a Dexterity bonus, never a Dexterity penalty (CRB p.567). */
+    d.ac.flatFooted = 10 + armorBonus + shieldBonus + Math.min(0, dexToAc) + natural + deflect + (ch.acMisc.misc || 0);
 
     /* --- armor check penalty & arcane spell failure --- */
     /* Armor and shield check penalties stack with each other. Encumbrance does NOT stack
@@ -492,6 +493,7 @@
     const snap = { levelUp: clone(ch.abilities.levelUp) };
     LEVEL_FIELDS.forEach(function (k) { snap[k] = clone(ch[k]); });
     ch.history = (ch.history || []).concat([snap]);
+    const maxBefore = E.hitPoints(ch, E.abilityMods(ch).con).max;
 
     const row = ch.levels.filter(function (l) { return l.cls === opts.cls; })[0];
     if (row) row.n += 1; else ch.levels.push({ cls: opts.cls, n: 1 });
@@ -502,7 +504,11 @@
     if (opts.ability && E.totalLevel(ch) % 4 === 0) {
       ch.abilities.levelUp[opts.ability] = (ch.abilities.levelUp[opts.ability] || 0) + 1;
     }
-    /* A character at full health stays at full health; a typed current total is left alone. */
+    /* A blank current total follows the maximum by itself. A typed one (damage) gains what
+       the level added, so the character is hurt by the same amount as before. */
+    if (ch.hp.current !== null && ch.hp.current !== undefined) {
+      ch.hp.current += E.hitPoints(ch, E.abilityMods(ch).con).max - maxBefore;
+    }
     return true;
   };
 
@@ -704,10 +710,23 @@
     /* Human: +1 skill rank per level. */
     if (ch.race === 'Human') total += E.totalLevel(ch);
     total += ch.favoredSkillRanks || 0;
+    /* An import gives one rank to every skill the pregame recorded. Where that is more than
+       the 1st level pays for, the extra ranks are free (owner). Worked out from the record
+       each time, so a change of class or INT cannot leave the sheet over budget, and
+       characters imported before this rule get it too. */
+    const pregame = (ch.twoSnakes && ch.twoSnakes.skillHints) || [];
+    const first = E.levelSequence(ch)[0];
+    let free = 0;
+    if (first) {
+      const c = D.CLASS_BY_NAME[first];
+      const paid = Math.max(1, (c ? c.skillRanks : 2) + mods.int) + (ch.race === 'Human' ? 1 : 0);
+      free = Math.max(0, pregame.length - paid);
+    }
+    total += free;
     const spent = Object.keys(ch.skills || {}).reduce(function (s, k) {
       return s + (Number(ch.skills[k].ranks) || 0);
     }, 0);
-    return { total: total, spent: spent, left: total - spent };
+    return { total: total, spent: spent, left: total - spent, free: free };
   };
 
   E.skillTable = function (ch, d) {
@@ -735,11 +754,18 @@
       if (pairs[f.name]) pairs[f.name].forEach(function (s) { featBonus[s] = (featBonus[s] || 0) + 2; });
     });
 
+    const featureBonus = {};
+    if (E.classLevel(ch, 'Druid') >= 1) {                 /* Nature Sense */
+      featureBonus['Knowledge (nature)'] = 2;
+      featureBonus.Survival = 2;
+    }
+
     return D.SKILLS.map(function (sk) {
       const rec = (ch.skills || {})[sk.name] || { ranks: 0, misc: 0 };
       const ranks = Number(rec.ranks) || 0;
       const isClass = !!cs[sk.name];
-      const classBonus = (isClass && ranks > 0) ? 3 : 0;
+      /* The +3 for a trained class skill, plus anything a class feature adds to this skill. */
+      const classBonus = ((isClass && ranks > 0) ? 3 : 0) + (featureBonus[sk.name] || 0);
       const acp = sk.acp ? d.acp : 0;
       const total = ranks + mods[sk.ab] + classBonus + (featBonus[sk.name] || 0) +
                     (itemBonus[sk.name] || 0) + (Number(rec.misc) || 0) + acp;
@@ -753,6 +779,34 @@
   };
 
   /* ------------------------------------------------------------------ spellcasting */
+  /* A druid whose nature bond is a domain rather than an animal: the domain, with its spells
+     read out of the generated rules text ("Domain spells: 1st— obscuring mist , 2nd— ..."). */
+  E.druidDomain = function (ch) {
+    const slot = E.choiceSlots(ch).filter(function (x) { return x.cls === 'Druid' && x.list === 'natureBond'; })[0];
+    if (!slot || !slot.option || slot.value === 'Animal companion') return null;
+    const text = String(slot.option.text || '').split('Domain spells:')[1] || '';
+    const spells = [];
+    text.replace(/\.\s*$/, '').split(/,\s*(?=\d(?:st|nd|rd|th)—)/).forEach(function (part) {
+      const m = /^\s*(\d)(?:st|nd|rd|th)—\s*(.+?)\s*$/.exec(part);
+      if (m) spells.push({ level: Number(m[1]), name: m[2] });
+    });
+    return { name: slot.value, spells: spells };
+  };
+
+  /* Save DC of one spell for one caster: 10 + level + ability, +1 for Spell Focus in the
+     spell's school and +1 more for Greater Spell Focus. */
+  E.spellFocusBonus = function (ch, school) {
+    const has = function (feat) {
+      return (ch.feats || []).some(function (f) {
+        return f.name === feat && String(f.choice || '').trim().toLowerCase() === String(school).toLowerCase();
+      });
+    };
+    return (has('Spell Focus') ? 1 : 0) + (has('Greater Spell Focus') ? 1 : 0);
+  };
+  E.spellDC = function (ch, casting, spell) {
+    return casting.saveDcBase + spell.lv[casting.listKey] + E.spellFocusBonus(ch, spell.school);
+  };
+
   E.castingSummary = function (ch, mods) {
     const out = [];
     (ch.levels || []).forEach(function (entry) {
@@ -763,12 +817,13 @@
       const abilityMod = mods[cast.ability];
       const table = cast.spd[n] || {};
       const slots = {};
+      const domain = c.name === 'Druid' ? E.druidDomain(ch) : null;
       Object.keys(table).forEach(function (lv) {
         const L = Number(lv);
         let base = table[lv];
         /* Bonus spells for a high casting ability (CRB p.17), 1st level and up only. */
         if (L > 0 && abilityMod >= L) base += Math.floor((abilityMod - L) / 4) + 1;
-        if (cast.domainSlot && L > 0) base += 1;
+        if ((cast.domainSlot || domain) && L > 0) base += 1;
         slots[L] = base;
       });
       const maxLv = Object.keys(table).map(Number).reduce(function (a, b) { return Math.max(a, b); }, -1);
@@ -783,6 +838,10 @@
         saveDcBase: 10 + abilityMod,
         concentration: n + abilityMod,
         unverified: !!c.verify,
+        domain: domain && {
+          name: domain.name,
+          spells: domain.spells.filter(function (x) { return x.level <= maxLv; })
+        },
         minAbilityOk: (10 + maxLv) <= (E.abilityScores(ch)[cast.ability] || 0)
       });
     });
@@ -1073,7 +1132,40 @@
       if (maxCl < pre.cl) out.push('needs caster level ' + pre.cl + ' (highest is ' + maxCl + ').');
     }
     if (pre.cls && E.classLevel(ch, pre.cls) === 0) out.push('is a ' + pre.cls + ' feat and there are no ' + pre.cls + ' levels here.');
-    if (pre.text) out.push('check by hand — ' + pre.text);
+    if (pre.text) {
+      const check = TEXT_PREREQS[pre.text];
+      const answer = check ? check(ch, d) : undefined;
+      if (answer === undefined) out.push('check by hand — ' + pre.text);
+      else if (answer) out.push(answer);
+    }
     return out;
+  };
+
+  /* Prerequisites written as prose that the sheet can settle for itself. Each returns '' when
+     met, what is missing when not, and undefined when the player still has to judge. */
+  const TEXT_PREREQS = {
+    'Ability to cast spells.': function (ch, d) {
+      const casts = d.casting.some(function (c) {
+        return !c.extracts && (c.cantripsAtWill || Object.keys(c.slots).some(function (L) { return c.slots[L] > 0; }));
+      });
+      if (casts) return '';
+      /* Extracts are not spells, but that is the DM's call, not this table's. */
+      return d.casting.some(function (c) { return c.extracts; }) ? undefined : 'needs the ability to cast spells.';
+    },
+    'Wild shape class feature.': function (ch) {
+      const has = (ch.levels || []).some(function (l) {
+        const c = D.CLASS_BY_NAME[l.cls];
+        return !!c && (c.features || []).some(function (f) { return /^Wild Shape/.test(f.name) && f.lvl <= l.n; });
+      });
+      return has ? '' : 'needs the wild shape class feature.';
+    },
+    'Spell Focus (conjuration).': function (ch) {
+      /* With no Spell Focus at all, the feat prerequisite beside this one already says so. */
+      if (!E.hasFeat(ch, 'Spell Focus')) return '';
+      const has = (ch.feats || []).some(function (f) {
+        return f.name === 'Spell Focus' && String(f.choice || '').trim().toLowerCase() === 'conjuration';
+      });
+      return has ? '' : 'needs Spell Focus (conjuration).';
+    }
   };
 })();

@@ -4,6 +4,30 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-23 — Nine fixes from a level 1-7 run of Hakim (Druid). DEPLOYED `a01927ea126f`
+
+Found by importing Hakim from a read-only copy of live data and levelling them.
+
+1. **Current HP** stayed at the pregame number (9 of 65 at 7th). Full health now imports blank, so it
+   follows the maximum; an injury imports as the same amount of damage; `levelUp` moves a typed total
+   by what the level added.
+2. **Import message** said scores were unchanged. It now names the +2 STR / +2 CON.
+3. **Nature Sense** +2 is added to Survival and Knowledge (nature), shown in the CLASS column.
+4. **Druid domain** gives one extra slot per spell level, and the casting card lists its spells
+   (read from the generated choice text).
+5. **Spell Focus / Greater** raise the save DC of their school (`E.spellDC`).
+6. **Flat-footed AC** keeps a Dexterity penalty.
+7. **Import skill ranks**: pregame skills beyond the 1st-level budget are free (owner ruled, today).
+   Computed from `twoSnakes.skillHints`, so already-imported characters get it too.
+8. **"Profession (Sailor)"** maps to Profession; Craft and Perform specialties likewise.
+9. **Prerequisites** "cast spells", "wild shape" and "Spell Focus (conjuration)" are checked, not
+   flagged "check by hand". Other prose prerequisites still are.
+
+Tests: import 413, level up 61, the rest unchanged; mutation runs pass. Against the old `engine.js`
+and `import_twosnakes.js` the new cases fail (13 import, 16 level up). Re-run in a browser on a local
+copy. Characters saved before this keep a stored current HP: clear the box to make it follow again.
+Undo: revert the commit; on the server `/opt/pf1cb/backups/pre-hakim9_20261223_192552.tar.gz`. No restart needed.
+
 ## 2026-12-23 — Elemental bloodline asks for an element. DEPLOYED `e4dc3d139058`
 
 Same shape as the dragon type: air, earth, fire or water, showing the energy type and the 15th

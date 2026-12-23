@@ -143,8 +143,47 @@ const FIXTURE = {
     dImp.abilities.str === 22 && dImp.abilities.con === 16,
     'str ' + dImp.abilities.str + ' con ' + dImp.abilities.con);
 
-  /* Current HP carries; maximum stays derived. */
-  eq('current hit points carry across', ch.hp.current, 10);
+  /* Full health stays blank, so it follows the derived maximum; an injury carries across. */
+  eq('a full-health character imports with no typed current hp', ch.hp.current, null);
+  eq('and so reads as full', E.derive(ch).hp.current, E.derive(ch).hp.max);
+  (function () {
+    const hurt = JSON.parse(JSON.stringify(FIXTURE['ts_char:fixture']));
+    hurt.charData.sheet.hp = 6;                                  /* 4 damage of 10 */
+    const h = I.toCharacter(I.extractRoster({ 'ts_char:h': hurt })[0]);
+    eq('an injured character keeps the same damage', E.derive(h).hp.max - h.hp.current, 4);
+    E.levelUp(h, { cls: 'Druid' });
+    eq('and still has it after a level', E.derive(h).hp.max - h.hp.current, 4);
+    E.undoLevel(h);
+    eq('undo puts current hp back', E.derive(h).hp.max - h.hp.current, 4);
+  })();
+  (function () {
+    /* Hakim's shape: eight pregame skills, 4 + 1 INT + 1 human = 6 ranks at 1st level. */
+    const eight = JSON.parse(JSON.stringify(FIXTURE['ts_char:fixture']));
+    eight.charData.stats.int = 13;
+    eight.charData.sheet.arduin = null;
+    eight.charData.sheet.skills = ['Survival', 'Perception', 'Knowledge (Nature)', 'Heal', 'Swim',
+      'Profession (Sailor)', 'Handle Animal', 'Ride'];
+    const h = I.toCharacter(I.extractRoster({ 'ts_char:e': eight })[0]);
+    eq('a specialty in brackets is still the skill', (h.skills.Profession || {}).ranks, 1);
+    eq('nothing is left unmatched', h.twoSnakes.unmatchedSkills, []);
+    ok('the specialty is kept in the background', /Profession \(Sailor\)/.test(h.notes.background), h.notes.background);
+    let b = E.skillRankBudget(h);
+    eq('the extra pregame ranks are free', [b.spent, b.total, b.left, b.free], [8, 8, 0, 2]);
+    E.levelUp(h, { cls: 'Druid' });
+    b = E.skillRankBudget(h);
+    eq('a level adds its normal ranks on top', b.left, 6);
+    h.levels = [{ cls: 'Rogue', n: 1 }]; h.track = [];
+    b = E.skillRankBudget(h);
+    eq('a class that pays for all eight gets none free', [b.free, b.left], [0, 2]);
+    /* a sheet saved before the fix has seven ranks and no Profession */
+    delete h.skills.Profession;
+    h.twoSnakes.skillHints = h.twoSnakes.skillHints.filter(function (x) { return x !== 'Profession'; });
+    h.levels = [{ cls: 'Druid', n: 1 }]; h.track = [];
+    eq('an earlier import stops reading over budget', E.skillRankBudget(h).left, 0);
+    const msg = I.describeImport(h);
+    ok('the message names the wheel bump', /plus \+2 STR and \+2 CON/.test(msg), msg);
+    ok('and does not say the scores are unchanged', !/exactly as they were rolled|only change/.test(msg), msg);
+  })();
   (function () {
     /* A run that ended in death recorded 0 hp. The rebuilt character must not open dead. */
     const dead = JSON.parse(JSON.stringify(FIXTURE['ts_char:fixture']));

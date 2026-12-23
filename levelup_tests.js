@@ -138,6 +138,62 @@ const missing = [];
 });
 eq('every choosing class has options to choose from', missing, []);
 
+/* ---- the druid run with Hakim ---- */
+const druid = function (n, bond) {
+  const c = fresh([{ cls: 'Druid', n: n }]);
+  c.abilities.base = { str: 11, dex: 8, con: 13, int: 13, wis: 17, cha: 15 };
+  if (bond) c.choices['Druid|natureBond|1|0'] = bond;
+  return c;
+};
+const skill = function (c, name) { return E.derive(c).skills.filter(function (s) { return s.name === name; })[0]; };
+
+ch = druid(7);
+ch.skills = { Survival: { ranks: 7 }, Perception: { ranks: 7 } };
+eq('Nature Sense adds 2 to Survival', skill(ch, 'Survival').total, 7 + 3 + 3 + 2);
+eq('and to Knowledge (nature) with no ranks', skill(ch, 'Knowledge (nature)').total, 1 + 2);
+eq('but to nothing else', skill(ch, 'Perception').total, 7 + 3 + 3);
+eq('no Nature Sense without a druid level', skill(fresh([{ cls: 'Ranger', n: 2 }]), 'Survival').classBonus, 0);
+
+const slots = function (c) { return E.derive(c).casting[0].slots; };
+eq('a druid with no domain', slots(druid(7)), { 0: 4, 1: 5, 2: 4, 3: 3, 4: 1 });
+eq('a companion gives no domain slot', slots(druid(7, 'Animal companion')), { 0: 4, 1: 5, 2: 4, 3: 3, 4: 1 });
+eq('a domain gives one more slot a level', slots(druid(7, 'Weather')), { 0: 4, 1: 6, 2: 5, 3: 4, 4: 2 });
+eq('and lists its spells up to the level castable', E.derive(druid(5, 'Weather')).casting[0].domain.spells,
+  [{ level: 1, name: 'obscuring mist' }, { level: 2, name: 'fog cloud' }, { level: 3, name: 'call lightning' }]);
+eq('every druid domain lists four spells', ['Air', 'Animal', 'Earth', 'Fire', 'Plant', 'Water', 'Weather']
+  .filter(function (d) { return E.druidDomain(druid(7, d)).spells.length !== 4; }), []);
+
+ch = druid(3);
+const dcOf = function (c, name) { return E.spellDC(c, E.derive(c).casting[0], D.SPELL_BY_NAME[name]); };
+ch.feats = [{ name: 'Spell Focus', choice: ' conjuration ' }];
+eq('Spell Focus raises its school', dcOf(ch, 'Cure Light Wounds'), 15);
+eq('and no other', dcOf(ch, 'Entangle'), 14);
+ch.feats.push({ name: 'Greater Spell Focus', choice: 'Conjuration' });
+eq('Greater Spell Focus raises it again', dcOf(ch, 'Cure Light Wounds'), 16);
+
+eq('flat-footed keeps a Dexterity penalty', E.derive(druid(1)).ac.flatFooted, 9);
+ch = druid(1); ch.abilities.base.dex = 16;
+eq('and still loses a Dexterity bonus', [E.derive(ch).ac.total, E.derive(ch).ac.flatFooted], [13, 10]);
+
+const problems = function (c, name, choice) { return E.featPrereqProblems(c, E.derive(c), { name: name, choice: choice || '' }); };
+eq('a druid can cast, so Spell Focus is met', problems(druid(3), 'Spell Focus'), []);
+eq('a fighter cannot', problems(fresh([{ cls: 'Fighter', n: 3 }]), 'Spell Focus'), ['needs the ability to cast spells.']);
+eq('Natural Spell is met with wild shape', problems(druid(5), 'Natural Spell'), []);
+eq('and not before it', problems(druid(3), 'Natural Spell'), ['needs the wild shape class feature.']);
+ch = druid(7); ch.feats = [{ name: 'Spell Focus', choice: 'Conjuration' }];
+eq('Augment Summoning is met', problems(ch, 'Augment Summoning'), []);
+ch.feats[0].choice = 'Evocation';
+eq('the wrong school is named', problems(ch, 'Augment Summoning'), ['needs Spell Focus (conjuration).']);
+eq('with no Spell Focus it is said once', problems(druid(7), 'Augment Summoning'), ['needs the Spell Focus feat.']);
+
+ch = druid(1); ch.hp.current = 5;
+const hurt = function () { return E.derive(ch).hp.max - ch.hp.current; };
+const before = hurt();
+E.levelUp(ch, { cls: 'Druid', favored: 'hp' });
+eq('a typed current total rises with the level', hurt(), before);
+ch = druid(1); E.levelUp(ch, { cls: 'Druid' });
+eq('a blank one stays blank', ch.hp.current, null);
+
 console.log('\nLevel-up tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));
 console.log('  pass ' + pass + '   fail ' + fails.length);
 fails.forEach(function (f, i) { console.log('  ' + (i + 1) + '. ' + f); });

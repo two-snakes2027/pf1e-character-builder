@@ -199,14 +199,6 @@
       int: pick(st.int, 10), wis: pick(st.wis, 10), cha: pick(st.chr !== undefined ? st.chr : st.cha, 10)
     };
 
-    /* Current hit points carry across so the sheet opens where the character actually was.
-       Maximum HP stays derived from class, level and CON — it is an output, not an input.
-       A run that ended in death recorded 0, and a character being rebuilt for the Main Game
-       should not open at 0 hp, so anything at or below zero falls back to full. */
-    if (cd.sheet && isFinite(Number(cd.sheet.hp)) && Number(cd.sheet.hp) > 0) {
-      ch.hp.current = Number(cd.sheet.hp);
-    }
-
     /* Class is a suggestion, not a copy: §2 lets them multiclass freely. Seed 1 level so the
        sheet is not empty, and let the player rebuild from there. */
     const mapped = CLASS_MAP[cd.cls];
@@ -271,15 +263,20 @@
     /* Each skill the pregame recorded earns ONE RANK (owner). A rank is the smallest unit
        that actually means "this character can do this" — it turns a class skill on (+3) and
        lifts a trained-only skill out of unusable. One rank per skill also stays inside the
-       cap at 1st level, so an imported sheet is not instantly illegal on that axis; the
-       skill-point budget is a separate matter and the rules check reports it plainly. */
-    const skillHints = [], unmatched = [];
+       cap at 1st level. Where there are more pregame skills than 1st-level ranks, the extra
+       ones are free (owner): see E.skillRankBudget. */
+    const skillHints = [], unmatched = [], skillLabels = [];
     (cd.sheet && cd.sheet.skills || []).forEach(function (s) {
-      const key = String(s).toLowerCase().trim();
+      let key = String(s).toLowerCase().trim();
+      /* "Profession (Sailor)" is the Profession skill with a specialty written after it. */
+      const special = /^(profession|craft|perform)\s*\(.+\)$/.exec(key);
+      if (special) key = special[1];
       const mapped2 = SKILL_ALIAS[key] || (D.SKILLS.some(function (x) { return x.name.toLowerCase() === key; })
         ? D.SKILLS.find(function (x) { return x.name.toLowerCase() === key; }).name : null);
-      if (mapped2) { if (skillHints.indexOf(mapped2) < 0) skillHints.push(mapped2); }
-      else unmatched.push(s);
+      if (!mapped2) { unmatched.push(s); return; }
+      const label = special ? String(s).trim() : mapped2;
+      if (skillLabels.indexOf(label) < 0) skillLabels.push(label);
+      if (skillHints.indexOf(mapped2) < 0) skillHints.push(mapped2);
     });
     skillHints.forEach(function (name) {
       ch.skills[name] = { ranks: 1, misc: 0 };
@@ -313,7 +310,7 @@
     if (cd.land) bits.push('Out of ' + cd.land + (cd.landd ? ' — ' + cd.landd : '') + '.');
     if (cd.trade) bits.push('Trade: ' + cd.trade + '.');
     if (cd.god) bits.push('Worships ' + cd.god + (cd.godd ? ' — ' + cd.godd : '') + '.');
-    if (skillHints.length) bits.push('Known in the pregame for: ' + skillHints.join(', ') + '.');
+    if (skillLabels.length) bits.push('Known in the pregame for: ' + skillLabels.join(', ') + '.');
     if (unmatched.length) bits.push('Pregame skills with no direct PF1E equivalent: ' + unmatched.join(', ') + '.');
     bits.push('');
     bits.push('THE THREE YEARS — mentored at the wheel. Whoever taught them is why they can '
@@ -338,6 +335,19 @@
       placesVisited: (cd.placesVisited || []).length
     };
 
+    /* Injuries carry across; full health does not become a number. Maximum HP here is derived
+       from class, level and CON, so it differs from the pregame's: copying a full-health 9
+       onto a maximum of 10 opened the character wounded, and it stayed 9 at every level.
+       Left null, current HP follows the maximum. An injured character keeps the same amount
+       of damage. A run that ended in death recorded 0, and a character being rebuilt for the
+       Main Game should not open at 0 hp, so that falls back to full too.
+       Done last, because the maximum depends on everything set above. */
+    const was = Number(cd.sheet && cd.sheet.hp), full = Number(cd.sheet && cd.sheet.maxHp);
+    if (was > 0) {
+      if (!(full > 0)) ch.hp.current = was;          /* no maximum on record to compare with */
+      else if (was < full) ch.hp.current = Math.max(1, PF.ENGINE.derive(ch).hp.max - (full - was));
+    }
+
     return ch;
   };
 
@@ -352,10 +362,19 @@
     if (ch.hp.current !== null && ch.hp.current !== undefined) got.push('current hit points');
     if (ch.arduin) got.push('the rolled Arduin');
     if (spells) got.push(spells + ' known spell' + (spells === 1 ? '' : 's'));
+    /* Say what was added on top of the rolls, read from the character itself. */
+    const added = ['str', 'dex', 'con', 'int', 'wis', 'cha']
+      .filter(function (k) { return ch.abilities.house[k]; })
+      .map(function (k) { return '+' + ch.abilities.house[k] + ' ' + k.toUpperCase(); });
+    let wheel = added.length ? ', plus ' + added.join(' and ') + ' for the three years at the wheel' : '';
+    const ard = (ch.arduin && ch.arduin.mods) || {};
+    if (['str', 'dex', 'con', 'int', 'wis', 'cha'].some(function (k) { return ard[k]; })) {
+      wheel += ', and whatever the Arduin ability changes';
+    }
     const list = got.length > 1 ? got.slice(0, -1).join(', ') + ' and ' + got[got.length - 1] : got[0];
     return (list ? list.charAt(0).toUpperCase() + list.slice(1) + ' came across. ' : '')
-      + (scored ? 'The scores are exactly as they were rolled in the pregame; the only change to them is the +1 you get at 4th level. '
-                : 'No ability scores are on record, so they all start at 10. ')
+      + (scored ? 'The scores are as rolled in the pregame' + wheel + '. You also get +1 to one score at 4th level. '
+                : 'No ability scores are on record, so they all start at 10' + wheel + '. ')
       + (ch.arduin ? '' : 'No Arduin ability is on record. ');
   };
 
