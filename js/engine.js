@@ -760,6 +760,45 @@
     return out;
   };
 
+  /* Spontaneous casters have a fixed number of spells known. The list is not tagged by class,
+     so a spell that some spellbook or full-list class of this character could also hold is
+     never counted: on a multiclass this can miss an excess, but it cannot invent one. */
+  const SPELL_LEVEL_NAME = ['0', '1st', '2nd', '3rd', '4th'];
+  E.spellsKnownOver = function (ch, casting) {
+    const count = {}, shared = [];
+    const bump = function (c, level) {
+      count[c.cls] = count[c.cls] || {};
+      count[c.cls][level] = (count[c.cls][level] || 0) + 1;
+    };
+    ((ch.spells && ch.spells.known) || []).forEach(function (name) {
+      const sp = D.SPELL_BY_NAME[name];
+      if (!sp) return;
+      const can = casting.filter(function (c) { return sp.lv[c.listKey] !== undefined; });
+      if (!can.length || can.some(function (c) { return !c.known; })) return;
+      if (can.length === 1) bump(can[0], sp.lv[can[0].listKey]);
+      else shared.push({ sp: sp, can: can });
+    });
+    /* A spell on two limited lists goes wherever there is still room. */
+    shared.forEach(function (s) {
+      const room = s.can.filter(function (c) {
+        const L = s.sp.lv[c.listKey];
+        return ((count[c.cls] || {})[L] || 0) < (c.known[L] || 0);
+      })[0] || s.can[0];
+      bump(room, s.sp.lv[room.listKey]);
+    });
+    const out = [];
+    casting.forEach(function (c) {
+      if (!c.known) return;
+      Object.keys(count[c.cls] || {}).map(Number).sort().forEach(function (L) {
+        const allowed = c.known[L] || 0;
+        if (count[c.cls][L] > allowed) {
+          out.push({ cls: c.cls, level: L, have: count[c.cls][L], allowed: allowed, zeroLabel: c.zeroLabel });
+        }
+      });
+    });
+    return out;
+  };
+
   /* ------------------------------------------------------------------ money & weight */
   E.wealthInGp = function (ch) {
     const w = ch.wealth || {};
@@ -927,6 +966,11 @@
       }
     });
 
+    E.spellsKnownOver(ch, d.casting).forEach(function (o) {
+      warn('warn', 'Spells', o.cls + ': ' + o.have + ' ' + (o.level === 0 ? o.zeroLabel : SPELL_LEVEL_NAME[o.level] + '-level spells')
+        + ' known, the class allows ' + o.allowed + '. Bonus spells from a bloodline, mystery, cure or inflict do not count.');
+    });
+
     /* wealth */
     const wbl = D.WEALTH_BY_LEVEL[lvl];
     if (wbl) {
@@ -962,7 +1006,7 @@
     const w = E.classLevel(ch, 'Wizard');
     if (w >= 1) n += 1 + (w >= 5 ? 1 : 0);             /* Scribe Scroll + 5th */
     const s = E.classLevel(ch, 'Sorcerer');
-    if (s >= 3) n += 1 + (s >= 7 ? 1 : 0);             /* bloodline feats */
+    if (s >= 7) n += 1;                                /* bloodline feat: 7th, then every six */
     const cav = E.classLevel(ch, 'Cavalier');
     if (cav >= 6) n += 1;
     const inq = E.classLevel(ch, 'Inquisitor');

@@ -1,12 +1,47 @@
 # NEXT SESSION — Pathfinder 1E Character Builder
 
-**Updated 2026-09-09.** Everything below was checked in the session that wrote it, not recalled.
+**Updated 2026-12-23.** Read this section first. It was checked that day; older sections below are
+history, and where they disagree with this one (stored characters, git head, build stamp, test
+counts, what a character can do) this one is right.
 
-> **2026-12-23:** level order, guided level-up, Riddle character pick, more feats and spells: see the
-> newest CHANGES.md entry, including class pick-lists.
+## Session of 2026-12-23
 
-> **Read this first, then `CHANGES.md` entries (j) back to (a).** `README.md` is the reference
-> for what the app does; this file is the state of play and the traps.
+**Deployed, later the same day:** five fixes (top entry of `CHANGES.md`), build `5536d2678d5f`. This
+replaces the build stamp below. Served files match local; engine, drafts and class table suites pass
+against the downloaded bytes. Committed and pushed. Not tried signed in on the live site.
+
+Left as found: the import message claims the Arduin ability came across when there is none; the
+level 4 ability increase is preselected to Strength; Draconic asks for no dragon type.
+
+**Live:** build `ec2a6074521f` · code at `d9cde4f`, pushed · 1 stored character (the owner deleted
+their own other imports; nothing to restore).
+
+Shipped (details in `CHANGES.md`, top two entries):
+- **Level up** button with undo (`E.levelUp`/`E.undoLevel`); hit point rolls now live per level in
+  `ch.track`. `ch.levels` stays one row per class.
+- **Riddle character** pick, one per player (`DATA.picks`, `/api/picks`).
+- **Class choices** pick-lists (`ch.choices`, `E.choiceSlots`), tab 2.
+- Feats 362, spells 584. **Generated files, never hand-edit:** `js/data/choices.js`,
+  `feats_extra.js`, `spells_extra.js` (scripts in `tools/`).
+- Builds are matched on player + character name, not the Two Snakes key (a slot key deleted builds).
+- Import lists **captured characters only** (owner). Cavalier class-skill fix.
+
+**Not verified:** the owner has not reported trying Level up, class choices or the Riddle pick signed
+in. Claude only drove them against `devproxy.js`. The pick-list rules text is unproofread; long
+entries are cut short and the Draconic dragon table reads as one line.
+
+**Manual by design:** bonus spells and feats from bloodlines, domains, mysteries and patrons are text
+only; companions, familiars and eidolons are free text.
+
+**Tests:** `./test.sh` — 136 engine, 394 import, 86 server, 130 class table, 12 drafts, 32 level-up,
+plus mutation runs; all passed.
+
+**Regenerating choices** needs `book-cr.db` and `book-apg.db` from github.com/devonjones/PSRD-Data
+(branch `release`). The copies used were in a temporary folder; ask the owner before downloading again.
+
+**Deploying:** `rsync` as written below stalls or ships `node_modules/`. What worked: back up on the
+box, then `tar --no-xattrs -czf - <changed files> | ssh root@172.234.254.210 'cd /opt/pf1cb && tar
+xzf - && chown -R deploy:deploy /opt/pf1cb'`. Restart `pf1cb` only if `server.js` changed.
 
 ---
 

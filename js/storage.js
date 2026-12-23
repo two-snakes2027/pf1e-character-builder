@@ -126,6 +126,26 @@
     return ch.savedAt;
   };
 
+  /* Write a record back without touching savedAt or "last opened": bookkeeping, not an edit. */
+  S.write = function (ch) { lsSet(KEY + ch.id, JSON.stringify(ch)); };
+  S.hasDraft = function (id) { return lsGet(KEY + id) !== null; };
+
+  /* A character's content as a comparable string: key order and bookkeeping fields ignored. */
+  const BOOKKEEPING = ['savedAt', 'unsaved', 'localOwner', 'remoteOwner'];
+  S.contentOf = function (ch) {
+    function stable(v) {
+      if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
+      if (v && typeof v === 'object') {
+        return '{' + Object.keys(v).sort().filter(function (k) { return v[k] !== undefined; })
+          .map(function (k) { return JSON.stringify(k) + ':' + stable(v[k]); }).join(',') + '}';
+      }
+      return JSON.stringify(v === undefined ? null : v);
+    }
+    const copy = Object.assign({}, ch);
+    BOOKKEEPING.forEach(function (k) { delete copy[k]; });
+    return stable(copy);
+  };
+
   S.remove = function (id) {
     lsDel(KEY + id);
     if (lsGet(LAST) === id) lsDel(LAST);
@@ -267,10 +287,13 @@
             const ch = S.migrate(d.character);
             ch.savedAt = d.savedAt;
             ch.remoteOwner = d.owner;
+            ch.unsaved = false;
             window.localStorage && S.saveLocalOnly(ch);
             return ch.id;
           });
-      }));
+      })).then(function (ids) {
+        return markLegacyDrafts(j.characters || []).then(function () { return ids; });
+      });
     }).then(function (ids) {
       R.status = 'signed-in'; R.lastError = null; announce();
       return ids.filter(Boolean).length;
@@ -279,6 +302,30 @@
       return 0;
     });
   };
+
+  /* Drafts written before `unsaved` was stored carry no answer, so work one out: not on the
+     server at all, or different from the server's copy, means unsaved. Never guesses "saved"
+     for a build the server does not hold. */
+  function markLegacyDrafts(rows) {
+    const onServer = {};
+    rows.forEach(function (row) { onServer[row.id] = true; });
+    return Promise.all(S.rawList()
+      .filter(function (c) {
+        return c.id && c.unsaved === undefined && S.visibleToCurrentUser(c) && !PF.ENGINE.isPristine(c);
+      })
+      .map(function (c) {
+        if (!onServer[c.id]) { c.unsaved = true; S.write(c); return null; }
+        return api('GET', 'api/characters/' + encodeURIComponent(c.id))
+          .then(function (r) { return r.status === 200 ? r.json() : null; })
+          .then(function (d) {
+            if (!d || !d.character) return;           /* unknown stays unknown; ask next time */
+            const now = S.load(c.id);
+            if (!now || now.unsaved !== undefined) return;
+            now.unsaved = S.contentOf(now) !== S.contentOf(S.migrate(d.character));
+            S.write(now);
+          });
+      }));
+  }
 
   /* SAVING IS EXPLICIT. It used to push to the server on a 900ms debounce after every edit,
      which meant the status badge churned on every keystroke and the server copy moved under
@@ -289,12 +336,16 @@
      save, and the UI labels it "unsaved". What another device sees, and what you get back next
      time you sign in, is the last COMMITTED version. */
   S.commit = function (ch, force) {
-    if (!R.active) return Promise.resolve({ local: true });
+    /* With no server behind the page, this browser is the only place to save to. */
+    if (!R.active) { ch.unsaved = false; S.write(ch); return Promise.resolve({ local: true }); }
     if (R.status === 'signed-out') return Promise.resolve({ local: true, signedOut: true });
     if (PF.ENGINE.isPristine(ch)) return Promise.resolve({ local: true, empty: true });
     R.status = 'syncing'; announce();
-    const payload = { character: ch };
+    const body = Object.assign({}, ch);
+    delete body.unsaved;
+    const payload = { character: body };
     if (force) payload.force = true;
+    const sent = S.contentOf(ch);
     return api('PUT', 'api/characters/' + encodeURIComponent(ch.id), payload)
       .then(function (res) {
         if (res.status !== 200) {
@@ -312,6 +363,11 @@
         }
         return res.json().catch(function () { return {}; }).then(function (j) {
           R.status = 'signed-in'; R.lastError = null; R.pending = 0; announce();
+          /* Saved only if nothing was edited while the request was in flight. */
+          if (S.contentOf(ch) === sent) {
+            ch.unsaved = false;
+            if (S.hasDraft(ch.id)) S.write(ch);
+          }
           return { saved: true, merged: j.merged };
         });
       })

@@ -287,8 +287,7 @@
         { lvl: 1, name: 'Cantrips', text: '0-level spells known are cast at will.' },
         { lvl: 1, name: 'Eschew Materials', text: 'Cast without material components costing 1 gp or less.' },
         { lvl: 3, name: 'Bloodline Power', text: 'Second bloodline power.' },
-        { lvl: 3, name: 'Bloodline Feat', text: 'A bonus feat from the bloodline list.' },
-        { lvl: 7, name: 'Bloodline Feat', text: 'Second bloodline bonus feat.' }
+        { lvl: 7, name: 'Bloodline Feat', text: 'A bonus feat from the bloodline list.' }
       ]
     },
 

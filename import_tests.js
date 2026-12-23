@@ -380,6 +380,11 @@ const FIXTURE = {
   eq('dagger', I.matchWeapon('bone-handled dagger'), 'Dagger');
   eq('non-weapon returns null', I.matchWeapon('rough-spun green robes'), null);
   eq('waterskin is not a weapon', I.matchWeapon('waterskin'), null);
+  eq('"balanced" is not a lance', I.matchWeapon('plain balanced knife'), null);
+  eq('a plural still matches', I.matchWeapon('two daggers'), 'Dagger');
+  const made = I.toCharacter({ charData: { name: 'T', cls: 'Rogue', inv: [{ name: 'bone-handled dagger' }] } });
+  ok('the pregame weapon name is kept in the note',
+    /bone-handled dagger/.test((made.weapons[0] || {}).note || ''), JSON.stringify(made.weapons[0]));
 })();
 
 /* ------------------------------------------------------------------ MAGIC ITEM ROUTING

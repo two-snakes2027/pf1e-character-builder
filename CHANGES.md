@@ -4,6 +4,26 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-23 — Five fixes from a level 1-7 run of an imported character. DEPLOYED `5536d2678d5f`
+
+Found by importing Dude (Sorcerer) from a read-only copy of live data and levelling them.
+
+- **"saved" after a reload.** The unsaved flag lived in page memory. It is now `ch.unsaved` in the
+  draft, not sent to the server. Drawing a character no longer counts as an edit (`draw()` /
+  `recompute()` in `ui.js`). An edit made while a save is in flight stays unsaved. Older drafts are
+  settled at sign-in by comparing with the server's copy.
+- **Sorcerer feats** were one too many from 3rd level: the bloodline feat starts at 7th (CRB).
+- **"plain balanced knife" imported as a Lance.** Weapon names now match whole words; the pregame
+  name is kept in the weapon's note. Across 210 item names this changed only that one.
+  Builds already saved keep what they have; re-import to correct.
+- **No warning for too many spells known.** Added `E.spellsKnownOver`. A spell a spellbook or
+  full-list class could hold is not counted.
+- **Unreadable text boxes** in the dark theme: unstyled inputs now take the theme.
+- Tests: new cases in engine, import and storage suites; each new fix fails against the old code.
+  The redraw part of the first fix has no automated test (no page harness); checked in a browser.
+- Undo: `git checkout -- js css *_tests.js`, or `backups/*_pre-fivefixes_*`. On the server:
+  `/opt/pf1cb/backups/pre-fivefixes_20261223_185029.tar.gz`.
+
 
 ## 2026-12-23 — Import offers captured characters only
 

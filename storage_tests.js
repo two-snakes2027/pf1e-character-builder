@@ -102,7 +102,64 @@ const left = S.rawList().map(function (c) { return c.id; });
 ok('bill sweeping his own husks leaves james\'s alone', left.indexOf('jhusk') >= 0, left.join(','));
 ok('and bill\'s own husk is gone', left.indexOf('bhusk') < 0, left.join(','));
 
+/* ---------------------------------------------------------------- "saved" means saved
+   A reload reads the draft back from storage, so whether it is unsaved has to live there. */
+let server = {}, lastPut = null, duringPut = null, putStatus = 200;
+global.fetch = function (url, opt) {
+  const path = url.replace(/^.*?api\//, ''), id = path.split('/')[1];
+  const reply = function (status, body) {
+    return Promise.resolve({ status: status, json: function () { return Promise.resolve(body); } });
+  };
+  if (opt.method === 'PUT') {
+    lastPut = JSON.parse(opt.body).character;
+    if (duringPut) duringPut();
+    return reply(putStatus, {});
+  }
+  if (!id) return reply(200, { characters: Object.keys(server).map(function (k) { return { id: k, savedAt: 1 }; }) });
+  return reply(200, { character: server[id], savedAt: 1 });
+};
+function signedIn() { reset(); S.remote.active = true; S.remote.status = 'signed-in'; S.remote.user = 'bill'; server = {}; lastPut = null; duringPut = null; putStatus = 200; }
+
+async function savedStateTests() {
+  signedIn();
+  let ch = draft({ id: 's1', name: 'Dude', unsaved: true });
+  S.save(ch);
+  await S.commit(ch);
+  eq('a successful save is remembered across a reload', S.load('s1').unsaved, false);
+  ok('the flag is not sent to the server', lastPut && !('unsaved' in lastPut), JSON.stringify(lastPut && lastPut.unsaved));
+
+  signedIn();
+  ch = draft({ id: 's2', name: 'Dude', unsaved: true });
+  S.save(ch);
+  putStatus = 500;
+  await S.commit(ch).catch(function () {});
+  eq('a failed save stays unsaved', S.load('s2').unsaved, true);
+
+  signedIn();
+  ch = draft({ id: 's3', name: 'Dude', unsaved: true });
+  S.save(ch);
+  duringPut = function () { ch.name = 'Dude the Second'; S.save(ch); };
+  await S.commit(ch);
+  eq('an edit made while saving stays unsaved', S.load('s3').unsaved, true);
+
+  /* Drafts from before the flag existed. */
+  signedIn();
+  const never = draft({ id: 'never', name: 'Never Sent' });
+  const same = draft({ id: 'same', name: 'Same' });
+  const edited = draft({ id: 'edited', name: 'Edited Here' });
+  [never, same, edited].forEach(function (c) { delete c.unsaved; S.save(c); });
+  server.same = JSON.parse(JSON.stringify(same));
+  server.edited = Object.assign(JSON.parse(JSON.stringify(edited)), { name: 'Edited' });
+  await S.pullAll();
+  eq('an old draft the server never got reads unsaved', S.load('never').unsaved, true);
+  eq('an old draft matching the server reads saved', S.load('same').unsaved, false);
+  eq('an old draft differing from the server reads unsaved', S.load('edited').unsaved, true);
+}
+
+savedStateTests().catch(function (e) { fails.push('saved-state tests threw: ' + e.message); }).then(report);
+function report() {
 console.log('\nLocal draft tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));
 console.log('  pass ' + pass + '   fail ' + fails.length);
 if (fails.length) { console.log('\nFailures:'); fails.forEach(function (f, i) { console.log('  ' + (i + 1) + '. ' + f); }); }
 process.exit(fails.length ? 1 : 0);
+}

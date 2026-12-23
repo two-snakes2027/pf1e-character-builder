@@ -74,6 +74,12 @@ body {
 h1,h2,h3,h4 { font-family: var(--serif); font-weight: 600; margin: 0; letter-spacing: -.01em; }
 a { color: var(--accent); }
 button, input, select, textarea { font: inherit; color: inherit; }
+/* Text boxes take the theme by default. The text colour is inherited, so a box left with the
+   browser's white background was unreadable in the dark theme. :where() has no specificity,
+   so every class rule below still wins. */
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px;
+}
 
 /* ------------------------------------------------------------------ banner
    Reproduces the Two Snakes header treatment: the emblem beside a Cinzel title in the

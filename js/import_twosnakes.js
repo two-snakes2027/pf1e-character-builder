@@ -258,7 +258,10 @@
       if (weapon) {
         ch.weapons.push({
           name: weapon, enh: 0, mw: false, equipped: false, qty: 1,
-          seized: true, note: seizedNote
+          seized: true,
+          /* The table name replaces the pregame one, so keep what it was actually called. */
+          note: nm.toLowerCase() === weapon.toLowerCase() ? seizedNote
+            : 'In the pregame: "' + nm + '". ' + seizedNote
         });
       } else {
         ch.items.push({ name: nm + ' (seized)', qty: 1, w: 0, c: 0, seized: true, note: seizedNote });
@@ -354,6 +357,13 @@
   }
   I.matchSpell = matchSpell;
 
+  /* The form must stand as whole words (a plural is allowed). A bare substring test read
+     "plain balanced knife" as a Lance. */
+  function wholeWords(text, form) {
+    const esc = form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(^|[^a-z])' + esc + '(e?s)?(?![a-z])').test(text);
+  }
+
   function matchWeapon(name) {
     const n = name.toLowerCase();
     let best = null, bestLen = 0;
@@ -363,7 +373,7 @@
       const forms = [w.name.toLowerCase()];
       if (parts.length === 2) forms.push(parts[1] + ' ' + parts[0]);
       forms.forEach(function (f) {
-        if (f.length > 3 && n.indexOf(f) >= 0 && f.length > bestLen) { best = w.name; bestLen = f.length; }
+        if (f.length > 3 && wholeWords(n, f) && f.length > bestLen) { best = w.name; bestLen = f.length; }
       });
     });
     return best;

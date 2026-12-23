@@ -508,6 +508,29 @@ function mk(over) {
   eq('human wizard 5 feat slots (incl. Scribe Scroll + 5th)', E.featsEarned(w), 6);
 })();
 
+/* Sorcerer bloodline feats start at 7th (CRB): human 3 = 1st + 3rd + human; 7 = four odd
+   levels + human + one bloodline. */
+(function () {
+  eq('human sorcerer 3 feat slots', E.featsEarned(mk({ levels: [{ cls: 'Sorcerer', n: 3 }] })), 3);
+  eq('human sorcerer 6 feat slots', E.featsEarned(mk({ levels: [{ cls: 'Sorcerer', n: 6 }] })), 4);
+  eq('human sorcerer 7 feat slots', E.featsEarned(mk({ levels: [{ cls: 'Sorcerer', n: 7 }] })), 6);
+})();
+
+/* Spells known. A 1st-level sorcerer knows two 1st-level spells. */
+(function () {
+  const four = ['Mage Armor', 'Magic Missile', 'Charm Person', 'Burning Hands'];
+  const cast = function (levels, known) {
+    const ch = mk({ levels: levels });
+    ch.abilities.base = { str: 10, dex: 10, con: 10, int: 16, wis: 10, cha: 16 };
+    ch.spells = { known: known, prepared: {}, notes: '' };
+    return E.derive(ch).warnings;
+  };
+  has('sorcerer with too many spells known', cast([{ cls: 'Sorcerer', n: 1 }], four), 'the class allows 2');
+  hasNot('sorcerer at the limit', cast([{ cls: 'Sorcerer', n: 1 }], four.slice(0, 2)), 'known, the class allows');
+  hasNot('a wizard spellbook has no limit', cast([{ cls: 'Wizard', n: 1 }], four), 'known, the class allows');
+  hasNot('sorcerer/wizard: the spellbook can hold them', cast([{ cls: 'Sorcerer', n: 1 }, { cls: 'Wizard', n: 1 }], four), 'known, the class allows');
+})();
+
 /* ============================================================ 16. WEALTH AND XP */
 (function () {
   const ch = mk({ levels: [{ cls: 'Fighter', n: 3 }] });

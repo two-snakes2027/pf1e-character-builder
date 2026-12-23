@@ -8,8 +8,10 @@
   let DER = null;           /* last derivation */
   let onlyRanked = false;
   let picks = [];             /* who plays what in the Riddle of Steel, from the server */
-  let dirty = false;          /* edited since the last successful Save */
   let saving = false;
+  /* "Unsaved" travels with the character, so a reload or a switch in the picker cannot
+     turn work the server never received into "saved". */
+  const isDirty = function () { return !!(CH && CH.unsaved); };
   /* Collapsed state for the Rules Check panel. Kept outside render, because the panel is
      rebuilt on every recompute and would otherwise spring open on each keystroke. */
   let warnsCollapsed = (function () {
@@ -81,8 +83,14 @@
         if (c) { CH = c; S.setLast(c.id); render(); }
       }
     }
+    /* The pull may have replaced the open character, or settled whether it is saved. */
+    const stored = S.load(CH.id);
+    if (stored && !CH.unsaved) {
+      const changed = S.contentOf(stored) !== S.contentOf(CH);
+      CH = stored;
+      if (changed) render();
+    }
     renderPicker();
-    dirty = false;
     renderSync();
     if (n) toast('Loaded ' + n + ' saved character(s) from the server.', 'info');
   }
@@ -103,12 +111,12 @@
     if (saving) { label = 'saving…'; cls = 'warn'; }
     else if (R.status === 'signed-out') { label = 'not signed in'; cls = 'warn'; }
     else if (R.status === 'error') { label = 'save failed'; cls = 'bad'; }
-    else if (dirty) { label = 'unsaved changes'; cls = 'warn'; }
+    else if (isDirty()) { label = 'unsaved changes'; cls = 'warn'; }
     else { label = 'saved'; cls = 'ok'; }
     badge.textContent = label + (R.user ? ' · ' + R.user + (R.role === 'dm' ? ' (DM)' : '') : '');
     badge.className = 'badge ' + cls;
     const sv = $('btnSave');
-    if (sv) { sv.textContent = saving ? 'Saving…' : (dirty ? 'Save *' : 'Save'); sv.disabled = !!saving; }
+    if (sv) { sv.textContent = saving ? 'Saving…' : (isDirty() ? 'Save *' : 'Save'); sv.disabled = !!saving; }
     badge.title = R.lastError ? R.lastError + ' — your local copy is safe; it will retry on the next edit.' : '';
     btn.textContent = R.status === 'signed-in' ? 'Back to Two Snakes' : 'Sign in to Two Snakes';
   }
@@ -167,7 +175,7 @@
         return;
       }
       S.pruneHusks(CH.id);
-      CH = E.blankCharacter(); render(); dirty = false; renderSync();
+      CH = E.blankCharacter(); render(); renderSync();
       toast('New character started. Name it, then press Save to keep it.', 'info', 5000);
     };
     $('btnExport').onclick = function () { S.download(CH); };
@@ -181,7 +189,7 @@
           const rest = S.list();
           CH = rest.length ? S.load(rest[0].id) : E.blankCharacter();
           if (!rest.length) S.saveLocalOnly(CH);
-          render(); toast('Character deleted.', 'info');
+          render(); renderSync(); toast('Character deleted.', 'info');
         });
     };
     $('btnTheme').onclick = function () {
@@ -198,7 +206,7 @@
         S.readFile(inp.files[0], function (err, ch) {
           if (err) { toast(err.message, 'warn', 7000); return; }
           ch.id = ch.id || E.blankCharacter().id;
-          CH = ch; S.saveLocalOnly(CH); render(); dirty = true; renderSync();
+          CH = ch; CH.unsaved = true; S.saveLocalOnly(CH); render(); renderSync();
           toast('Loaded ' + (CH.name || 'character') + '. Press Save to keep it on the server.', 'info', 6000);
         });
       };
@@ -209,15 +217,15 @@
       if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); doSave(); }
     });
     window.addEventListener('beforeunload', function (e) {
-      if (!dirty) return;
+      if (!isDirty()) return;
       e.preventDefault(); e.returnValue = '';   /* browsers show their own wording */
     });
     $('btnImport').onclick = openImport;
     $('charPicker').onchange = function () {
       const id = $('charPicker').value;
-      if (id === '__new__') { CH = E.blankCharacter(); render(); dirty = false; renderSync(); return; }
+      if (id === '__new__') { CH = E.blankCharacter(); render(); renderSync(); return; }
       const c = S.load(id);
-      if (c) { CH = c; S.setLast(id); render(); dirty = false; renderSync(); }
+      if (c) { CH = c; S.setLast(id); render(); renderSync(); }
     };
     $('btnEditLevels').onclick = openLevels;
     $('btnLevelUp').onclick = openLevelUp;
@@ -270,13 +278,17 @@
   /* Local draft only — a refresh/crash net. The server is written by doSave(). */
   function persist() {
     if (!E.isPristine(CH)) markDirty();
+    saveDraft();
+  }
+
+  function saveDraft() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () { S.saveLocalOnly(CH); }, 250);
   }
 
   function markDirty() {
-    if (dirty) return;                 /* only re-render the badge on the transition */
-    dirty = true; renderSync();
+    if (CH.unsaved) return;            /* only re-render the badge on the transition */
+    CH.unsaved = true; renderSync();
   }
 
   function doSave() {
@@ -305,7 +317,7 @@
   function commitNow(force) {
     saving = true; renderSync();
     S.commit(CH, force).then(function (r) {
-      saving = false; dirty = false; renderSync(); renderPicker();
+      saving = false; renderSync(); renderPicker();
       if (r && r.saved) {
         toast(r.merged && r.merged.length
           ? 'Saved — and folded in ' + r.merged.length + ' duplicate build(s) of this character '
@@ -335,7 +347,7 @@
         + 'If you would rather keep it, cancel — nothing here is lost, your copy stays in this '
         + 'browser — then pick that character from the list in the top bar to carry on with it.'));
     }, [
-      { label: 'Cancel', fn: function (close) { close(); dirty = true; renderSync(); } },
+      { label: 'Cancel', fn: function (close) { close(); CH.unsaved = true; renderSync(); } },
       {
         label: 'Replace the level ' + c.level + ' build', primary: true,
         fn: function (close) { close(); commitNow(true); }
@@ -365,17 +377,19 @@
     }
   }
 
-  function recompute() {
+  function draw() {
     const f = captureFocus();
     E.syncTrack(CH);
     DER = E.derive(CH);
     renderAll();
     restoreFocus(f);
-    persist();
   }
 
+  /* After an EDIT. Opening or switching a character is render(), which is not one. */
+  function recompute() { draw(); persist(); }
+
   /* ================================================================ render */
-  function render() { readBindings(); renderPicker(); recompute(); }
+  function render() { readBindings(); renderPicker(); draw(); saveDraft(); }
 
   function renderAll() {
     renderIdentity();
@@ -463,7 +477,7 @@
           row.appendChild(el('div', 'pi-meta', (dm ? p.owner + ' · ' : '') + levelText(p.levels)));
           row.onclick = function () {
             const c = S.load(p.id);
-            if (c) { close(); CH = c; S.setLast(p.id); render(); dirty = false; renderSync(); }
+            if (c) { close(); CH = c; S.setLast(p.id); render(); renderSync(); }
           };
           body.appendChild(row);
         });
@@ -502,7 +516,7 @@
       S.saveLocalOnly(chosen);
       S.commit(chosen, false).then(function (r) {
         if (!r || !r.saved) { toast('Sign in to Two Snakes first.', 'warn', 6000); return; }
-        dirty = false; renderSync(); renderPicker(); send();
+        renderSync(); renderPicker(); send();
       }).catch(function (e) {
         if (e && e.code === 'CONFLICT') return conflictModal(e.conflict);
         toast('Could not save, so nothing was chosen: ' + e.message, 'warn', 8000);
@@ -1815,7 +1829,7 @@
       replaced++;
     }
 
-    CH = ch; S.saveLocalOnly(CH); S.setLast(CH.id); dirty = true;
+    CH = ch; CH.unsaved = true; S.saveLocalOnly(CH); S.setLast(CH.id);
     document.querySelectorAll('.modal-back').forEach(function (n) { n.remove(); });
     render();
     renderSync();       /* renderAll does not touch the badge; without this it reads stale */
