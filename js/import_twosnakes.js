@@ -208,7 +208,7 @@
     if (cd.sheet && cd.sheet.arduin && cd.sheet.arduin.title) {
       ch.arduin = {
         title: cd.sheet.arduin.title,
-        text: cd.sheet.arduin.text || '',
+        text: untitled(cd.sheet.arduin.text || '', cd.sheet.arduin.title),
         roll: cd.sheet.arduin.roll || null,
         chartKey: cd.sheet.arduin.chartKey || '',
         mods: cd.sheet.arduin.mods || {}
@@ -267,7 +267,7 @@
        lifts a trained-only skill out of unusable. One rank per skill also stays inside the
        cap at 1st level. Where there are more pregame skills than 1st-level ranks, the extra
        ones are free (owner): see E.skillRankBudget. */
-    const skillHints = [], unmatched = [], skillLabels = [];
+    const skillHints = [], unmatched = [], skillLabels = [], specs = {};
     (cd.sheet && cd.sheet.skills || []).forEach(function (s) {
       let key = String(s).toLowerCase().trim();
       /* "Profession (Sailor)" is the Profession skill with a specialty written after it. */
@@ -279,9 +279,15 @@
       const label = special ? String(s).trim() : mapped2;
       if (skillLabels.indexOf(label) < 0) skillLabels.push(label);
       if (skillHints.indexOf(mapped2) < 0) skillHints.push(mapped2);
+      if (special) {
+        const what = String(s).trim().replace(/^[^(]*\(\s*|\s*\)$/g, '');
+        specs[mapped2] = specs[mapped2] || [];
+        if (specs[mapped2].indexOf(what) < 0) specs[mapped2].push(what);
+      }
     });
     skillHints.forEach(function (name) {
       ch.skills[name] = { ranks: 1, misc: 0 };
+      if (specs[name]) ch.skills[name].spec = specs[name].join(', ');
     });
 
     /* Class feature and spells from the pregame become special-ability notes. */
@@ -381,6 +387,13 @@
       + (ch.arduin ? '' : 'No Arduin ability is on record. ');
   };
 
+  /* Some game records run the title into the text: "Awesome FutureYou have...". Only a capital
+     hard against the title counts, so a sentence that merely opens with those words is left. */
+  function untitled(text, title) {
+    const t = String(title), rest = String(text).slice(t.length);
+    return t && String(text).indexOf(t) === 0 && /^[A-Z]/.test(rest) ? rest : String(text);
+  }
+
   /* Tolerant name match against the Core+APG spell list: case, punctuation and a trailing
      "(mass)"/"greater"/"lesser" ordering are all things the pregame wrote loosely. */
   function matchSpell(name) {
@@ -404,8 +417,25 @@
     return new RegExp('(^|[^a-z])' + esc + '(e?s)?(?![a-z])').test(text);
   }
 
+  /* What goes with a weapon is not one: a knife sheath, a sharpener, arrows for a bow. The word
+     that says what the thing is ends the first phrase, so "sheath knife" stays a knife. */
+  const ACCESSORY = /^(sheaths?|scabbards?|sharpener|whetstones?|strings?|bowstrings?|cases?|rolls?|straps?|holsters?|belts?|bandoliers?|pouch|bags?|box|rack|oil|handles?|hilts?|arrows?|bolts?|quivers?)$/;
+  function isAccessory(n) {
+    const bare = n.replace(/^(an? |the |one |two |three |some |set of |pair of |brace of |bundle of )+/, '');
+    const head = bare.split(/\s*(?:[,(;]|\b(?:for|in|with|and|on|from|of)\b)/)[0].trim().split(/[\s-]+/).pop();
+    return ACCESSORY.test(head) || /\b(sharpening|honing|whet)[ -]?(stone|steel)/.test(bare);
+  }
+
+  /* Pregame names the table has no word for (owner's picks). */
+  const VAGUE = [
+    [/(^|[^a-z])hunting[ -]bows?(?![a-z])/, 'Shortbow'],
+    [/(^|[^a-z])(knife|knives|dirks?)(?![a-z])/, 'Dagger'],
+    [/(^|[^a-z])short,? heavy blades?(?![a-z])/, 'Sword, short']
+  ];
+
   function matchWeapon(name) {
-    const n = name.toLowerCase();
+    const n = name.toLowerCase().trim();
+    if (isAccessory(n)) return null;
     let best = null, bestLen = 0;
     D.WEAPONS.forEach(function (w) {
       /* compare against the bare noun: "Sword, short" -> "short sword" as well as "sword" */
@@ -420,7 +450,9 @@
         if (f.length > 3 && wholeWords(n, f) && f.length > bestLen) { best = w.name; bestLen = f.length; }
       });
     });
-    return best;
+    if (best) return best;
+    const vague = VAGUE.filter(function (v) { return v[0].test(n); })[0];
+    return vague ? vague[1] : null;
   }
 
   I.matchWeapon = matchWeapon;

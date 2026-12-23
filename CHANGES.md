@@ -4,6 +4,97 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-23 — Leftover faults from the run notes (parts 1 to 3). NOT committed or deployed
+
+1. **Weapon proficiency by name** matches whole names (`E.classNamesWeapon`): "Sword, short" and the
+   crossbows count; "club" no longer covers Greatclub, nor "spear" Longspear.
+2. **Monk AC bonus** stays when flat-footed, and is now in CMD.
+3. **Armor Training** eases the armor's check penalty only, not a shield's or a load's.
+4. **Repeatable feats** (`stacks`: the Extra feats, Fleet) no longer warn "Duplicate feat"; Extra Rogue
+   Talent, Hex, Revelation and Mercy add a pick.
+5. **1st-level favored class bonus** is asked for (Class Choices, the level-up box, a note).
+6. **Undo** keeps whatever still fits one level lower; the confirm box lists what goes (`E.undoPreview`).
+8. **Seized gear** adds no weight or value; "Got it back" counts it again.
+9. **Skill Focus** matches loosely and flags an unknown skill.
+10. **Over a heavy load** is warned. The heavy limit is now the table's (130 at STR 12, was 129).
+11. **Awesome Blow** is in the list; the Arduin "Awesome Future" opens it at STR 20.
+16. **Jotungrip** (Arduin "Big Hands"): a two-handed weapon in one hand, -2; without it, warned.
+19. **Druidic** is listed for a Druid.
+20. **Fighter bonus feats** are counted apart and take combat feats only.
+21. **Craft / Perform / Profession** keep a specialty (half of item 21; formula tags not checked).
+
+
+Part 2 (rules read on Archives of Nethys):
+
+12. **Bombs** have a line: uses a day (Extra Bombs adds 2), ranged touch attack (Throw Anything, Weapon
+    Focus (bomb)), damage, splash, Reflex DC, 20 ft.
+13. **Rage** is a switch: +4 STR and CON (Raging Vitality +6 CON), +2 Will, -2 AC and CMD, HP and current
+    HP follow, the CHA/DEX/INT skills it forbids are marked. Rounds a day are shown. Increased Damage
+    Reduction adds DR 1 while raging.
+14. **Wild shape** uses and duration, and **wild empathy** (druid and ranger each on their own level), are
+    shown. No animal forms yet (owner question 2).
+15. **Mutagen** and **Power Attack** are switches. Poison Resistance and Bravery are written under the saves,
+    trap sense under saves and AC, DR beside AC.
+21. **Alchemist 4th-level formulae:** eight wizard spells lost the tag (Black Tentacles, Dimension Door,
+    Enervation, Ice Storm, Resilient Sphere, Solid Fog, Wall of Fire, Wall of Ice); five gained it
+    (Neutralize Poison, Air Walk, Death Ward, Discern Lies, Spell Immunity).
+
+The switches live in `ch.active`. Warnings, prerequisites, uses a day, skill ranks and spell slots are
+worked without them; a new `switches` mutation in `test.sh` proves the tests see them.
+
+(Numbers are those of the task list.) All suites and mutation runs pass: 143 engine, 422 import, 86 server,
+130 class table, 19 drafts, 249 level-up. The new cases fail on the old code (28 of the first batch, all
+the 16 and 19-21 cases, 20 of the part 2 cases). Checked in a browser on a local copy with made-up
+characters; the import changes (9's pregame text, 21's specialty on import, weapon matching) were not
+driven through a real import there. Print view and light theme not looked at.
+
+Items 7, the forms of 14, 17 and 18 waited on the owner's choice at this point; part 3 has them.
+
+Undo: copy `backups/*_pre-20261223_left21` back over the files; for `test.sh`, `css/styles.css` and part 2
+alone, `backups/*_pre-20261223_part2` (engine.js, ui.js, character_builder.html, levelup_tests.js,
+styles.css), `spells.js_pre-20261223_left21` and `test.sh_pre-20261223_left21`.
+
+Part 3 (the owner's four answers, and the Monk run):
+
+7. **Vague weapon names** import as weapons: hunting bow = Shortbow; knife, knives, dirk = Dagger; short
+   heavy blade = Sword, short, only when no table weapon matches. Sheaths, sharpeners, strings and arrows
+   stay gear.
+14. **Wild shape forms** (`E.FORMS`, beast shape I and II, elemental body I): a Shape choice and
+    natural attack rows in the In Play card; gear melds.
+17. **Animal companion**: new `js/data/companions.js` (17 Core animals) and its own card.
+18. **Spell preparation**: a dropdown per slot, cast ticks and "New day". A specialist wizard now gets the
+    school slot, and clerics show their domain spells.
+**Monk, all ten:** unarmed die; Maneuver Training; free Improved Unarmed Strike and Stunning Fist (listed
+under Feats, with the Monk's own Stunning Fist wording); bonus slots with no prerequisites; a shield stops
+fast movement; feature text; flurry numbers; ki pool and ki strike; Stunning Fist uses and DC; Still Mind
+beside the saves.
+**Two minor:** the blank sheet is dropped after an import; a title run into the Arduin text is taken off at
+import (characters already imported keep it).
+
+All suites and mutation runs pass: 143 engine, 428 import, 86 server, 130 class table, 19 drafts,
+323 level-up. Against the old code, 69 of the 74 new level-up cases of 14, 17, 18 and the Monk fail, and 6
+import cases (7 and the Arduin title); those that pass there are "stays as before" guards. Checked in a browser on a local copy with
+made-up characters: Monk 7 with and without a shield, Druid 6 (forms, natural attacks, companion, typed
+fields keep focus), Wizard 3 / Cleric 3 (prepare, cast tick, New day), phone width, an import. Found and
+fixed there: the free Stunning Fist showed the feat's general count, and two speed boxes cut off their
+hints. Not looked at: print view, light theme, the live site signed in.
+
+Choices made while building, for the owner to overrule:
+- Companion: advancement natural armor adds to the starting value; HP is the average d8 rounded down;
+  pony and horse hooves are secondary until combat trained. Power Attack, Improved Natural Attack and Skill
+  Focus picked as its feats change no numbers.
+- Wild shape: melded gear still counts toward load; speed is what the player types (blank = own speed), and
+  no class speed bonus is added to it.
+- Flurry: Power Attack uses the flurry base attack.
+- Rules read on aonprd.com: Druid, Beast Shape I/II, Elemental Body I, polymorph, the companion table and
+  Core animals, companion lists, Monk. Spell preparation was not re-read: the wizard school slot and
+  preparing a lower spell in a higher slot are from memory of the Core Rulebook.
+
+Undo part 3: copy `backups/*_pre-20261223_part3` over the files; delete `js/data/companions.js` (its script
+tag goes with the old character_builder.html). Two files had no backup, one sentence each, the "Animal
+companion" text: `js/data/choices.js` and `tools/import_psrd_choices.py`. For the two browser fixes alone,
+`backups/*_pre-20261223_part4` (ui.js, classes.js, styles.css).
+
 ## 2026-12-23 — Twelve fixes from a level 1-7 run of Laaar (Barbarian). DEPLOYED `ba54565280d7`
 
 Found by importing Laaar (Bill's) from a read-only copy of live data and levelling them.

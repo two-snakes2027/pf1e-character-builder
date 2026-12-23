@@ -397,6 +397,8 @@
     renderWarnings();
     renderAbilities();
     renderVitals();
+    renderPlay();
+    renderCompanion();
     renderSaves();
     renderAC();
     renderArmorControls();
@@ -607,6 +609,12 @@
         labelled(body, '+1 to one ability score', ab);
       }
 
+      let owed = null;
+      if (first && E.favoredOwed(CH) > 0) {
+        owed = selectOf([['', '— choose later —'], ['hp', '+1 hit point'], ['rank', '+1 skill rank']], '');
+        labelled(body, 'Favored class bonus still owed for an earlier ' + first + ' level', owed);
+      }
+
       function sync() {
         const c = D.CLASS_BY_NAME[cls.value];
         hp.max = c.hd;
@@ -619,7 +627,7 @@
       go.onclick = function () {
         const before = E.derive(CH);
         if (!E.levelUp(CH, { cls: cls.value, hp: next === 1 && CH.hp.maxFirst ? '' : hp.value,
-          favored: fav.value, ability: ab ? ab.value : '' })) return;
+          favored: fav.value, ability: ab ? ab.value : '', first: owed ? owed.value : '' })) return;
         close();
         recompute();
         showGains(before, DER, cls.value);
@@ -634,9 +642,14 @@
     const u = el('button', 'btn', 'Undo the last level');
     u.style.marginLeft = '8px';
     u.onclick = function () {
+      const lost = E.undoPreview(CH) || [];
       modal('Undo level ' + E.totalLevel(CH) + '?', function (b) {
-        b.appendChild(el('p', '', 'Classes, hit points, skill ranks, feats, spells and the ability increase go back '
-          + 'to how they were before that level. Damage taken, gear, coin and notes stay as they are.'));
+        b.appendChild(el('p', '', 'The class level and its hit points come off. Whatever still fits one level '
+          + 'lower stays, including class choices and feats made since. Damage taken, gear, coin and notes stay.'));
+        b.appendChild(el('p', '', lost.length ? 'Also taken back:' : 'Nothing else is taken back.'));
+        const ul = el('ul');
+        lost.forEach(function (line) { ul.appendChild(el('li', '', line)); });
+        b.appendChild(ul);
       }, [
         { label: 'Cancel', fn: function (c) { c(); } },
         { label: 'Undo it', primary: true, fn: function (c) {
@@ -720,10 +733,21 @@
   }
 
   function renderChoices() {
-    const slots = E.choiceSlots(CH);
-    $('choiceCard').hidden = !slots.length;
+    const slots = E.choiceSlots(CH), owed = E.favoredOwed(CH);
+    $('choiceCard').hidden = !slots.length && !owed;
     const host = $('choiceList');
     host.innerHTML = '';
+    if (owed) {
+      const box = el('div', 'field');
+      box.style.marginBottom = '12px';
+      box.appendChild(el('label', '', 'Favored class bonus (' + E.levelSequence(CH)[0] + ') — ' + owed + ' not taken'));
+      const sel = selectOf([['', '— choose —'], ['hp', '+1 hit point'], ['rank', '+1 skill rank']], '');
+      sel.className = 'btn no-print';
+      sel.dataset.fk = 'favored';
+      sel.onchange = function () { E.takeFavored(CH, sel.value); recompute(); };
+      box.appendChild(sel);
+      host.appendChild(box);
+    }
     slots.forEach(function (slot) {
       const box = el('div', 'field');
       box.style.marginBottom = '12px';
@@ -832,6 +856,10 @@
       if (lu) bits.push('lvl ' + sign(lu));
       if (item) bits.push('item ' + sign(item));
       if (ard) bits.push('arduin ' + sign(ard));
+      if (DER.on.rage && (a.key === 'str' || a.key === 'con')) bits.push('raging');
+      if (DER.on.mutagen && (DER.on.mutagen === a.key || E.MUTAGEN_PAIR[DER.on.mutagen] === a.key)) {
+        bits.push('mutagen ' + (DER.on.mutagen === a.key ? '+4' : '−2'));
+      }
       box.appendChild(el('div', 'ab-parts', bits.join(' · ') || ' '));
 
       /* level-up increase stepper */
@@ -938,12 +966,18 @@
       + (hp.favored ? ' · fav +' + hp.favored : ''), true, 'hpMax');
     add('Armor Class', DER.ac.total, 'touch ' + DER.ac.touch + ' · flat ' + DER.ac.flatFooted, true, 'ac');
     add('Initiative', sign(DER.init), 'DEX ' + sign(DER.mods.dex), false, 'init');
-    add('Speed', DER.speed + ' ft.', 'run ' + DER.speedRun + ' ft.', false, 'speed');
+    add('Speed', DER.speed + ' ft.', 'run ' + DER.speedRun + ' ft.'
+      + (DER.form && (CH.forms || {})[DER.form.key] && CH.forms[DER.form.key].other
+        ? ' · ' + CH.forms[DER.form.key].other : ''), false, 'speed');
     add('Base Attack', sign(DER.babBase), DER.attackSeq.map(sign).join(' / '), false, 'bab');
-    add('CMB', sign(DER.cmb), E.hasFeat(CH, 'Agile Maneuvers') ? 'DEX (agile)' : 'STR', false, 'cmb');
+    add('CMB', sign(DER.cmb), (E.hasFeat(CH, 'Agile Maneuvers') ? 'DEX (agile)'
+      : (DER.form && DER.form.size >= 2 ? 'DEX (tiny)' : 'STR'))
+      + (DER.maneuverTraining ? ' · monk level' : ''), false, 'cmb');
     add('CMD', DER.cmd, 'flat ' + E.flatCmd(DER), false, 'cmd');
-    const gear = DER.attackPenalty ? ' · gear ' + sign(DER.attackPenalty) : '';
-    add('Melee', sign(DER.melee), 'BAB + STR' + gear);
+    const gear = (DER.attackPenalty ? ' · gear ' + sign(DER.attackPenalty) : '')
+      + (DER.ac.size ? ' · size ' + sign(DER.ac.size) : '');
+    add('Melee', sign(DER.melee), 'BAB + STR' + gear
+      + (DER.powerAttack ? ' · power −' + DER.powerAttack : ''));
     add('Ranged', sign(DER.ranged), 'BAB + DEX' + gear);
 
     /* current HP tracker */
@@ -963,13 +997,243 @@
     host.appendChild(v);
   }
 
+  /* Switches for what is on right now, and what each class has so many of a day. */
+  function renderPlay() {
+    const host = $('playBody');
+    host.innerHTML = '';
+    const uses = DER.uses, on = DER.on;
+    const line = function (text) { host.appendChild(el('div', 'play-line', text)); };
+    const flip = function (key, value) {
+      CH.active = CH.active || {};
+      if (value) CH.active[key] = value; else delete CH.active[key];
+      recompute();
+    };
+    const check = function (key, label) {
+      const row = el('label', 'play-line play-switch');
+      const box = document.createElement('input');
+      box.type = 'checkbox'; box.checked = !!on[key]; box.dataset.fk = 'play:' + key;
+      box.onchange = function () { flip(key, box.checked); };
+      row.appendChild(box);
+      row.appendChild(el('span', '', label));
+      host.appendChild(row);
+    };
+
+    if (uses.rageRounds !== undefined) {
+      check('rage', 'Raging — ' + uses.rageRounds + ' rounds a day');
+    }
+    if (E.classLevel(CH, 'Alchemist')) {
+      const row = el('label', 'play-line play-switch');
+      row.appendChild(el('span', '', 'Mutagen (' + uses.mutagenMinutes + ' min.) '));
+      const sel = selectOf([['', 'not taken'], ['str', 'Strength +4, INT −2'], ['dex', 'Dexterity +4, WIS −2'],
+        ['con', 'Constitution +4, CHA −2']], on.mutagen);
+      sel.className = 'btn'; sel.dataset.fk = 'play:mutagen';
+      sel.onchange = function () { flip('mutagen', sel.value); };
+      row.appendChild(sel);
+      host.appendChild(row);
+    }
+    if (E.hasFeat(CH, 'Power Attack')) {
+      const step = 1 + Math.floor(Math.max(0, DER.babBase) / 4);
+      check('powerAttack', 'Power Attack — −' + step + ' to hit, +' + (2 * step) + ' damage (+'
+        + (3 * step) + ' two-handed)');
+    }
+    if (uses.bombs) {
+      const b = uses.bombs;
+      line('Bombs ' + b.perDay + ' a day · ranged touch ' + sign(b.attack) + ' · ' + b.damage + ' fire · splash '
+        + b.splash + ' · Reflex DC ' + b.dc + ' · ' + b.range + ' ft.');
+    }
+    if (uses.wildShape) {
+      line('Wild shape ' + uses.wildShape.perDay + ' a day, ' + uses.wildShape.hours + ' hours each');
+      renderForm(host, flip, line);
+    }
+    if (DER.unarmed) {
+      const u = DER.unarmed;
+      line('Unarmed strike ' + u.attackSeq.map(sign).join('/') + ' · ' + u.damage
+        + (u.flurry ? ' · flurry of blows ' + u.flurry.seq.map(sign).join('/') + ' · ' + u.flurry.damage
+          : ' · no flurry in armor, with a shield or over a light load'));
+    }
+    if (uses.ki) line('Ki pool ' + uses.ki.points + ' points · ki strike: ' + uses.ki.strike);
+    if (uses.stunningFist) {
+      const st = uses.stunningFist;
+      line('Stunning Fist ' + st.perDay + ' a day · Fortitude DC ' + st.dc
+        + (st.fatigue ? ' · may fatigue instead of stun' : ''));
+    }
+    uses.wildEmpathy.forEach(function (w) {
+      line('Wild empathy ' + sign(w.total) + ' (' + w.cls + ')');
+    });
+    $('playCard').hidden = !host.childNodes.length;
+  }
+
+  /* Wild shape: which form is taken, and what the player types about it. */
+  function renderForm(host, flip, line) {
+    const row = el('label', 'play-line play-switch');
+    row.appendChild(el('span', '', 'Shape '));
+    const sel = selectOf([['', 'own shape']].concat(E.formsAt(CH).map(function (f) { return [f.key, f.label]; })),
+      DER.on.form);
+    sel.dataset.fk = 'play:form';
+    sel.onchange = function () { flip('form', sel.value); };
+    row.appendChild(sel);
+    host.appendChild(row);
+    const form = DER.form;
+    if (!form) return;
+
+    CH.forms = CH.forms || {};
+    const kept = CH.forms[form.key] || { speed: '', other: '', attacks: [] };
+    const keep = function () { CH.forms[form.key] = kept; recompute(); };
+    const field = function (fk, type, value, placeholder, onInput) {
+      const inp = document.createElement('input');
+      inp.type = type; inp.value = value === undefined || value === null ? '' : value;
+      inp.placeholder = placeholder; inp.dataset.fk = 'form:' + form.key + ':' + fk;
+      inp.setAttribute('aria-label', placeholder);
+      inp.className = 'form-field form-' + type;
+      inp.oninput = function () { onInput(inp.value); keep(); };
+      return inp;
+    };
+
+    line('Gear melds into the form: armor, shield, bracers of armor and weapons do nothing. '
+      + 'Items with a constant bonus still work.' + (form.gives ? ' Gives ' + form.gives + '.' : ''));
+    const move = el('div', 'play-line play-switch');
+    move.appendChild(el('span', '', 'Speed'));
+    move.appendChild(field('speed', 'number', kept.speed, 'land speed', function (v) { kept.speed = v; }));
+    move.appendChild(field('other', 'text', kept.other, 'other movement and senses', function (v) { kept.other = v; }));
+    host.appendChild(move);
+
+    line('Natural attacks, as the form has them:');
+    (kept.attacks || []).forEach(function (a, i) {
+      const atk = el('div', 'play-line play-switch');
+      atk.appendChild(field('a' + i + ':count', 'number', a.count || 1, 'how many', function (v) { a.count = v; }));
+      atk.appendChild(field('a' + i + ':name', 'text', a.name, 'attack (bite, claw)', function (v) { a.name = v; }));
+      atk.appendChild(field('a' + i + ':dmg', 'text', a.dmg, 'damage dice (1d6)', function (v) { a.dmg = v; }));
+      const second = el('label', 'play-switch');
+      const box = document.createElement('input');
+      box.type = 'checkbox'; box.checked = !!a.secondary; box.dataset.fk = 'form:' + form.key + ':a' + i + ':sec';
+      box.onchange = function () { a.secondary = box.checked; keep(); };
+      second.appendChild(box); second.appendChild(el('span', '', 'secondary'));
+      atk.appendChild(second);
+      const got = DER.natural[i];
+      atk.appendChild(el('strong', 'form-result', (got.count > 1 ? got.count + ' × ' : '') + got.name
+        + ' ' + sign(got.attack) + ' · ' + got.damage));
+      const x = el('button', 'btn sm no-print', '×');
+      x.title = 'Remove this attack';
+      x.onclick = function () { kept.attacks.splice(i, 1); keep(); };
+      atk.appendChild(x);
+      host.appendChild(atk);
+    });
+    const add = el('button', 'btn sm no-print', '+ Natural attack');
+    add.onclick = function () {
+      kept.attacks = (kept.attacks || []).concat([{ name: '', dmg: '', count: 1, secondary: false }]);
+      keep();
+    };
+    host.appendChild(add);
+  }
+
+  /* The animal companion: what the player picks, then the animal's own little sheet. */
+  function renderCompanion() {
+    const card = $('companionCard'), host = $('companionBody');
+    const sources = E.companionSources(CH);
+    card.hidden = !sources.length;
+    host.innerHTML = '';
+    if (!sources.length) return;
+    const pick = CH.companion || {};
+    const keep = function () { CH.companion = pick; recompute(); };
+    const row = function () { const r = el('div', 'play-line play-switch'); host.appendChild(r); return r; };
+    const line = function (text, cls) { host.appendChild(el('div', 'play-line' + (cls ? ' ' + cls : ''), text)); };
+    const field = function (parent, fk, type, value, label, onInput) {
+      const wrap = el('label', 'play-switch');
+      wrap.appendChild(el('span', '', label));
+      const inp = document.createElement('input');
+      inp.type = type; inp.value = value === undefined || value === null ? '' : value;
+      inp.dataset.fk = 'comp:' + fk; inp.className = 'form-field form-' + type;
+      inp.oninput = function () { onInput(inp.value); keep(); };
+      wrap.appendChild(inp);
+      parent.appendChild(wrap);
+      return inp;
+    };
+    const choose = function (parent, fk, options, value, label, onPick) {
+      const wrap = el('label', 'play-switch');
+      if (label) wrap.appendChild(el('span', '', label));
+      const sel = selectOf(options, value || '');
+      sel.dataset.fk = 'comp:' + fk;
+      if (label === '') sel.setAttribute('aria-label', fk.replace(/:/g, ' '));
+      sel.onchange = function () { onPick(sel.value); keep(); };
+      wrap.appendChild(sel);
+      parent.appendChild(wrap);
+      return sel;
+    };
+
+    const top = row();
+    choose(top, 'type', [['', 'no companion']].concat(D.COMPANIONS.map(function (c) { return [c.name, c.name]; })),
+      pick.type, 'Animal', function (v) { pick.type = v; });
+    field(top, 'name', 'text', pick.name, 'Name', function (v) { pick.name = v; });
+    line('Effective druid level ' + E.companionLevel(CH) + ' (' + sources.map(function (s) {
+      return s.cls + ' ' + s.what + ' ' + s.level;
+    }).join(', ') + ').', 'tiny dim');
+    const c = DER.companion;
+    if (!c) return;
+
+    const opts = row();
+    if (c.increaseDue) {
+      choose(opts, 'abil', [['', 'not chosen'], ['str', 'STR'], ['dex', 'DEX'], ['con', 'CON'], ['int', 'INT'],
+        ['wis', 'WIS'], ['cha', 'CHA']], pick.abil, '+1 ability', function (v) { pick.abil = v; });
+    }
+    if (c.reached) {
+      choose(opts, 'alt', [['', 'the animal’s own advancement'], ['1', 'DEX +2 and CON +2 instead']],
+        pick.alt ? '1' : '', 'At ' + c.advancesAt + 'th', function (v) { pick.alt = !!v; });
+    }
+
+    line(c.sizeName + ' animal · ' + c.hd + ' HD · HP ' + c.hp + (c.hp !== c.hpComputed ? ' (computes ' + c.hpComputed + ')' : '')
+      + ' · Initiative ' + sign(c.init) + ' · Speed ' + c.speed + ' ft.' + (c.otherSpeed ? ', ' + c.otherSpeed : ''));
+    line(['str', 'dex', 'con', 'int', 'wis', 'cha'].map(function (k) {
+      return k.toUpperCase() + ' ' + c.abilities[k];
+    }).join(' · '));
+    line('AC ' + c.ac + ' (touch ' + c.touch + ', flat-footed ' + c.flatFooted + ') · Fort ' + sign(c.fort)
+      + ' · Ref ' + sign(c.ref) + ' · Will ' + sign(c.will));
+    line('Base attack ' + sign(c.bab) + ' · CMB ' + sign(c.cmb) + ' · CMD ' + c.cmd);
+    c.attacks.forEach(function (a) {
+      host.appendChild(el('div', 'play-line form-result', (a.count > 1 ? a.count + ' × ' : '') + a.name + ' '
+        + sign(a.attack) + ' · ' + a.damage + (a.secondary ? ' · secondary' : '')));
+    });
+    line(c.special.join(', ') + (c.qualities ? ' · ' + c.qualities : ''), 'tiny');
+
+    const hp = row();
+    field(hp, 'hp', 'number', pick.hp === undefined || pick.hp === null || pick.hp === '' ? c.hp : pick.hp,
+      'Current HP', function (v) { pick.hp = v; });
+    field(hp, 'hpMax', 'number', pick.hpMax, 'Max HP by hand', function (v) { pick.hpMax = v; });
+    field(hp, 'acMisc', 'number', pick.acMisc, 'AC from barding, other', function (v) { pick.acMisc = v; });
+
+    const chosen = (pick.feats || []).slice();
+    const slots = Math.max(c.feats, chosen.length);
+    const options = [['', 'open']].concat(D.COMPANION_FEATS.map(function (n) { return [n, n]; }))
+      .concat(c.attacks.map(function (a) { return ['Weapon Focus (' + a.name + ')', 'Weapon Focus (' + a.name + ')']; }));
+    line('Feats (' + c.feats + '). Toughness, Dodge, the save feats, Improved Initiative, Improved Natural Armor, '
+      + 'Agile Maneuvers, Weapon Finesse, Weapon Focus, Acrobatic, Athletic and Stealthy change the numbers.', 'tiny dim');
+    const feats = row();
+    for (let i = 0; i < slots; i++) {
+      (function (n) {
+        const have = chosen[n] || '';
+        const list = !have || options.some(function (o) { return o[0] === have; }) ? options : options.concat([[have, have]]);
+        choose(feats, 'feat:' + n, list, have, '', function (v) { chosen[n] = v; pick.feats = chosen; });
+      })(i);
+    }
+
+    line('Skill ranks ' + c.skillRanks.spent + ' of ' + c.skillRanks.total + ' · bonus tricks ' + c.tricks, 'tiny dim');
+    const skills = row();
+    c.skills.forEach(function (s) {
+      field(skills, 'skill:' + s.name, 'number', s.ranks || '', s.name + ' ' + sign(s.total), function (v) {
+        pick.ranks = pick.ranks || {};
+        if (Number(v) > 0) pick.ranks[s.name] = Number(v); else delete pick.ranks[s.name];
+      });
+    });
+    field(row(), 'tricks', 'text', pick.tricks, 'Tricks', function (v) { pick.tricks = v; });
+    c.warnings.forEach(function (w) { line(w, 'form-warn'); });
+  }
+
   function renderSaves() {
     const tb = $('savesTable').querySelector('tbody');
     tb.innerHTML = '';
     [['Fortitude', 'fort', 'CON'], ['Reflex', 'ref', 'DEX'], ['Will', 'will', 'WIS']].forEach(function (row) {
       const s = DER.saves[row[1]];
       const tr = el('tr');
-      tr.appendChild(el('td', '', row[0] + ' ('+ row[2] + ')'));
+      tr.appendChild(el('td', '', row[0] + ' ('+ row[2] + ')' + (s.temp ? ' · rage +' + s.temp : '')));
       [s.base, s.ability, s.feat, s.item].forEach(function (n) {
         tr.appendChild(el('td', 'num', sign(n)));
       });
@@ -984,6 +1248,7 @@
       tr.appendChild(totTd);
       tb.appendChild(tr);
     });
+    $('saveNotes').textContent = DER.defense.saves.join(' · ');
   }
 
   function renderAC() {
@@ -993,8 +1258,8 @@
     const rows = [
       ['Base', 10, null], ['Armor', ac.armor, null], ['Shield', ac.shield, null],
       ['Dexterity', ac.dex, ac.maxDex !== null ? 'capped at +' + ac.maxDex : null],
-      ['Natural armor', ac.natural, 'natural'], ['Deflection', ac.deflection, 'deflection'],
-      ['Dodge', ac.dodge, 'dodge'], ['Monk', ac.monk, null], ['Misc', ac.misc, 'misc']
+      ['Size', ac.size, null], ['Natural armor', ac.natural, 'natural'], ['Deflection', ac.deflection, 'deflection'],
+      ['Dodge', ac.dodge, 'dodge'], ['Monk', ac.monk, null], ['Rage', ac.rage, null], ['Misc', ac.misc, 'misc']
     ];
     rows.forEach(function (r) {
       if (!r[1] && r[0] !== 'Base' && r[0] !== 'Armor' && r[0] !== 'Dexterity' && !r[2]) return;
@@ -1007,7 +1272,9 @@
         inp.oninput = function () { CH.acMisc[r[2]] = Number(inp.value) || 0; recompute(); };
         td.appendChild(inp); tr.appendChild(td);
         tr.appendChild(el('td', 'tiny dim',
-          r[1] !== (CH.acMisc[r[2]] || 0) ? 'with feats & items: ' + sign(r[1]) : ''));
+          r[1] !== (CH.acMisc[r[2]] || 0)
+            ? 'with feats, items' + (DER.on.mutagen ? ' & mutagen' : '') + (DER.on.form ? ' & form' : '')
+              + ': ' + sign(r[1]) : ''));
       } else {
         tr.appendChild(el('td', 'num', sign(r[1])));
         tr.appendChild(el('td', 'tiny dim', r[2] || ''));
@@ -1031,6 +1298,8 @@
     makeOverridable(ff, 'flatFooted', 'Flat-footed AC'); sub.appendChild(ff);
     tot.appendChild(sub);
     tb.appendChild(tot);
+    $('acNotes').textContent = (DER.defense.dr ? ['DR ' + DER.defense.dr + '/—'] : [])
+      .concat(DER.defense.ac).join(' · ');
   }
 
   function wireTab1() {
@@ -1052,15 +1321,17 @@
     $('armorParts').innerHTML = '<b>Armor check penalty</b> ' + DER.acp
       + ' &nbsp;·&nbsp; <b>Max DEX</b> ' + (DER.ac.maxDex === null ? 'none' : '+' + DER.ac.maxDex)
       + ' &nbsp;·&nbsp; <b>Arcane spell failure</b> ' + DER.asf + '%'
-      + ' &nbsp;·&nbsp; <b>Worn weight</b> ' + ((a.w || 0) + (s.w || 0)) + ' lb.';
+      + ' &nbsp;·&nbsp; <b>Worn weight</b> ' + ((a.w || 0) + (s.w || 0)) + ' lb.'
+      + (DER.form ? ' &nbsp;·&nbsp; melded in wild shape: no effect now' : '');
   }
 
   function renderWeapons() {
     const tb = $('weaponTable').querySelector('tbody');
     tb.innerHTML = '';
     const ws = DER.weapons || [];
-    $('weaponEmpty').hidden = ws.length > 0;
-    $('weaponTable').hidden = ws.length === 0;
+    $('weaponEmpty').hidden = ws.length > 0 || !!DER.form;
+    $('weaponTable').hidden = ws.length === 0 || !!DER.form;
+    $('weaponMelded').hidden = !DER.form;
 
     ws.forEach(function (w, i) {
       const tr = el('tr');
@@ -1074,9 +1345,16 @@
       nameTd.appendChild(el('span', w.equipped ? 'rowmark' : '', w.name));
       /* A weapon keeps its rulebook name, so the seizure has to be shown rather than spelled
          into the name the way an item's is. */
-      if (w.seized) nameTd.appendChild(el('span', ' badge warn', 'seized'));
+      if (w.seized) {
+        nameTd.appendChild(el('span', ' badge warn', 'seized'));
+        nameTd.appendChild(recoverButton(CH.weapons[i]));
+      }
       if (!w.proficient) nameTd.appendChild(el('span', ' badge warn', 'not proficient'));
+      if (w.jotun) nameTd.appendChild(el('span', ' tiny dim', ' one hand, −2 (Jotungrip)'));
       if (w.usesDex && w.hand !== 'ranged') nameTd.appendChild(el('span', ' tiny dim', ' finesse'));
+      if (w.flurry) {
+        nameTd.appendChild(el('div', 'tiny', 'Flurry of blows ' + w.flurry.seq.map(sign).join('/') + ' · ' + w.flurry.damage));
+      }
       if (w.note) nameTd.appendChild(el('div', 'tiny dim', w.note));
       tr.appendChild(nameTd);
 
@@ -1129,6 +1407,9 @@
         return ordinal(L) + ' ' + n + ' (DC ' + (c.saveDcBase + L) + ')';
       }).join('  ·  ');
       box.appendChild(el('div', 'e-body', line || 'No spell slots at this level.'));
+      if (c.school) {
+        box.appendChild(el('div', 'tiny dim', c.school + ' school: one of each level’s slots takes a spell of this school.'));
+      }
       if (c.domain) {
         box.appendChild(el('div', 'tiny dim', c.domain.name + ' domain (one of each level’s slots) — '
           + c.domain.spells.map(function (x) { return ordinal(x.level) + ' ' + x.name; }).join('  ·  ')));
@@ -1141,6 +1422,57 @@
       body.appendChild(box);
     });
 
+    renderPreparation(body);
+  }
+
+  /* What is in each slot today, and which have been cast. */
+  function renderPreparation(body) {
+    const all = E.preparation(CH, DER.casting || []).filter(function (p) { return p.rows.length; });
+    if (!all.length) return;
+    all.forEach(function (p) {
+      const box = el('div', 'entry');
+      const head = el('div', 'e-head');
+      head.appendChild(el('span', 'e-name', p.cls + ': prepared today'));
+      box.appendChild(head);
+      p.rows.forEach(function (r) {
+        const row = el('div', 'play-line play-switch prep-row' + (r.cast ? ' prep-cast' : ''));
+        row.appendChild(el('span', 'prep-level', (r.level ? ordinal(r.level) : (p.zeroLabel || 'cantrips'))
+          + (r.kind ? ' ' + r.kind : '')));
+        const sel = document.createElement('select');
+        sel.className = 'btn'; sel.dataset.fk = 'prep:' + r.key;
+        sel.setAttribute('aria-label', 'Spell in ' + p.cls + ' slot ' + r.key.split('|').slice(1).join(' '));
+        sel.appendChild(new Option('empty', ''));
+        let listed = false;
+        r.options.forEach(function (g) {
+          const group = document.createElement('optgroup');
+          group.label = g.level ? ordinal(g.level) + ' level' : (p.zeroLabel || 'cantrips');
+          g.names.forEach(function (n) { if (n === r.spell) listed = true; group.appendChild(new Option(n, n)); });
+          sel.appendChild(group);
+        });
+        if (r.spell && !listed) sel.appendChild(new Option(r.spell, r.spell));
+        sel.value = r.spell;
+        sel.onchange = function () { E.prepare(CH, r.key, sel.value); recompute(); };
+        row.appendChild(sel);
+        if (r.expendable && r.spell) {
+          const tick = el('label', 'play-switch');
+          const c = document.createElement('input');
+          c.type = 'checkbox'; c.checked = r.cast; c.dataset.fk = 'cast:' + r.key;
+          c.onchange = function () { CH.spells.prepared[r.key].cast = c.checked; recompute(); };
+          tick.appendChild(c); tick.appendChild(el('span', '', 'cast'));
+          row.appendChild(tick);
+        }
+        if (r.dc !== null) row.appendChild(el('span', 'tiny dim', 'DC ' + r.dc));
+        if (r.note) row.appendChild(el('span', 'tiny form-warn', r.note));
+        if (r.problem) row.appendChild(el('span', 'tiny form-warn', r.problem));
+        box.appendChild(row);
+      });
+      body.appendChild(box);
+    });
+    const again = el('button', 'btn sm no-print', 'New day: clear the cast ticks');
+    again.onclick = function () { E.newDay(CH); recompute(); };
+    body.appendChild(again);
+    body.appendChild(el('div', 'tiny dim', 'A wizard, witch or alchemist is offered what is recorded under Spells '
+      + '(and every cantrip); a cleric, druid, paladin or ranger the whole class list.'));
   }
 
   /* ---------------------------------------------------------------- tab 2 */
@@ -1175,10 +1507,23 @@
     DER.skills.forEach(function (s) {
       if (onlyRanked && !s.ranks) return;
       const tr = el('tr');
-      if (s.trainedOnly && !s.ranks) tr.className = 'muted-row';
+      if (!s.usable) tr.className = 'muted-row';
       tr.appendChild(el('td', 'rowmark', s.isClass ? '★' : ''));
       const nm = el('td', '', s.name);
       if (s.trainedOnly) nm.appendChild(el('span', ' tiny dim', ' trained'));
+      if (s.size) nm.appendChild(el('span', ' tiny dim', ' size ' + sign(s.size)));
+      if (s.noRage) nm.appendChild(el('span', ' tiny dim', ' not while raging'));
+      if (/^(Craft|Perform|Profession)$/.test(s.name)) {
+        const sp = document.createElement('input');
+        sp.type = 'text'; sp.value = s.spec; sp.placeholder = 'which?'; sp.dataset.fk = 'sk:' + s.name + ':s';
+        sp.style.cssText = 'width:96px;margin-left:6px;font-size:12px';
+        sp.oninput = function () {
+          if (!CH.skills[s.name]) CH.skills[s.name] = { ranks: 0, misc: 0 };
+          CH.skills[s.name].spec = sp.value;
+          persist();
+        };
+        nm.appendChild(sp);
+      }
       tr.appendChild(nm);
       tr.appendChild(el('td', 'tiny dim', s.ab.toUpperCase()));
 
@@ -1217,8 +1562,30 @@
     const host = $('featList');
     host.innerHTML = '';
     const earned = E.featsEarned(CH);
-    $('featHint').textContent = CH.feats.length + ' of ' + earned + ' slots used';
-    $('featEmpty').hidden = CH.feats.length > 0;
+    const split = E.featSplit(CH, DER);
+    $('featHint').textContent = CH.feats.length + ' of ' + earned + ' slots used'
+      + (split.bonus ? ' · Fighter bonus (combat only) ' + split.bonusUsed + ' of ' + split.bonus : '')
+      + (split.monk ? ' · Monk bonus (no prerequisites) ' + split.monkUsed + ' of ' + split.monk : '');
+
+    /* Feats a class hands out free: they take no slot and cannot be removed. */
+    const free = [];
+    (CH.levels || []).forEach(function (l) {
+      const c = D.CLASS_BY_NAME[l.cls];
+      ((c && c.grants) || []).forEach(function (g) {
+        if (g[1] <= l.n && !free.some(function (x) { return x.name === g[0]; })) free.push({ name: g[0], cls: c.name, text: g[2] });
+      });
+    });
+    $('featEmpty').hidden = CH.feats.length > 0 || free.length > 0;
+    free.forEach(function (g) {
+      const def = D.FEAT_BY_NAME[g.name];
+      const box = el('div', 'entry');
+      const head = el('div', 'e-head');
+      head.appendChild(el('span', 'e-name', g.name));
+      head.appendChild(el('span', 'e-meta', 'free ' + g.cls + ' feat'));
+      box.appendChild(head);
+      if (g.text || def) box.appendChild(el('div', 'e-body', g.text || def.benefit));
+      host.appendChild(box);
+    });
 
     CH.feats.forEach(function (f, i) {
       const def = D.FEAT_BY_NAME[f.name];
@@ -1454,7 +1821,7 @@
       if (sub) v.appendChild(el('div', 'v-sub', sub));
       host.appendChild(v);
     };
-    add('Carried', c.current + ' lb.', DER.loadLevel + ' load');
+    add('Carried', c.current + ' lb.', c.current > c.heavy ? 'over a heavy load' : DER.loadLevel + ' load');
     add('Light Load', c.light + ' lb.', 'no penalty');
     add('Medium Load', c.medium + ' lb.', 'max DEX +3, ACP −3');
     add('Heavy Load', c.heavy + ' lb.', 'max DEX +1, ACP −6');
@@ -1495,6 +1862,9 @@
     CH.languages = CH.languages || [];
     CH.traits.forEach(function (t, i) { rowFor(CH.traits, i, th, 'Trait'); });
     CH.languages.forEach(function (l, i) { rowFor(CH.languages, i, lh, 'Language'); });
+    E.classLanguages(CH).forEach(function (l) {
+      lh.appendChild(el('div', 'row', l.name + ' (' + l.from + ')'));
+    });
     const empty = $('traitEmpty');
     if (empty) empty.hidden = (CH.traits.length + CH.languages.length) > 0;
   }
@@ -1584,7 +1954,9 @@
       nameIn.type = 'text'; nameIn.value = m.name; nameIn.className = 'cell-input';
       nameIn.oninput = function () { CH.magic[i].name = nameIn.value; persist(); };
       nameIn.onchange = function () { recompute(); };
-      nameTd.appendChild(nameIn); tr.appendChild(nameTd);
+      nameTd.appendChild(nameIn);
+      if (m.seized) nameTd.appendChild(recoverButton(m));
+      tr.appendChild(nameTd);
 
       const slotTd = el('td', 'tiny dim');
       const slotIn = document.createElement('input');
@@ -1615,11 +1987,24 @@
     });
   }
 
+  /* Seized gear counts for nothing until the character gets it back. */
+  function recoverButton(thing) {
+    const b = el('button', 'btn sm no-print', 'Got it back');
+    b.title = 'Count its weight and value again';
+    b.onclick = function () {
+      delete thing.seized;
+      if (thing.name) thing.name = thing.name.replace(/ \(seized\)$/, '');
+      recompute();
+    };
+    return b;
+  }
+
   function renderGear() {
     const tb = $('gearTable').querySelector('tbody');
     tb.innerHTML = '';
     const seizedCount = (CH.items || []).filter(function (i) { return i.seized; }).length
-      + (CH.weapons || []).filter(function (w) { return w.seized; }).length;
+      + (CH.weapons || []).filter(function (w) { return w.seized; }).length
+      + (CH.magic || []).filter(function (m) { return m.seized; }).length;
     let banner = $('seizedBanner');
     if (seizedCount) {
       if (!banner) {
@@ -1632,7 +2017,7 @@
       banner.appendChild(el('span', 'wtag', 'Seized'));
       banner.appendChild(el('span', '', seizedCount + ' item(s) came from the pregame and were '
         + 'taken when this character was captured. They are listed so the gear that mattered is '
-        + 'not forgotten — but the character does not have them at the start of the Main Game.'));
+        + 'not forgotten, but they add no weight or value until you press "Got it back".'));
     } else if (banner) { banner.remove(); }
     $('gearEmpty').hidden = CH.items.length > 0;
     $('gearTable').hidden = CH.items.length === 0;
@@ -1642,7 +2027,9 @@
       const nm = document.createElement('input');
       nm.type = 'text'; nm.value = it.name; nm.dataset.fk = 'it:' + i + ':name';
       nm.oninput = function () { CH.items[i].name = nm.value; persist(); };
-      nmTd.appendChild(nm); tr.appendChild(nmTd);
+      nmTd.appendChild(nm);
+      if (it.seized) nmTd.appendChild(recoverButton(it));
+      tr.appendChild(nmTd);
 
       [['qty', 1], ['w', 0], ['c', 0]].forEach(function (f) {
         const td = el('td', 'num');
@@ -1847,6 +2234,7 @@
     }
 
     CH = ch; CH.unsaved = true; S.saveLocalOnly(CH); S.setLast(CH.id);
+    S.pruneHusks(CH.id);                      /* the blank sheet that was open before the import */
     document.querySelectorAll('.modal-back').forEach(function (n) { n.remove(); });
     render();
     renderSync();       /* renderAll does not touch the badge; without this it reads stale */
@@ -2033,7 +2421,9 @@
       hand.appendChild(new Option('One hand', 'one'));
       hand.appendChild(new Option('Two hands (×1.5 STR)', 'two'));
       hand.appendChild(new Option('Off hand (×0.5 STR)', 'off'));
-      hand.value = w.offHand ? 'off' : (w.hands === 'two' ? 'two' : 'one');
+      /* an imported two-handed weapon records no grip, and is held in two */
+      const two = w.hands === 'two' || (!w.hands && (D.WEAPON_BY_NAME[w.name] || {}).hand === 'two');
+      hand.value = w.offHand ? 'off' : (two ? 'two' : 'one');
       hand.onchange = function () {
         CH.weapons[i].hands = hand.value === 'two' ? 'two' : 'one';
         CH.weapons[i].offHand = hand.value === 'off';

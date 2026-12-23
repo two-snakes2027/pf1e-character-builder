@@ -209,7 +209,7 @@ lists['patron'] = [{'name': c[3], 'src': 'APG', 'text': cut(text(c[4]).replace('
 
 lists['arcaneBond'] = [{'name': 'Familiar', 'src': 'CRB', 'text': 'A magical animal companion that grants a bonus. Record the animal under Other abilities.'},
                        {'name': 'Bonded object', 'src': 'CRB', 'text': 'An amulet, ring, staff, wand or weapon used to cast one known spell per day.'}]
-lists['natureBond'] = [{'name': 'Animal companion', 'src': 'CRB', 'text': 'Record the animal and its statistics under Other abilities.'}] + [
+lists['natureBond'] = [{'name': 'Animal companion', 'src': 'CRB', 'text': 'The sheet works out its statistics: pick it on the Animal Companion card.'}] + [
     o for o in lists['domain'] if o['name'] in ('Air', 'Animal', 'Earth', 'Fire', 'Plant', 'Water', 'Weather')]
 
 for k, v in lists.items():

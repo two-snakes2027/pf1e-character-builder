@@ -2542,7 +2542,7 @@ window.PF.DATA.CHOICES = {
 {
 "name": "Animal companion",
 "src": "CRB",
-"text": "Record the animal and its statistics under Other abilities."
+"text": "The sheet works out its statistics: pick it on the Animal Companion card."
 },
 {
 "name": "Air",

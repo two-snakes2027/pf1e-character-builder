@@ -162,25 +162,32 @@
         'Stealth', 'Swim'],
       prof: { armor: [], weapons: ['club', 'crossbow (light/heavy)', 'dagger', 'handaxe', 'javelin', 'kama', 'nunchaku', 'quarterstaff', 'sai', 'shortspear', 'short sword', 'shuriken', 'siangham', 'sling', 'spear'] },
       casting: null,
-      monk: { unarmed: { 1: '1d6', 4: '1d8' }, acBonus: { 1: 0, 4: 1 }, fastMove: { 1: 0, 3: 10, 6: 20 } },
+      monk: { unarmed: { 1: '1d6', 4: '1d8' }, acBonus: { 1: 0, 4: 1 }, fastMove: { 1: 0, 3: 10, 6: 20 },
+        /* bonus feats at 1st, 2nd and 6th, with no prerequisites; the second list opens at 6th */
+        bonusFeats: ['Catch Off-Guard', 'Combat Reflexes', 'Deflect Arrows', 'Dodge', 'Improved Grapple', 'Scorpion Style', 'Throw Anything'],
+        bonusFeats6: ['Gorgon’s Fist', 'Improved Bull Rush', 'Improved Disarm', 'Improved Feint', 'Improved Trip', 'Mobility'] },
+      /* a third entry is this class's own wording, shown in place of the feat's */
+      grants: [['Improved Unarmed Strike', 1], ['Stunning Fist', 1,
+        'Once per monk level per day, stun a struck foe for 1 round (DC 10 + 1/2 level + WIS); from 4th, may fatigue instead.']],
       features: [
-        { lvl: 1, name: 'Bonus Feat', text: 'Improved Grapple, Stunning Fist, or Dodge.' },
-        { lvl: 1, name: 'Flurry of Blows', text: 'Full attack with extra attacks, as a two-weapon fighter with no penalty.' },
-        { lvl: 1, name: 'Stunning Fist', text: 'Once per level per day, stun a struck foe (DC 10 + 1/2 level + WIS mod).' },
+        { lvl: 1, name: 'Bonus Feat', text: 'Catch Off-Guard, Combat Reflexes, Deflect Arrows, Dodge, Improved Grapple, Scorpion Style or Throw Anything; no prerequisites.' },
+        { lvl: 1, name: 'Flurry of Blows', text: 'Full attack with one more attack at -2 on all of them, with monk level as base attack; unarmored, unarmed or with a monk weapon, full STR to damage.' },
+        { lvl: 1, name: 'Stunning Fist', text: 'Free feat. Once per level per day, stun a struck foe (DC 10 + 1/2 level + WIS mod); from 4th, may fatigue instead.' },
         { lvl: 1, name: 'Unarmed Strike', text: 'Improved Unarmed Strike; damage 1d6, rising to 1d8 at 4th.' },
-        { lvl: 2, name: 'Bonus Feat', text: 'Combat Reflexes or Deflect Arrows.' },
+        { lvl: 2, name: 'Bonus Feat', text: 'A second bonus feat from the same list.' },
         { lvl: 2, name: 'Evasion', text: 'No damage on a successful Reflex save for half.' },
         { lvl: 3, name: 'Fast Movement +10', text: 'Land speed increases while unarmored and unencumbered.' },
         { lvl: 3, name: 'Maneuver Training', text: 'Use monk level in place of BAB for CMB.' },
         { lvl: 3, name: 'Still Mind', text: '+2 on saves vs. enchantment.' },
-        { lvl: 4, name: 'Ki Pool', text: '(1/2 level) + WIS mod points. Spend for an extra flurry attack, +20 ft. speed, or +4 dodge AC.' },
+        { lvl: 4, name: 'Ki Pool', text: '(1/2 level) + WIS mod points. Spend for an extra flurry attack, +20 ft. speed, or +4 dodge AC. Ki strike: unarmed strikes count as magic.' },
         { lvl: 4, name: 'Slow Fall 20 ft.', text: 'Treat a fall as shorter when within arm’s reach of a wall.' },
         { lvl: 5, name: 'High Jump', text: 'Add level to Acrobatics checks to jump; spend ki for +20.' },
         { lvl: 5, name: 'Purity of Body', text: 'Immune to all disease, including supernatural disease.' },
-        { lvl: 6, name: 'Bonus Feat', text: 'Third monk bonus feat.' },
+        { lvl: 6, name: 'Bonus Feat', text: 'A third bonus feat; the list adds Gorgon’s Fist, Improved Bull Rush, Improved Disarm, Improved Feint, Improved Trip and Mobility.' },
         { lvl: 6, name: 'Fast Movement +20', text: 'Land speed bonus improves.' },
         { lvl: 6, name: 'Slow Fall 30 ft.', text: 'Slow fall distance improves.' },
-        { lvl: 7, name: 'Wholeness of Body', text: 'Spend 2 ki as a standard action to heal your monk level in hp.' }
+        { lvl: 7, name: 'Wholeness of Body', text: 'Spend 2 ki as a standard action to heal your monk level in hp.' },
+        { lvl: 7, name: 'Ki Strike', text: 'Unarmed strikes also count as cold iron and silver.' }
       ]
     },
 

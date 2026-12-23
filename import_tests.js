@@ -419,13 +419,28 @@ const FIXTURE = {
   eq('dagger', I.matchWeapon('bone-handled dagger'), 'Dagger');
   eq('non-weapon returns null', I.matchWeapon('rough-spun green robes'), null);
   eq('waterskin is not a weapon', I.matchWeapon('waterskin'), null);
-  eq('"balanced" is not a lance', I.matchWeapon('plain balanced knife'), null);
+  eq('"balanced" is not a lance', I.matchWeapon('plain balanced knife'), 'Dagger');
   eq('a plural still matches', I.matchWeapon('two daggers'), 'Dagger');
   eq('"hand axe" is a handaxe', I.matchWeapon('hand axe'), 'Handaxe');
   eq('other joined names', [I.matchWeapon('a great axe'), I.matchWeapon('short bow'), I.matchWeapon('great-sword'),
     I.matchWeapon('war hammer'), I.matchWeapon('quarter staff')], ['Greataxe', 'Shortbow', 'Greatsword', 'Warhammer', 'Quarterstaff']);
   eq('a short sword stays a short sword', I.matchWeapon('short sword'), 'Sword, short');
-  eq('a hunting knife is still gear', I.matchWeapon('bone-handled hunting knife'), null);
+  /* owner's picks for the pregame's vague names */
+  const picks = function (names) { return names.map(function (n) { return I.matchWeapon(n); }); };
+  eq('a hunting bow is a shortbow', picks(['hunting bow', 'Old hunting-bow and arrows']), ['Shortbow', 'Shortbow']);
+  eq('knives and dirks are daggers', picks(['belt knife', 'bone-handled hunting knife', 'two skinning knives', 'a black dirk', 'sheath knife', 'knife in a leather sheath']),
+    ['Dagger', 'Dagger', 'Dagger', 'Dagger', 'Dagger', 'Dagger']);
+  eq('a short heavy blade is a short sword', picks(['short heavy blade', 'a short, heavy blade']), ['Sword, short', 'Sword, short']);
+  eq('what goes with a weapon stays gear', picks(['knife sheath', 'sheath for a dagger', 'dagger scabbard', 'knife sharpener', 'whetstone for knives',
+    'sharpening stone', 'spare string for a hunting bow', 'arrows for a hunting bow', 'hunting bow string', 'set of knife sheaths', 'penknife']),
+    [null, null, null, null, null, null, null, null, null, null, null]);
+  const ard = function (title, text) {
+    return I.toCharacter({ charData: { name: 'T', cls: 'Monk', sheet: { arduin: { title: title, text: text } } } }).arduin.text;
+  };
+  eq('a title run into the Arduin text is taken off', ard('Awesome Future', 'Awesome FutureYou have...'), 'You have...');
+  eq('a sentence opening with the title stays', [ard('Awesome Future', 'Awesome Future awaits you.'), ard('Big Hands', 'Gain the feature.')],
+    ['Awesome Future awaits you.', 'Gain the feature.']);
+  eq('a real weapon still wins over a knife', picks(['spear with a knife lashed to it', 'sword and scabbard']), ['Spear', null]);
   const made = I.toCharacter({ charData: { name: 'T', cls: 'Rogue', inv: [{ name: 'bone-handled dagger' }] } });
   const bare = I.describeImport(made);
   ok('no Arduin is claimed when there is none',
@@ -643,6 +658,12 @@ const FIXTURE = {
   eq('and it shows on the weapon line', / ×2$/.test(E.derive(made).weapons[0].name), true);
   ok('a magic item says how many', made.magic.some(function (m) { return m.name === 'marked shrine stone ×4 (seized)'; }),
     JSON.stringify(made.magic.map(function (m) { return m.name; })));
+})();
+
+/* a Craft specialty stays on the skill */
+(function () {
+  const c = I.toCharacter({ charData: { name: 'S', cls: 'Alchemist', sheet: { skills: ['Craft (Alchemy)', 'Profession (Sailor)', 'Heal'] } } });
+  eq('the specialty is kept', [c.skills.Craft.spec, c.skills.Profession.spec, c.skills.Heal.spec], ['Alchemy', 'Sailor', undefined]);
 })();
 
 console.log('\nTwo Snakes import tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));

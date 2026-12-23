@@ -263,6 +263,20 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .vital .v-label { font-size: 9px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-faint); font-weight: 700; }
 .vital .v-value { font-family: var(--serif); font-size: 21px; font-weight: 600; line-height: 1.12; }
 .vital .v-sub { font-size: 9.5px; color: var(--ink-soft); font-family: var(--mono); line-height: 1.35; }
+.play-line { font-size: 13px; padding: 3px 0; }
+.play-switch { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; cursor: pointer; }
+.form-field { font: inherit; background: var(--paper); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 5px; padding: 2px 5px; }
+.form-number { width: 5.5em; }
+.form-text { width: 11em; max-width: 100%; }
+/* wild shape's two speed boxes, wide enough for their hints */
+.form-number[data-fk$=":speed"] { width: 7.5em; }
+.form-text[data-fk$=":other"] { width: 17em; }
+.form-result { font-weight: 600; }
+.form-warn { color: var(--warn); }
+.prep-row select { max-width: 100%; }
+.prep-level { min-width: 6.5em; }
+.prep-cast select { text-decoration: line-through; opacity: .6; }
 .vital.hero { background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, var(--card-2)), var(--card-2)); }
 
 /* breakdown chips */

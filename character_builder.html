@@ -103,6 +103,16 @@
       <div class="vitals" id="vitals"></div>
     </div>
 
+    <div class="card" id="playCard" hidden>
+      <h2>In Play <span class="hint">switches and daily uses</span></h2>
+      <div id="playBody"></div>
+    </div>
+
+    <div class="card" id="companionCard" hidden>
+      <h2>Animal Companion <span class="hint">pick the animal, the sheet works out its numbers</span></h2>
+      <div id="companionBody"></div>
+    </div>
+
     <div class="cols c2">
       <div class="card">
         <h2>Saving Throws</h2>
@@ -113,10 +123,12 @@
             <tbody></tbody>
           </table>
         </div>
+        <div class="tiny" id="saveNotes"></div>
       </div>
       <div class="card">
         <h2>Armor Class</h2>
         <div class="tbl-wrap"><table class="grid" id="acTable"><tbody></tbody></table></div>
+        <div class="tiny" id="acNotes"></div>
       </div>
     </div>
 
@@ -153,6 +165,7 @@
           <tbody></tbody>
         </table>
       </div>
+      <div class="emptystate" id="weaponMelded" hidden>Weapons are melded into the form. Its natural attacks are under In Play.</div>
       <div class="emptystate" id="weaponEmpty">No weapons yet. Add one to see attack and damage.</div>
     </div>
 
@@ -352,6 +365,7 @@
 <script src="js/data/spells_extra.js"></script>
 <script src="js/data/magic_import.js"></script>
 <script src="js/data/choices.js"></script>
+<script src="js/data/companions.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/staleguard.js"></script>
 <script src="js/storage.js"></script>
