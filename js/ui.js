@@ -600,8 +600,9 @@
 
       let ab = null;
       if (next % 4 === 0) {
-        ab = selectOf([['str', 'Strength'], ['dex', 'Dexterity'], ['con', 'Constitution'],
-          ['int', 'Intelligence'], ['wis', 'Wisdom'], ['cha', 'Charisma']], 'str');
+        /* Nothing preselected: a default here hands out Strength to anyone who clicks past. */
+        ab = selectOf([['', '— choose later —'], ['str', 'Strength'], ['dex', 'Dexterity'], ['con', 'Constitution'],
+          ['int', 'Intelligence'], ['wis', 'Wisdom'], ['cha', 'Charisma']], '');
         labelled(body, '+1 to one ability score', ab);
       }
 
@@ -689,6 +690,8 @@
           }).join(', ')));
         }
       });
+      const raises = E.abilityIncreasesEarned(CH) - E.abilityIncreasesSpent(CH);
+      if (raises > 0) todo.appendChild(el('li', '', '+1 to an ability score (' + raises + ' to assign)'));
       E.choiceSlots(CH).filter(function (x) { return !x.value; }).forEach(function (x) {
         todo.appendChild(el('li', '', x.label + ' (' + x.cls + ' ' + x.level + ')'));
       });
@@ -706,6 +709,7 @@
         go.appendChild(b);
       }
       if (E.choiceSlots(CH).some(function (x) { return !x.value; })) jump('Make class choices', 'p2', function () { $('choiceCard').scrollIntoView(); });
+      if (raises > 0) jump('Raise an ability', 'p1');
       if (ranks > 0) jump('Spend skill ranks', 'p2');
       if (feats > 0) jump('Add a feat', 'p2', toggleFeatPicker);
       if (after.casting.length) jump('Add a spell', 'p1', toggleSpellPicker);
@@ -1836,9 +1840,7 @@
     renderPicker();
     toast((replaced ? 'Replaced your existing ' + (CH.name || 'character') + ' build'
                     : 'Imported ' + (CH.name || 'character'))
-      + ' — ability scores, hit points, the rolled Arduin and known spells came across. '
-      + 'The scores are exactly as they were rolled in the pregame; the only change to them is '
-      + 'the +1 you get at 4th level. Press Save to keep it.', 'info', 11000);
+      + '. ' + IMP.describeImport(CH) + 'Press Save to keep it.', 'info', 11000);
   }
 
   function confirmReimport(rec, existing, higher, incomingLevel) {

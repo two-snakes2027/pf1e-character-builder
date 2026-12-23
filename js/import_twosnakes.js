@@ -341,6 +341,24 @@
     return ch;
   };
 
+  /* What to tell the player after an import, built from what actually arrived. The message used
+     to claim an Arduin ability for characters that have none. */
+  I.describeImport = function (ch) {
+    const st = (ch.twoSnakes && ch.twoSnakes.pregameStats) || {};
+    const scored = ['str', 'dex', 'con', 'int', 'wis', 'cha'].some(function (k) { return Number(st[k]) > 0; });
+    const spells = ((ch.spells && ch.spells.known) || []).length;
+    const got = [];
+    if (scored) got.push('ability scores');
+    if (ch.hp.current !== null && ch.hp.current !== undefined) got.push('current hit points');
+    if (ch.arduin) got.push('the rolled Arduin');
+    if (spells) got.push(spells + ' known spell' + (spells === 1 ? '' : 's'));
+    const list = got.length > 1 ? got.slice(0, -1).join(', ') + ' and ' + got[got.length - 1] : got[0];
+    return (list ? list.charAt(0).toUpperCase() + list.slice(1) + ' came across. ' : '')
+      + (scored ? 'The scores are exactly as they were rolled in the pregame; the only change to them is the +1 you get at 4th level. '
+                : 'No ability scores are on record, so they all start at 10. ')
+      + (ch.arduin ? '' : 'No Arduin ability is on record. ');
+  };
+
   /* Tolerant name match against the Core+APG spell list: case, punctuation and a trailing
      "(mass)"/"greater"/"lesser" ordering are all things the pregame wrote loosely. */
   function matchSpell(name) {

@@ -383,6 +383,14 @@ const FIXTURE = {
   eq('"balanced" is not a lance', I.matchWeapon('plain balanced knife'), null);
   eq('a plural still matches', I.matchWeapon('two daggers'), 'Dagger');
   const made = I.toCharacter({ charData: { name: 'T', cls: 'Rogue', inv: [{ name: 'bone-handled dagger' }] } });
+  const bare = I.describeImport(made);
+  ok('no Arduin is claimed when there is none',
+    !/rolled Arduin/.test(bare) && /No Arduin ability is on record/.test(bare), bare);
+  ok('no ability scores are claimed when there are none', /all start at 10/.test(bare), bare);
+  const full = I.describeImport(I.toCharacter({ charData: { name: 'F', cls: 'Wizard', stats: { str: 12 },
+    sheet: { hp: 5, spells: ['Magic Missile'], arduin: { title: 'X' } } } }));
+  ok('everything that arrived is named',
+    /Ability scores, current hit points, the rolled Arduin and 1 known spell came across/.test(full), full);
   ok('the pregame weapon name is kept in the note',
     /bone-handled dagger/.test((made.weapons[0] || {}).note || ''), JSON.stringify(made.weapons[0]));
 })();

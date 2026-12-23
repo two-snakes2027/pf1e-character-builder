@@ -102,6 +102,13 @@ const perceives = function (c) { return !!E.classSkillSet(c).Perception; };
 eq('no bloodline, no extra skill', perceives(ch), false);
 ch.choices['Sorcerer|bloodline|1|0'] = 'Draconic';
 eq('a draconic bloodline adds Perception', perceives(ch), true);
+const dragon = function (c) { return E.choiceSlots(c).filter(function (s) { return s.label === 'Dragon type'; })[0]; };
+eq('draconic asks for a dragon type, all ten offered', dragon(ch) && dragon(ch).options.length, 10);
+ch.choices['Sorcerer|dragonType|1|0'] = 'Red';
+eq('a red dragon is fire in a cone', dragon(ch) && dragon(ch).option && dragon(ch).option.text,
+  'Energy type: Fire. Breath weapon: 30-foot cone.');
+ch.choices['Sorcerer|bloodline|1|0'] = 'Fey';
+eq('other bloodlines do not ask', dragon(ch), undefined);
 ch = fresh([{ cls: 'Oracle', n: 3 }]); ch.choices['Oracle|mystery|1|0'] = 'Battle';
 eq('revelations come from the mystery', E.choiceSlots(ch).filter(function (s) { return s.label === 'Revelation'; })
   .map(function (s) { return s.options.length > 0 && s.list; }), ['revelation:Battle', 'revelation:Battle']);

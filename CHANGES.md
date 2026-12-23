@@ -4,6 +4,18 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-23 — Import message, level 4 ability, dragon type. DEPLOYED `ae9e0099c46f`
+
+- **Import message** is built from what arrived (`IMP.describeImport`); it no longer claims an
+  Arduin ability, hit points or scores that the record does not have.
+- **Level 4** preselects no ability. Taking the level without one leaves it listed as still to
+  choose, with a button to the scores.
+- **Draconic** asks for a dragon type (CRB table, checked against legacy.aonprd.com). The list is in
+  `engine.js` because `choices.js` is generated.
+- Tests: import and level-up suites extended; the new dragon and message cases fail on the old code.
+  The level 4 default has no automated test; checked in a browser.
+- Undo: revert the commit; on the server `/opt/pf1cb/backups/pre-threefixes_20261223_190035.tar.gz`.
+
 ## 2026-12-23 — Five fixes from a level 1-7 run of an imported character. DEPLOYED `5536d2678d5f`
 
 Found by importing Dude (Sorcerer) from a read-only copy of live data and levelling them.

@@ -534,6 +534,7 @@
     ['Ranger', 'favoredTerrain', 'Favored terrain', [3]],
     ['Rogue', 'rogueTalent', 'Rogue talent', [2, 4, 6]],
     ['Sorcerer', 'bloodline', 'Bloodline', [1]],
+    ['Sorcerer', 'dragonType', 'Dragon type', [1]],
     ['Witch', 'patron', 'Patron', [1]],
     ['Witch', 'hex', 'Hex', [1, 2, 4, 6]],
     ['Wizard', 'school', 'Arcane school', [1]],
@@ -541,12 +542,23 @@
     ['Wizard', 'arcaneBond', 'Arcane bond', [1]]
   ];
 
+  /* Draconic bloodline, CRB. Kept here because js/data/choices.js is generated. */
+  const DRAGON_TYPES = [
+    ['Black', 'Acid', '60-foot line'], ['Blue', 'Electricity', '60-foot line'], ['Green', 'Acid', '30-foot cone'],
+    ['Red', 'Fire', '30-foot cone'], ['White', 'Cold', '30-foot cone'], ['Brass', 'Fire', '60-foot line'],
+    ['Bronze', 'Electricity', '60-foot line'], ['Copper', 'Acid', '60-foot line'], ['Gold', 'Fire', '30-foot cone'],
+    ['Silver', 'Cold', '30-foot cone']
+  ].map(function (t) {
+    return { name: t[0], src: 'CRB', text: 'Energy type: ' + t[1] + '. Breath weapon: ' + t[2] + '.' };
+  });
+
   /* Every choice this character's class levels entitle them to, filled or not. */
   E.choiceSlots = function (ch) {
     const lists = D.CHOICES || {}, out = [], picked = ch.choices || {};
     CHOICE_RULES.forEach(function (r) {
       const n = E.classLevel(ch, r[0]);
       if (r[1] === 'opposition' && picked['Wizard|school|1|0'] === 'Universalist') return;
+      if (r[1] === 'dragonType' && picked['Sorcerer|bloodline|1|0'] !== 'Draconic') return;
       r[3].forEach(function (lv) {
         if (lv > n) return;
         for (let i = 0; i < (r[4] || 1); i++) {
@@ -554,10 +566,11 @@
           if (list === 'revelation') list = 'revelation:' + (picked['Oracle|mystery|1|0'] || '');
           const key = r[0] + '|' + r[1] + '|' + lv + '|' + i;
           const value = picked[key] || '';
+          const options = list === 'dragonType' ? DRAGON_TYPES : lists[list] || [];
           out.push({
             key: key, cls: r[0], classLevel: n, level: lv, list: list, value: value,
-            label: r[2], options: lists[list] || [],
-            option: (lists[list] || []).filter(function (o) { return o.name === value; })[0] || null
+            label: r[2], options: options,
+            option: options.filter(function (o) { return o.name === value; })[0] || null
           });
         }
       });

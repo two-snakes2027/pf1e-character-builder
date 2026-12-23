@@ -10,8 +10,10 @@ counts, what a character can do) this one is right.
 replaces the build stamp below. Served files match local; engine, drafts and class table suites pass
 against the downloaded bytes. Committed and pushed. Not tried signed in on the live site.
 
-Left as found: the import message claims the Arduin ability came across when there is none; the
-level 4 ability increase is preselected to Strength; Draconic asks for no dragon type.
+**Then deployed:** import message, level 4 ability, dragon type. **Live build is now `ae9e0099c46f`**,
+committed and pushed.
+
+**Known gap:** the Elemental bloodline never asks which element (same shape as the dragon type fix).
 
 **Live:** build `ec2a6074521f` · code at `d9cde4f`, pushed · 1 stored character (the owner deleted
 their own other imports; nothing to restore).
