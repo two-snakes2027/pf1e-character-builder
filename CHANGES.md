@@ -4,6 +4,13 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-23 — Elemental bloodline asks for an element. DEPLOYED `e4dc3d139058`
+
+Same shape as the dragon type: air, earth, fire or water, showing the energy type and the 15th
+level movement (CRB, checked against legacy.aonprd.com). Lives in `engine.js`. The level-up suite
+covers it and the two new cases that need it fail on the old code.
+Undo: revert the commit; on the server `/opt/pf1cb/backups/pre-element_20261223_190205.tar.gz`.
+
 ## 2026-12-23 — Import message, level 4 ability, dragon type. DEPLOYED `ae9e0099c46f`
 
 - **Import message** is built from what arrived (`IMP.describeImport`); it no longer claims an

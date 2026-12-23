@@ -13,7 +13,8 @@ against the downloaded bytes. Committed and pushed. Not tried signed in on the l
 **Then deployed:** import message, level 4 ability, dragon type. **Live build is now `ae9e0099c46f`**,
 committed and pushed.
 
-**Known gap:** the Elemental bloodline never asks which element (same shape as the dragon type fix).
+**Then deployed:** the Elemental bloodline's element choice. **Live build is now `e4dc3d139058`**,
+committed and pushed. It supersedes the build stamps above.
 
 **Live:** build `ec2a6074521f` · code at `d9cde4f`, pushed · 1 stored character (the owner deleted
 their own other imports; nothing to restore).

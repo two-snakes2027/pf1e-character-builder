@@ -535,6 +535,7 @@
     ['Rogue', 'rogueTalent', 'Rogue talent', [2, 4, 6]],
     ['Sorcerer', 'bloodline', 'Bloodline', [1]],
     ['Sorcerer', 'dragonType', 'Dragon type', [1]],
+    ['Sorcerer', 'element', 'Element', [1]],
     ['Witch', 'patron', 'Patron', [1]],
     ['Witch', 'hex', 'Hex', [1, 2, 4, 6]],
     ['Wizard', 'school', 'Arcane school', [1]],
@@ -552,13 +553,28 @@
     return { name: t[0], src: 'CRB', text: 'Energy type: ' + t[1] + '. Breath weapon: ' + t[2] + '.' };
   });
 
+  /* Elemental bloodline, CRB. */
+  const ELEMENTS = [
+    ['Air', 'Electricity', 'Fly 60 feet (average)'], ['Earth', 'Acid', 'Burrow 30 feet'],
+    ['Fire', 'Fire', '+30 feet base speed'], ['Water', 'Cold', 'Swim 60 feet']
+  ].map(function (t) {
+    return { name: t[0], src: 'CRB', text: 'Energy type: ' + t[1] + '. Movement, from 15th level: ' + t[2] + '.' };
+  });
+
+  /* The follow-up a bloodline asks for, and the bloodline that asks it. */
+  const BLOODLINE_EXTRA = {
+    dragonType: { bloodline: 'Draconic', options: DRAGON_TYPES },
+    element: { bloodline: 'Elemental', options: ELEMENTS }
+  };
+
   /* Every choice this character's class levels entitle them to, filled or not. */
   E.choiceSlots = function (ch) {
     const lists = D.CHOICES || {}, out = [], picked = ch.choices || {};
     CHOICE_RULES.forEach(function (r) {
       const n = E.classLevel(ch, r[0]);
       if (r[1] === 'opposition' && picked['Wizard|school|1|0'] === 'Universalist') return;
-      if (r[1] === 'dragonType' && picked['Sorcerer|bloodline|1|0'] !== 'Draconic') return;
+      const extra = BLOODLINE_EXTRA[r[1]];
+      if (extra && picked['Sorcerer|bloodline|1|0'] !== extra.bloodline) return;
       r[3].forEach(function (lv) {
         if (lv > n) return;
         for (let i = 0; i < (r[4] || 1); i++) {
@@ -566,7 +582,7 @@
           if (list === 'revelation') list = 'revelation:' + (picked['Oracle|mystery|1|0'] || '');
           const key = r[0] + '|' + r[1] + '|' + lv + '|' + i;
           const value = picked[key] || '';
-          const options = list === 'dragonType' ? DRAGON_TYPES : lists[list] || [];
+          const options = extra ? extra.options : lists[list] || [];
           out.push({
             key: key, cls: r[0], classLevel: n, level: lv, list: list, value: value,
             label: r[2], options: options,

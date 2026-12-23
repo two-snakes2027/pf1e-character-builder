@@ -109,6 +109,14 @@ eq('a red dragon is fire in a cone', dragon(ch) && dragon(ch).option && dragon(c
   'Energy type: Fire. Breath weapon: 30-foot cone.');
 ch.choices['Sorcerer|bloodline|1|0'] = 'Fey';
 eq('other bloodlines do not ask', dragon(ch), undefined);
+const element = function (c) { return E.choiceSlots(c).filter(function (s) { return s.label === 'Element'; })[0]; };
+eq('a fey bloodline asks for no element', element(ch), undefined);
+ch.choices['Sorcerer|bloodline|1|0'] = 'Elemental';
+eq('elemental asks for one of four elements', element(ch) && element(ch).options.map(function (o) { return o.name; }),
+  ['Air', 'Earth', 'Fire', 'Water']);
+ch.choices['Sorcerer|element|1|0'] = 'Water';
+eq('water is cold and swims', element(ch) && element(ch).option && element(ch).option.text,
+  'Energy type: Cold. Movement, from 15th level: Swim 60 feet.');
 ch = fresh([{ cls: 'Oracle', n: 3 }]); ch.choices['Oracle|mystery|1|0'] = 'Battle';
 eq('revelations come from the mystery', E.choiceSlots(ch).filter(function (s) { return s.label === 'Revelation'; })
   .map(function (s) { return s.options.length > 0 && s.list; }), ['revelation:Battle', 'revelation:Battle']);
