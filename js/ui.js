@@ -841,7 +841,7 @@
       inp.type = 'number'; inp.value = CH.abilities.base[a.key];
       inp.min = 3; inp.max = 20; inp.className = 'no-print';
       inp.dataset.fk = 'ab:' + a.key;
-      inp.title = 'Point buy base score';
+      inp.title = 'Base score. Level-up points go on the + and − buttons below.';
       inp.oninput = function () {
         CH.abilities.base[a.key] = Number(inp.value) || 0;
         recompute();

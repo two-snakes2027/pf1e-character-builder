@@ -4,6 +4,29 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-23 — Laaar's seized sword, and a flag on changed scores. DEPLOYED `0bd6e1adb621`
+
+From the players' chat (Bill). No restart (`server.js` unchanged). Served files match.
+
+- **Seized during the capture scene.** The import reads the final inventory, so anything taken at
+  capture was missed. New `js/data/lost_items.js` lists such things by character name; Laaar gets the
+  dark sword and the copper disc under Magic Items, marked seized. To be added to as each chosen
+  character's story is read (owner). A build imported before this needs importing again.
+- **Changed scores.** The box under each score overwrites the imported value. Rules Check now says
+  "STR was 17 on import, now 20". It does not block, and does not judge how high a rolled score is.
+
+446 import tests pass; three of the new ones fail against the old code. All suites and mutation runs
+pass. Run over all 24 captured characters: only Laaar changed, and no fresh import shows the flag.
+Browser-checked locally as Bill.
+
+**Found and NOT fixed (needs the owner's OK):** Arduin stat changes are counted twice. The game adds
+them into the stored scores (`applyArduinMods`), and the Builder adds `arduin.mods` again
+(`E.abilityScores`). Captured characters affected: Baelzar and Quenton Twohands.
+
+Undo: copy the `backups/*_pre-20261223_sword` files back and delete `js/data/lost_items.js`, or on the
+server unpack `/opt/pf1cb/backups/pre-sword_20261223_213909.tar.gz` in `/opt/pf1cb` and delete
+`js/data/lost_items.js`.
+
 ## 2026-12-23 — Pregame weapons that arrived as gear. DEPLOYED `dc88e45f58e1`
 
 Found while checking that the Builder was ready for the players: all 24 captured characters imported,

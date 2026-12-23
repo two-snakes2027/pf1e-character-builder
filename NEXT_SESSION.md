@@ -3,6 +3,11 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **Sword and score flag, 2026-12-23. Live build is `0bd6e1adb621`.** Open: (1) Arduin stat changes
+> are counted twice (Baelzar, Quenton Twohands), awaiting the owner's OK; (2) read each chosen
+> character's story for items taken at capture and add them to `js/data/lost_items.js` (nobody had
+> chosen yet).
+
 > **Ready for the players, 2026-12-23. Live build is `dc88e45f58e1`.** All 24 captured characters
 > import. Pregame weapons that arrived as gear are fixed (top entry of `CHANGES.md`). The owner is
 > messaging the group to start importing, so assume players have saved builds from here on.

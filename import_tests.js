@@ -7,7 +7,7 @@
    node import_tests.js --mutate=<name>    to prove a check can fail */
 const fs = require('fs'), path = require('path');
 global.window = {};
-['core', 'classes', 'equipment', 'feats', 'spells', 'magic_import'].forEach(function (f) { require('./js/data/' + f + '.js'); });
+['core', 'classes', 'equipment', 'feats', 'spells', 'magic_import', 'lost_items'].forEach(function (f) { require('./js/data/' + f + '.js'); });
 require('./js/engine.js');
 require('./js/import_twosnakes.js');
 const PF = global.window.PF, E = PF.ENGINE, I = PF.IMPORT, D = PF.DATA;
@@ -681,6 +681,28 @@ const FIXTURE = {
     [m('staff contract translation'), m('serpent-bow iron key'), m('vial of tree sap'), m('tree sap'), m('cudgel strap')],
     [null, null, null, null, null]);
   eq('vague blades stay gear', [m('stabbing sword'), m('woodsman axe'), m('stone hammer')], [null, null, null]);
+})();
+
+/* what the capture scene took, and a changed score (2026-12-23) */
+(function () {
+  const rec = { status: 'captured', charData: { name: 'Laaar', cls: 'Barbarian', stats: { str: 18, dex: 14, con: 15, int: 10, wis: 11, chr: 9 },
+    inv: [{ name: 'dark sword scabbard' }] } };
+  const c = I.toCharacter(rec);
+  const names = c.magic.map(function (m) { return m.name; });
+  eq('the seized sword and disc arrive', names, ['dark sword (seized)', 'copper disc (seized)']);
+  ok('marked seized, with the story', c.magic.length === 2 && c.magic[0].seized && /priest/.test(c.magic[0].note), JSON.stringify(c.magic[0]));
+  eq('nobody else gets them', I.toCharacter({ charData: { name: 'Gus', cls: 'Barbarian' } }).magic.length, 0);
+  const again = I.toCharacter({ charData: { name: 'Laaar', cls: 'Barbarian', inv: [{ name: 'dark sword' }] } });
+  eq('not listed twice if still held', again.magic.filter(function (m) { return /dark sword/.test(m.name); }).length, 0);
+
+  const said = function (x) { return E.validate(x, E.derive(x)).filter(function (w) { return / on import, now /.test(w.msg); }).map(function (w) { return w.msg.split('.')[0]; }); };
+  eq('a fresh import says nothing about scores', said(c), []);
+  c.abilities.levelUp.str = 1;
+  eq('nor does a level-up point', said(c), []);
+  c.abilities.base.str = 20; c.abilities.base.cha = 8;
+  eq('a changed score is flagged', said(c), ['STR was 18 on import, now 20', 'CHA was 9 on import, now 8']);
+  const fresh = E.blankCharacter(); fresh.abilities.base.str = 20;
+  eq('a character built from scratch is not', said(fresh), []);
 })();
 
 console.log('\nTwo Snakes import tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));

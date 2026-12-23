@@ -1790,6 +1790,17 @@
        point of the pregame, not a defect. `engine_tests.js --mutate=pointbuy` re-adds one so
        that this absence is pinned by a test rather than merely true today. */
 
+    /* The scores come over from the pregame, and the level-up increase is the only change. The box
+       under each score can still overwrite one, so say when it has (owner, 2026-12-23). This flags
+       a CHANGE from the import; it does not judge how high a rolled score is. */
+    const cameOver = (ch.twoSnakes && ch.twoSnakes.pregameStats) || {};
+    ABIL.forEach(function (k) {
+      const was = Number(cameOver[k]);
+      if (!(was > 0) || ch.abilities.base[k] === was) return;
+      warn('warn', 'Abilities', k.toUpperCase() + ' was ' + was + ' on import, now ' + ch.abilities.base[k]
+        + '. Level-up points go on the + and − buttons, not in the box.');
+    });
+
     /* ability increases */
     const earned = E.abilityIncreasesEarned(ch), used = E.abilityIncreasesSpent(ch);
     if (used > earned) warn('warn', 'Abilities', 'Spent ' + used + ' level-up ability increases but only ' + earned + ' earned (one per 4th level).');

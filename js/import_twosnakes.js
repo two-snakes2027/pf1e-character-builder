@@ -262,6 +262,13 @@
       }
     });
 
+    /* What the capture scene took is no longer in that inventory (js/data/lost_items.js). */
+    const held = (cd.inv || []).map(function (it) { return String(it.name || '').trim().toLowerCase(); });
+    ((D.IMPORT_LOST || {})[String(cd.name || '').trim().toLowerCase()] || []).forEach(function (lost) {
+      if (held.indexOf(lost.name.toLowerCase()) >= 0) return;
+      ch.magic.push({ name: lost.name + ' (seized)', slot: '', seized: true, note: I.magicNote(lost) });
+    });
+
     /* Each skill the pregame recorded earns ONE RANK (owner). A rank is the smallest unit
        that actually means "this character can do this" — it turns a class skill on (+3) and
        lifts a trained-only skill out of unusable. One rank per skill also stays inside the
