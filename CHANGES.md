@@ -4,6 +4,29 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-23 — "Items with undiscovered effects": move items there, check off effects. DEPLOYED `6aeaeef2cf8a`
+
+Owner: the DM should be able to move an item off a player's sheet into this card and check which
+effects the player sees.
+
+- The "Mysteries" card is now "Items with undiscovered effects". Clues are now "Effects".
+- DM only: an "Undiscovered" button on each magic item, gear and weapon row. A magic item's note
+  becomes unchecked effects (split at "Drawback:"; the importer's "DM to rule" remark goes to the
+  DM-only truth). A gear item's note becomes what the player can see.
+- A weapon stays in the weapon table, for its attack line, marked "effects undiscovered".
+- Each effect has a checkbox. Checking it shows it on the player's sheet. "Put back" returns a moved
+  item to its list and deletes the effects listed for it.
+- The move changes only what is LISTED: the character record is not rewritten (the entry's `from`
+  claims one row, `E.claimedRows`), so weight, bonuses and attacks are unchanged and a player's
+  older copy cannot undo it. Armor and shields cannot be moved.
+- Server: items keep `from`; an effect may now be 2000 characters (was 600). Needs a `pf1cb` restart.
+- Tests: 189 engine, 99 server, 454 import, 323 level-up, 19 drafts, 130 class table; the new ones
+  fail on the old code. Checked on screen locally as DM and player; print not looked at.
+
+Undo: copy `backups/*_pre-20261223_undiscovered` back over `js/ui.js`, `js/engine.js`, `server.js`,
+`character_builder.html`, `engine_tests.js`, `server_tests.js`.
+On the server: `/opt/pf1cb/backups/pre-undiscovered_20261224_000932.tar.gz`; unpack in `/opt/pf1cb` and restart `pf1cb`.
+
 ## 2026-12-23 — Magic scan run on 42 unjudged items. DEPLOYED `266b2556ec8e`
 
 Items on 7 captured or dead characters had never been judged, so they imported as ordinary gear. Ran

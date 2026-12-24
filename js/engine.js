@@ -1555,6 +1555,41 @@
   /* The DM's list of spells player characters may not have in this adventure. They stay listed,
      greyed out, so the DM can still give them to NPCs. Edit this line to change the list. */
   E.BANNED_SPELLS = ['Detect Magic', 'Invisibility', 'Fly', 'Identify', 'Arcane Sight', 'Rope Trick'];
+  /* Items the DM has moved to "Items with undiscovered effects". The move changes only where a row
+     is SHOWN: the character record is never rewritten, so a player's older copy cannot undo it, and
+     "Put back" cannot lose anything. Each entry's `from` claims exactly one row of one list, the
+     one with the same note where there is one. Returns { magic: {rowIndex: true}, ... }. */
+  E.claimedRows = function (ch, entries) {
+    const out = { magic: {}, items: {}, weapons: {} };
+    const str = function (v) { return String(v || ''); };
+    const claims = (entries || []).filter(function (e) { return e && e.from && out[e.from.list]; });
+    const done = [];
+    [true, false].forEach(function (exact) {
+      claims.forEach(function (e, n) {
+        if (done[n]) return;
+        const rows = (ch && ch[e.from.list]) || [];
+        for (let i = 0; i < rows.length; i++) {
+          if (out[e.from.list][i] || str(rows[i].name) !== str(e.from.name)) continue;
+          if (exact && str(rows[i].note) !== str(e.from.note)) continue;
+          out[e.from.list][i] = true; done[n] = true;
+          return;
+        }
+      });
+    });
+    return out;
+  };
+
+  /* A magic item's effect note, split into effects the DM can reveal one at a time, and the
+     importer's own remarks, which are for the DM. */
+  E.splitEffects = function (note) {
+    const aside = [];
+    const rest = String(note || '')
+      .replace(/Taken when captured — recover, replace or have the DM restore it\./g, '')
+      .replace(/UNCONFIRMED[\s\S]*?DM to rule\./g, function (m) { aside.push(m); return ''; });
+    const effects = rest.split(/(?=Drawback:)/).map(function (t) { return t.trim(); }).filter(Boolean);
+    return { effects: effects, aside: aside.join(' ') };
+  };
+
   E.isBanned = function (name) {
     const sp = E.findSpell(name);
     return E.BANNED_SPELLS.indexOf(sp ? sp.name : name) >= 0;

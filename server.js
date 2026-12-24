@@ -273,6 +273,12 @@ function itemKey(c, who) {
   return 'id|' + c.id;
 }
 
+/* Which row of the sheet an entry was moved from, so the sheet can stop listing it there. */
+function cleanFrom(f) {
+  if (!f || ['magic', 'items', 'weapons'].indexOf(f.list) < 0) return undefined;
+  return { list: f.list, name: String(f.name || '').slice(0, 200), note: String(f.note || '').slice(0, 4000) };
+}
+
 function cleanItems(list) {
   const text = function (v, max) { return String(v === undefined || v === null ? '' : v).slice(0, max); };
   const newId = function () { return crypto.randomBytes(6).toString('hex'); };
@@ -282,12 +288,13 @@ function cleanItems(list) {
       id: text(it.id, 40) || newId(),
       name: text(it.name, 120), look: text(it.look, 2000), truth: text(it.truth, 4000),
       visible: it.visible === true,
+      from: cleanFrom(it.from),
       clues: (Array.isArray(it.clues) ? it.clues : []).slice(0, 30).map(function (cl) {
         cl = cl || {};
         const dc = Math.round(Number(cl.dc));
         return {
           id: text(cl.id, 40) || newId(), dc: dc > 0 && dc < 100 ? dc : '',
-          text: text(cl.text, 600), shown: cl.shown === true
+          text: text(cl.text, 2000), shown: cl.shown === true
         };
       })
     };
@@ -298,10 +305,13 @@ function cleanItems(list) {
    and never the DCs or the truth. Built field by field so nothing new leaks by default. */
 function playerView(list) {
   return list.filter(function (it) { return it.visible; }).map(function (it) {
-    return {
+    const out = {
       name: it.name, look: it.look,
       clues: it.clues.filter(function (cl) { return cl.shown; }).map(function (cl) { return { text: cl.text }; })
     };
+    /* the player's own record already holds this name and note */
+    if (it.from) out.from = it.from;
+    return out;
   });
 }
 

@@ -1341,6 +1341,7 @@
     const tb = $('weaponTable').querySelector('tbody');
     tb.innerHTML = '';
     const ws = DER.weapons || [];
+    const claimed = claimedRows().weapons, canMove = isDM() && !!myData();
     $('weaponEmpty').hidden = ws.length > 0 || !!DER.form;
     $('weaponTable').hidden = ws.length === 0 || !!DER.form;
     $('weaponMelded').hidden = !DER.form;
@@ -1367,6 +1368,7 @@
       if (w.flurry) {
         nameTd.appendChild(el('div', 'tiny', 'Flurry of blows ' + w.flurry.seq.map(sign).join('/') + ' · ' + w.flurry.damage));
       }
+      if (claimed[i]) nameTd.appendChild(el('span', ' badge warn', 'effects undiscovered'));
       if (w.note) nameTd.appendChild(el('div', 'tiny dim', w.note));
       tr.appendChild(nameTd);
 
@@ -1386,6 +1388,7 @@
       const x = el('button', 'btn sm', '×');
       x.onclick = function () { CH.weapons.splice(i, 1); recompute(); };
       act.appendChild(cfg); act.appendChild(x);
+      if (canMove && !claimed[i]) act.appendChild(moveButton('weapons', CH.weapons[i]));
       tr.appendChild(act);
       tb.appendChild(tr);
     });
@@ -2074,9 +2077,12 @@
     if (!isDM()) $('magicPicker').hidden = true;
     const tb = $('magicTable').querySelector('tbody');
     tb.innerHTML = '';
-    $('magicEmpty').hidden = CH.magic.length > 0;
-    $('magicTable').hidden = CH.magic.length === 0;
+    const claimed = claimedRows().magic, canMove = isDM() && !!myData();
+    const none = CH.magic.every(function (m, i) { return claimed[i]; });
+    $('magicEmpty').hidden = !none;
+    $('magicTable').hidden = none;
     CH.magic.forEach(function (m, i) {
+      if (claimed[i]) return;
       const def = D.MAGIC_ITEMS.find(function (x) { return x.name === m.name; });
       const tr = el('tr');
       /* Name, slot and effect are all typeable. An imported magic item arrives with a name and a
@@ -2116,7 +2122,9 @@
       const act = el('td', 'no-print');
       const x = el('button', 'btn sm', '×');
       x.onclick = function () { CH.magic.splice(i, 1); recompute(); };
-      act.appendChild(x); tr.appendChild(act);
+      act.appendChild(x);
+      if (canMove) act.appendChild(moveButton('magic', m));
+      tr.appendChild(act);
       tb.appendChild(tr);
     });
   }
@@ -2138,7 +2146,7 @@
     S.loadItems(id).then(function (j) {
       if (CH.id !== id || JSON.stringify(j) === JSON.stringify(MYST.data)) return;
       MYST = { id: id, data: j };
-      renderMysteries();
+      renderHeld();
     }).catch(function () { /* offline: what is on screen stays */ });
   }
 
@@ -2146,7 +2154,7 @@
     return S.saveItems(id, items, rev).then(function (j) {
       if ((j.status === 200 || j.status === 409) && CH.id === id) {
         MYST = { id: id, data: { status: 200, items: j.items, rev: j.rev } };
-        renderMysteries();
+        renderHeld();
       }
       if (j.status !== 200) {
         toast(j.status === 409 ? 'These items had changed elsewhere and were reloaded. Try again.'
@@ -2165,6 +2173,50 @@
     saveMysteries(CH.id, items, MYST.data.rev);
   }
 
+  function myData() { return CH && MYST.id === CH.id && MYST.data && MYST.data.status === 200 ? MYST.data : null; }
+  function claimedRows() { const d = myData(); return E.claimedRows(CH, d ? d.items : []); }
+
+  /* Everything that depends on what the card holds. */
+  function renderHeld() {
+    const f = captureFocus();
+    renderWeapons(); renderMysteries(); renderMagic(); renderGear();
+    restoreFocus(f);
+  }
+
+  /* The DM's button on a weapon, magic item or gear row. */
+  function moveButton(list, row) {
+    const b = el('button', 'btn sm no-print', 'Undiscovered');
+    b.title = list === 'weapons'
+      ? 'Add to Items with undiscovered effects (the weapon stays here for its attack line)'
+      : 'Move to Items with undiscovered effects';
+    b.onclick = function () { moveToUndiscovered(list, row); };
+    return b;
+  }
+
+  function moveToUndiscovered(list, row) {
+    if (!myData()) return;
+    const it = { name: String(row.name || '').trim() || 'Unnamed item', look: '', truth: '', visible: true,
+      from: { list: list, name: row.name || '', note: row.note || '' }, clues: [] };
+    const effect = function (text) { it.clues.push({ dc: '', text: text, shown: false }); };
+    if (list === 'magic') {
+      const def = D.MAGIC_ITEMS.find(function (x) { return x.name === row.name; });
+      const parts = E.splitEffects(row.note || (def ? def.desc : ''));
+      parts.effects.forEach(effect);
+      it.truth = parts.aside;
+    } else {
+      it.look = row.note || '';
+      if (list === 'weapons' && row.enh) effect('+' + row.enh + ' enhancement bonus');
+    }
+    const id = CH.id, items = copyOf(MYST.data.items);
+    items.push(it);
+    saveMysteries(id, items, MYST.data.rev).then(function (saved) {
+      if (saved) {
+        toast('"' + it.name + '" is now under Items with undiscovered effects.'
+          + (CH.unsaved ? ' Press Save so the item itself is on their character.' : ''), 'info', 5000);
+      }
+    });
+  }
+
   function renderMysteries() {
     const card = $('mysteryCard'), body = $('mysteryBody');
     const dm = isDM();
@@ -2176,7 +2228,7 @@
     if (!d || d.status !== 200) {
       card.hidden = !(dm && d && d.status === 404);
       if (!card.hidden) {
-        body.appendChild(el('div', 'emptystate no-print', 'Press Save first; then you can add hidden items.'));
+        body.appendChild(el('div', 'emptystate no-print', 'Press Save first; then you can add items here.'));
       }
       return;
     }
@@ -2185,7 +2237,7 @@
     $('btnAddMystery').hidden = !dm;
     /* the DM's working notes never print */
     card.classList.toggle('no-print', !items.some(function (it) { return !dm || it.visible; }));
-    if (!items.length) body.appendChild(el('div', 'emptystate no-print', 'No hidden items for this character.'));
+    if (!items.length) body.appendChild(el('div', 'emptystate no-print', 'No items with undiscovered effects.'));
 
     const button = function (label, fn) {
       const b = el('button', 'btn sm no-print', label); b.onclick = fn; return b;
@@ -2197,31 +2249,51 @@
       if (dm) {
         head.appendChild(el('span', ' no-print badge ' + (it.visible ? 'ok' : 'warn'),
           it.visible ? 'on their sheet' : 'hidden from player'));
-        const show = button(it.visible ? 'Hide' : 'Show to player', function () {
-          changeMysteries(function (list) { list[i].visible = !list[i].visible; });
-        });
-        show.classList.add('e-x');
-        head.appendChild(show);
-        head.appendChild(button('Edit', function () { editMystery(i); }));
-        head.appendChild(button('×', function () {
-          confirmModal('Delete this item?', '"' + it.name + '", its clues and its truth will be gone.',
-            function () { changeMysteries(function (list) { list.splice(i, 1); }); });
-        }));
+        /* A moved item is one they are carrying: it can go back, but not be hidden. */
+        if (!it.from) {
+          const show = button(it.visible ? 'Hide' : 'Show to player', function () {
+            changeMysteries(function (list) { list[i].visible = !list[i].visible; });
+          });
+          show.classList.add('e-x');
+          head.appendChild(show);
+        }
+        const edit = button('Edit', function () { editMystery(i); });
+        if (it.from) edit.classList.add('e-x');
+        head.appendChild(edit);
+        const drop = function () { changeMysteries(function (list) { list.splice(i, 1); }); };
+        if (it.from) {
+          head.appendChild(button('Put back', function () {
+            if (!it.clues.length && !it.truth) { drop(); return; }
+            confirmModal('Put it back?', '"' + it.name + '" goes back to their ordinary list. The effects '
+              + 'listed here, and your notes, will be deleted.', drop, 'Put back');
+          }));
+        } else {
+          head.appendChild(button('×', function () {
+            confirmModal('Delete this item?', '"' + it.name + '", its effects and its truth will be gone.', drop);
+          }));
+        }
       }
       box.appendChild(head);
       if (it.look) box.appendChild(el('div', 'e-body myst-text', it.look));
 
       if (dm) {
         it.clues.forEach(function (cl, n) {
-          const row = el('div', 'myst-clue' + (cl.shown ? '' : ' no-print'));
+          const row = el('label', 'myst-clue' + (cl.shown ? '' : ' no-print'));
+          const tick = document.createElement('input');
+          tick.type = 'checkbox'; tick.className = 'no-print'; tick.checked = cl.shown;
+          tick.onchange = function () {
+            changeMysteries(function (list) {
+              list[i].clues[n].shown = tick.checked;
+              /* a checked effect must reach their sheet */
+              if (tick.checked) list[i].visible = true;
+            });
+          };
+          row.appendChild(tick);
           row.appendChild(el('span', 'myst-dc no-print', cl.dc ? 'Perception ' + cl.dc : 'No roll'));
           row.appendChild(el('span', 'myst-text', cl.text));
-          row.appendChild(button(cl.shown ? 'Take back' : 'Reveal', function () {
-            changeMysteries(function (list) { list[i].clues[n].shown = !list[i].clues[n].shown; });
-          }));
-          if (cl.shown) row.appendChild(el('span', 'badge ok no-print', 'revealed'));
           box.appendChild(row);
         });
+        if (!it.clues.length) box.appendChild(el('div', 'tiny dim no-print', 'No effects listed yet. Press Edit to add them.'));
         if (it.truth) box.appendChild(el('div', 'myst-truth myst-text no-print', 'Only you: ' + it.truth));
       } else if (it.clues.length) {
         box.appendChild(el('div', 'tiny dim', 'What you have discovered'));
@@ -2247,10 +2319,10 @@
       f.appendChild(inp);
       return f;
     };
-    modal(index === null ? 'New hidden item' : 'Edit hidden item', function (body) {
+    modal(index === null ? 'New item with undiscovered effects' : 'Edit item', function (body) {
       body.appendChild(field('What the player calls it', it.name, 0, function (v) { it.name = v; }));
       body.appendChild(field('What they can see', it.look, 3, function (v) { it.look = v; }));
-      body.appendChild(el('div', 'tiny dim', 'Clues. Leave the number empty for one that is found through use.'));
+      body.appendChild(el('div', 'tiny dim', 'Effects. Each stays off their sheet until you check it. The number is the Perception roll that finds it; leave it empty for one found through use.'));
       const rows = el('div');
       const draw = function () {
         rows.innerHTML = '';
@@ -2260,7 +2332,7 @@
           dc.type = 'number'; dc.min = 1; dc.value = cl.dc; dc.setAttribute('aria-label', 'Perception number');
           dc.oninput = function () { cl.dc = dc.value; };
           const tx = document.createElement('textarea');
-          tx.rows = 2; tx.value = cl.text; tx.setAttribute('aria-label', 'Clue');
+          tx.rows = 2; tx.value = cl.text; tx.setAttribute('aria-label', 'Effect');
           tx.oninput = function () { cl.text = tx.value; };
           const x = el('button', 'btn sm', '×');
           x.onclick = function () { it.clues.splice(n, 1); draw(); };
@@ -2270,7 +2342,7 @@
       };
       draw();
       body.appendChild(rows);
-      const add = el('button', 'btn sm', '+ Add clue');
+      const add = el('button', 'btn sm', '+ Add effect');
       add.onclick = function () { it.clues.push(blank('')); draw(); };
       body.appendChild(add);
       body.appendChild(field('The truth (only you ever see this)', it.truth, 5, function (v) { it.truth = v; }));
@@ -2333,9 +2405,12 @@
         + 'taken when this character was captured. They are listed so the gear that mattered is '
         + 'not forgotten, but they add no weight or value until you press "Got it back".'));
     } else if (banner) { banner.remove(); }
-    $('gearEmpty').hidden = CH.items.length > 0;
-    $('gearTable').hidden = CH.items.length === 0;
+    const claimed = claimedRows().items, canMove = isDM() && !!myData();
+    const none = CH.items.every(function (it, i) { return claimed[i]; });
+    $('gearEmpty').hidden = !none;
+    $('gearTable').hidden = none;
     CH.items.forEach(function (it, i) {
+      if (claimed[i]) return;
       const tr = el('tr');
       const nmTd = el('td');
       const nm = document.createElement('input');
@@ -2365,7 +2440,9 @@
       const act = el('td', 'no-print');
       const x = el('button', 'btn sm', '×');
       x.onclick = function () { CH.items.splice(i, 1); recompute(); };
-      act.appendChild(x); tr.appendChild(act);
+      act.appendChild(x);
+      if (canMove) act.appendChild(moveButton('items', it));
+      tr.appendChild(act);
       tb.appendChild(tr);
     });
   }
@@ -2651,10 +2728,10 @@
     return close;
   }
 
-  function confirmModal(title, text, onYes) {
+  function confirmModal(title, text, onYes, yes) {
     modal(title, function (body) { body.appendChild(el('p', '', text)); }, [
       { label: 'Cancel', fn: function (close) { close(); } },
-      { label: 'Delete', primary: true, fn: function (close) { close(); onYes(); } }
+      { label: yes || 'Delete', primary: true, fn: function (close) { close(); onYes(); } }
     ]);
   }
 

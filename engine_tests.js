@@ -684,6 +684,20 @@ function mk(over) {
     slot.options.some(function (g) { return g.names.indexOf('Fly') >= 0; }), true);
 })();
 
+/* Items moved to "Items with undiscovered effects": display only, one row per entry. */
+(function () {
+  const ch = { magic: [{ name: 'ring', note: 'plain' }, { name: 'ring', note: 'hot' }], items: [{ name: 'rope', note: '' }], weapons: [] };
+  const claim = function (list, name, note) { return { from: { list: list, name: name, note: note } }; };
+  const held = E.claimedRows(ch, [claim('magic', 'ring', 'hot'), { name: 'no from' }]);
+  eq('the row with the same note is taken, not its namesake', [held.magic, held.items], [{ 1: true }, {}]);
+  eq('an edited note still matches by name, one row only', E.claimedRows(ch, [claim('magic', 'ring', 'gone')]).magic, { 0: true });
+  eq('two entries take two rows', E.claimedRows(ch, [claim('magic', 'ring', 'x'), claim('magic', 'ring', 'hot')]).magic, { 0: true, 1: true });
+  eq('an item with another name is left alone', E.claimedRows(ch, [claim('items', 'torch', '')]).items, {});
+  eq('a note splits into effect, drawback and the DM\'s remark',
+    E.splitEffects('UNCONFIRMED — never shown working. DM to rule. It hums. Drawback: hunted. Taken when captured — recover, replace or have the DM restore it.'),
+    { effects: ['It hums.', 'Drawback: hunted.'], aside: 'UNCONFIRMED — never shown working. DM to rule.' });
+})();
+
 /* ============================================================ REPORT */
 console.log('\nPathfinder 1E Character Builder — engine tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));
 console.log('  pass ' + pass + '   fail ' + fail);

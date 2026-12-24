@@ -435,6 +435,14 @@ async function waitUp(ms) {
   r = await get(huckCookie, 'spoof');
   eq('claiming another player\'s pregame character gets nothing', (r.json || {}).items, []);
 
+  const moved = { name: 'ring', from: { list: 'magic', name: 'ring', note: 'N', extra: 'x' }, visible: true,
+    clues: [{ text: 'E'.repeat(900), shown: false }] };
+  await put(dmCookie, [moved], (await get(dmCookie, 'laaar2')).json.rev, 'laaar2');
+  r = await get(mikeCookie, 'laaar2');
+  eq('a moved item tells the player\'s sheet which row to leave out',
+    (((r.json || {}).items || [])[0] || {}).from, { list: 'magic', name: 'ring', note: 'N' });
+  eq('a long effect is kept whole', (((((await get(dmCookie, 'laaar2')).json.items || [])[0] || {}).clues || [])[0] || {}).text.length, 900);
+
   report();
 })().catch(function (e) {
   fail++; failures.push('harness threw: ' + e.message);

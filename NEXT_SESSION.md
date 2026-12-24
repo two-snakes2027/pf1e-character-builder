@@ -3,6 +3,11 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **Live build is `6aeaeef2cf8a`, 2026-12-23:** the DM can move items off a sheet into "Items with
+> undiscovered effects" (was "Mysteries") and tick effects to show them (top entry of `CHANGES.md`).
+> Deployed with a `pf1cb` restart, committed and pushed. Not tried with a real sign-in or in print.
+> Weapons stay in the weapon table; armor and shields cannot be moved. This replaces the build stamps below.
+
 > **Live build is `266b2556ec8e`, 2026-12-23:** magic scan run on 42 unjudged items (top entry of
 > `CHANGES.md`): one new magical item, two uncertain. Deployed (no restart), committed and pushed. Saved
 > builds are unchanged; only later imports see it. This replaces the build stamps below.
