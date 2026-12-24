@@ -3,6 +3,11 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **Live build is `c4eda3615b69`, 2026-12-24:** no spending more skill ranks than the character has,
+> and the DM's list now shows every character saved on the server, labelled with its owner (top two
+> entries of `CHANGES.md`). Deployed (no restart), committed and pushed. An import reaches the DM only after the player
+> presses Save. Not tried with a real sign-in. This replaces the build stamps below.
+
 > **Live build is `b0297d0e9d71`, 2026-12-23:** a skill takes no more ranks than the character's level
 > (top entry of `CHANGES.md`). Deployed (no restart), committed and pushed. The total ranks spent is still
 > only warned about. This replaces the build stamps below.

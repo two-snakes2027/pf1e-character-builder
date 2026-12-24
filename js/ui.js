@@ -437,7 +437,8 @@
       const lv = c.levels.reduce(function (s, l) { return s + l.n; }, 0);
       /* S.describe already folds the level into an unnamed draft's label, so adding it again
          would read "(unnamed · Sorcerer 1)  (1)". */
-      sel.appendChild(new Option(c.name + (lv && !c.unnamed ? '  (' + lv + ')' : ''), c.id));
+      sel.appendChild(new Option(c.name + (lv && !c.unnamed ? '  (' + lv + ')' : '')
+        + (c.owner ? ' — ' + c.owner : ''), c.id));
     });
     if (!list.some(function (c) { return c.id === CH.id; })) {
       sel.appendChild(new Option(S.describe(CH), CH.id));
@@ -1614,14 +1615,16 @@
 
       const rk = el('td', 'num');
       const inp = document.createElement('input');
-      inp.type = 'number'; inp.min = 0; inp.max = E.totalLevel(CH); inp.value = s.ranks; inp.dataset.fk = 'sk:' + s.name + ':r';
+      inp.type = 'number'; inp.min = 0; inp.max = E.rankLimit(CH, s.name); inp.value = s.ranks; inp.dataset.fk = 'sk:' + s.name + ':r';
       inp.oninput = function () {
         if (!CH.skills[s.name]) CH.skills[s.name] = { ranks: 0, misc: 0 };
-        const ranks = E.cappedRanks(CH, inp.value), level = E.totalLevel(CH);
+        const ranks = E.cappedRanks(CH, s.name, inp.value), level = E.totalLevel(CH);
         if (Number(inp.value) > ranks) {
           inp.value = ranks;
-          toast(level ? 'A skill can hold no more ranks than your level (' + level + ').'
-            : 'Add a class level first: a skill holds no more ranks than your level.', 'warn', 4000);
+          const total = E.skillRankBudget(CH).total;
+          toast(!level ? 'Add a class level first: you have no skill ranks to spend yet.'
+            : ranks >= level ? 'A skill can hold no more ranks than your level (' + level + ').'
+              : 'You have no more skill ranks to spend (' + total + ' in all).', 'warn', 4000);
         }
         CH.skills[s.name].ranks = ranks;
         recompute();

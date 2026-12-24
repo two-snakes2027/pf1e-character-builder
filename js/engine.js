@@ -1402,10 +1402,17 @@
     return set;
   };
 
-  /* A skill holds no more ranks than the character has levels. Class, feat and item bonuses come
-     on top of the ranks, so a total may well be higher. */
-  E.cappedRanks = function (ch, value) {
-    return Math.max(0, Math.min(E.totalLevel(ch), Math.floor(Number(value) || 0)));
+  /* The most ranks one skill may be set to now: no more than the character has levels, and no
+     more than it holds already plus what is left to spend. Over budget, it can be kept or
+     lowered but not raised. Class, feat and item bonuses come on top of the ranks, so a skill's
+     total may well be higher. */
+  E.rankLimit = function (ch, name) {
+    const held = Number(((ch.skills || {})[name] || {}).ranks) || 0;
+    return Math.min(E.totalLevel(ch), held + Math.max(0, E.skillRankBudget(ch).left));
+  };
+
+  E.cappedRanks = function (ch, name, value) {
+    return Math.max(0, Math.min(E.rankLimit(ch, name), Math.floor(Number(value) || 0)));
   };
 
   E.skillRankBudget = function (ch) {

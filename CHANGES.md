@@ -4,6 +4,42 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-24 — The DM's list shows players' saved characters. DEPLOYED `c4eda3615b69`
+
+Owner, signed in as DM, could not see what players had imported. The server sent them all; the
+picker then hid any stamped by another person's browser (the rule that keeps two players on one
+browser apart). The DM's local check had missed it because its test character had no stamp.
+
+- The DM now lists every character saved on the server, labelled "— owner". Unsaved drafts stay
+  private: the DM sees an import only after the player presses Save.
+- The DM's import never matches, replaces or deletes a player's character.
+- The DM's cached copy of a character deleted or replaced on the server is dropped on the next
+  load, unless it has unsaved edits.
+- Tests: 26 storage (old `storage.js` fails 3; removing the import guard fails 1), 197 engine,
+  99 server, 454 import, 323 level-up, 130 class table. Checked on screen locally.
+
+Undo: copy `backups/storage.js_pre-20261224_dmview`, `ui.js_pre-20261224_dmview` and
+`storage_tests.js_pre-20261224_dmview` back over `js/storage.js`, `js/ui.js`, `storage_tests.js`.
+On the server: `/opt/pf1cb/backups/pre-dmview_20261224_190832.tar.gz` (both 2026-12-24 changes;
+no restart needed).
+
+## 2026-12-24 — No spending more skill ranks than the character has. DEPLOYED `c4eda3615b69`
+
+Owner: block overspending the total too, not only one skill past the level.
+
+- A Ranks box takes no more than it already holds plus what is left, and never more than the
+  level. Past that it is set to the most allowed, with the reason, for the DM too. `E.rankLimit`,
+  `E.cappedRanks(ch, name, value)`.
+- A character already over budget (lower level or INT) can keep or lower ranks, not raise them.
+- Companion skills unchanged.
+- Tests: 197 engine, 99 server, 454 import, 323 level-up, 19 storage, 130 class table; 6 new or
+  changed engine checks fail on the old engine. Checked on screen locally.
+
+Undo: copy `backups/ui.js_pre-20261224_totalcap`, `engine.js_pre-20261224_totalcap` and
+`engine_tests.js_pre-20261224_totalcap` back over `js/ui.js`, `js/engine.js`, `engine_tests.js`.
+On the server: `/opt/pf1cb/backups/pre-dmview_20261224_190832.tar.gz` (both 2026-12-24 changes;
+no restart needed).
+
 ## 2026-12-23 — A skill takes no more ranks than the character's level. DEPLOYED `b0297d0e9d71`
 
 Owner: at level 3 no more than 3 ranks in any one skill; bonuses come on top.

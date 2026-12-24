@@ -102,6 +102,29 @@ const left = S.rawList().map(function (c) { return c.id; });
 ok('bill sweeping his own husks leaves james\'s alone', left.indexOf('jhusk') >= 0, left.join(','));
 ok('and bill\'s own husk is gone', left.indexOf('bhusk') < 0, left.join(','));
 
+/* ---------------------------------------------------------------- what the DM sees */
+reset();
+S.remote.user = '__dm__'; S.remote.role = 'dm';
+/* A player's saved character as the pull leaves it: stamped by their browser, owned by them. */
+S.save(draft({ id: 'jt', name: 'Testikles', localOwner: 'jeff', remoteOwner: 'jeff',
+  twoSnakes: { key: 'ts_char:jeff:1', charName: 'Testikles' } }));
+ok('the test record has a pregame identity', !!E.pregameId(S.load('jt')));
+S.save(draft({ id: 'mine', name: 'Hakim' }));
+S.save(draft({ id: 'private', name: 'Unsent', localOwner: 'jeff' }));   /* never saved to the server */
+eq('the DM lists a player\'s saved character, not their unsaved draft',
+  S.list().map(function (c) { return c.name; }).sort(), ['Hakim', 'Testikles']);
+eq('and it says whose it is',
+  S.list().filter(function (c) { return c.id === 'jt'; }).map(function (c) { return c.owner; }), ['jeff']);
+eq('the DM\'s import never matches a player\'s character',
+  S.findByPregame(E.pregameId(S.load('jt'))).length, 0);
+S.remote.user = 'mike'; S.remote.role = 'player';
+eq('another player still does not see it',
+  S.list().map(function (c) { return c.name; }).filter(function (n) { return n === 'Testikles'; }), []);
+S.remote.user = 'jeff';
+eq('its owner sees it, and an import matches it',
+  S.findByPregame(E.pregameId(S.load('jt'))).map(function (c) { return c.id; }), ['jt']);
+S.remote.role = null;
+
 /* ---------------------------------------------------------------- "saved" means saved
    A reload reads the draft back from storage, so whether it is unsaved has to live there. */
 let server = {}, lastPut = null, duringPut = null, putStatus = 200;
@@ -154,6 +177,18 @@ async function savedStateTests() {
   eq('an old draft the server never got reads unsaved', S.load('never').unsaved, true);
   eq('an old draft matching the server reads saved', S.load('same').unsaved, false);
   eq('an old draft differing from the server reads unsaved', S.load('edited').unsaved, true);
+
+  /* The DM's cached copies of players' characters follow what the server still has. */
+  signedIn();
+  S.remote.user = '__dm__'; S.remote.role = 'dm';
+  [['gone', false], ['edits', true], ['kept', false]].forEach(function (r) {
+    S.save(draft({ id: r[0], name: r[0], localOwner: 'jeff', remoteOwner: 'jeff', unsaved: r[1] }));
+  });
+  server.kept = draft({ id: 'kept', name: 'kept' });
+  await S.pullAll();
+  eq('a copy the server no longer lists is dropped, unless it has unsaved edits',
+    S.rawList().map(function (c) { return c.id; }).sort(), ['edits', 'kept']);
+  S.remote.role = null;
 }
 
 savedStateTests().catch(function (e) { fails.push('saved-state tests threw: ' + e.message); }).then(report);

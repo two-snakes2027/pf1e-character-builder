@@ -52,11 +52,19 @@
 
   function draftOwner(c) { return String((c && c.localOwner) || '').toLowerCase(); }
 
+  /* A copy of another person's saved character, as the DM's pull leaves it. */
+  S.isOthers = function (c) {
+    const me = S.currentUser();
+    return !!(me && c && c.remoteOwner && String(c.remoteOwner).toLowerCase() !== me);
+  };
+
   S.visibleToCurrentUser = function (c) {
     const me = S.currentUser();
     const owner = draftOwner(c);
     if (!me || !owner) return true;          /* signed out, or a draft from before owners existed */
-    return owner === me;
+    if (owner === me) return true;
+    /* The DM sees every character saved on the server. A draft never saved stays private. */
+    return !!(S.remote && S.remote.role === 'dm') && S.isOthers(c);
   };
 
   /* An EMPTY, UNNAMED draft is a husk: pressing "New" and walking away leaves one, and they
@@ -105,7 +113,8 @@
       .filter(function (c) { return S.visibleToCurrentUser(c); })
       .map(function (c) {
         return { id: c.id, name: S.describe(c), unnamed: !String(c.name || '').trim(),
-                 savedAt: c.savedAt || 0, levels: c.levels || [] };
+                 savedAt: c.savedAt || 0, levels: c.levels || [],
+                 owner: S.isOthers(c) ? c.remoteOwner : '' };
       })
       .sort(function (a, b) { return (b.savedAt || 0) - (a.savedAt || 0); });
   };
@@ -156,8 +165,9 @@
      new file per attempt. */
   S.findByPregame = function (identity) {
     if (!identity) return [];
+    /* The DM's import must never match, and so replace or delete, a player's character. */
     return S.list().map(function (row) { return S.load(row.id); })
-      .filter(function (c) { return c && PF.ENGINE.pregameId(c) === identity; });
+      .filter(function (c) { return c && !S.isOthers(c) && PF.ENGINE.pregameId(c) === identity; });
   };
 
   S.lastId = function () { return lsGet(LAST); };
@@ -293,6 +303,7 @@
       if (res.status !== 200) throw new Error('list failed');
       return res.json();
     }).then(function (j) {
+      if (R.role === 'dm') dropGone(j.characters || []);
       return Promise.all((j.characters || []).map(function (row) {
         const localRaw = S.load(row.id);
         if (localRaw && (localRaw.savedAt || 0) >= (row.savedAt || 0)) return null;  /* ours is newer */
@@ -322,6 +333,16 @@
   /* Drafts written before `unsaved` was stored carry no answer, so work one out: not on the
      server at all, or different from the server's copy, means unsaved. Never guesses "saved"
      for a build the server does not hold. */
+  /* The DM is sent every saved character, so a copy of a player's that is no longer listed was
+     deleted or replaced. Only this browser's copy goes, and not one with unsaved edits. */
+  function dropGone(rows) {
+    const onServer = {};
+    rows.forEach(function (row) { onServer[row.id] = true; });
+    S.rawList().forEach(function (c) {
+      if (c.id && !onServer[c.id] && c.unsaved === false && S.isOthers(c)) localRemove(c.id);
+    });
+  }
+
   function markLegacyDrafts(rows) {
     const onServer = {};
     rows.forEach(function (row) { onServer[row.id] = true; });

@@ -701,10 +701,24 @@ function mk(over) {
 /* A skill holds no more ranks than the character has levels. */
 (function () {
   const ch = E.blankCharacter();
-  eq('no levels, no ranks', E.cappedRanks(ch, 2), 0);
+  const cap = function (v, name) { return E.cappedRanks(ch, name || 'Climb', v); };
+  eq('no levels, no ranks', cap(2), 0);
   ch.levels = [{ cls: 'Fighter', n: 2 }, { cls: 'Rogue', n: 1 }];
-  eq('the cap is the total level, across classes', [E.cappedRanks(ch, 9), E.cappedRanks(ch, 3), E.cappedRanks(ch, 1)], [3, 3, 1]);
-  eq('nothing negative or fractional', [E.cappedRanks(ch, -2), E.cappedRanks(ch, 2.7), E.cappedRanks(ch, '')], [0, 2, 0]);
+  eq('the cap is the total level, across classes', [cap(9), cap(3), cap(1)], [3, 3, 1]);
+  eq('nothing negative or fractional', [cap(-2), cap(2.7), cap('')], [0, 2, 0]);
+
+  ch.race = 'Dwarf';   /* no extra ranks from race */
+  const total = E.skillRankBudget(ch).total;
+  eq('the budget used below', total, 12);
+  const r = function (n) { return { ranks: n, misc: 0 }; };
+  ch.skills = { Climb: r(3), Ride: r(3), Swim: r(3), Stealth: r(1) };
+  eq('a new skill gets only what is left', cap(3, 'Bluff'), 2);
+  eq('a skill counts what it already holds', [cap(3, 'Climb'), cap(3, 'Stealth')], [3, 3]);
+  ch.skills.Bluff = r(2);
+  eq('nothing left, nothing more', [cap(3, 'Perception'), cap(3, 'Stealth'), cap(3, 'Bluff')], [0, 1, 2]);
+  ch.skills.Stealth = r(3); ch.skills.Bluff = r(3);
+  eq('over budget: keep or lower, never raise',
+    [cap(3, 'Stealth'), cap(1, 'Stealth'), cap(1, 'Perception'), E.cappedRanks(ch, 'Climb', 9)], [3, 1, 0, 3]);
 })();
 
 /* ============================================================ REPORT */
