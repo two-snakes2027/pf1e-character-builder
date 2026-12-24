@@ -3,6 +3,10 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **Live build is `85bf038a3952`, 2026-12-23:** a magic item's effect opens in a pop-up instead of a
+> two-row box (top entry of `CHANGES.md`). Deployed (no restart), committed and pushed. Print not looked
+> at. This replaces the build stamps below.
+
 > **Live build is `6aeaeef2cf8a`, 2026-12-23:** the DM can move items off a sheet into "Items with
 > undiscovered effects" (was "Mysteries") and tick effects to show them (top entry of `CHANGES.md`).
 > Deployed with a `pf1cb` restart, committed and pushed. Not tried with a real sign-in or in print.

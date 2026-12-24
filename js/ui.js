@@ -2112,13 +2112,18 @@
          the Effect column shows what the story established, held on the row as `note`. Before
          2026-09-10 this cell rendered '' for those rows, which made an imported magic item look
          like it did nothing at all. */
+      /* The cell shows the first few lines; the whole text opens in a pop-up. */
       const effTd = el('td', 'tiny dim');
-      const effIn = document.createElement('textarea');
-      effIn.className = 'cell-input'; effIn.rows = 2;
-      effIn.value = m.note || (def ? def.desc : '');
-      effIn.placeholder = def ? def.desc : 'What does it do?';
-      effIn.oninput = function () { CH.magic[i].note = effIn.value; persist(); };
-      effTd.appendChild(effIn); tr.appendChild(effTd);
+      const peek = el('button', 'note-peek');
+      peek.type = 'button'; peek.title = 'Read or edit the whole effect';
+      const show = function () {
+        const text = m.note || (def ? def.desc : '');
+        peek.textContent = text || 'What does it do?';
+        peek.classList.toggle('empty', !text);
+      };
+      show();
+      peek.onclick = function () { openEffect(m, def, show); };
+      effTd.appendChild(peek); tr.appendChild(effTd);
       const act = el('td', 'no-print');
       const x = el('button', 'btn sm', '×');
       x.onclick = function () { CH.magic.splice(i, 1); recompute(); };
@@ -2127,6 +2132,21 @@
       tr.appendChild(act);
       tb.appendChild(tr);
     });
+  }
+
+  /* A magic item's whole effect, in a box that grows to fit it. */
+  function openEffect(m, def, changed) {
+    const box = el('textarea', 'notes note-full');
+    box.value = m.note || (def ? def.desc : '');
+    box.placeholder = def ? def.desc : 'What does it do?';
+    box.setAttribute('aria-label', 'Effect');
+    const fit = function () {
+      box.style.height = 'auto';
+      box.style.height = (box.scrollHeight + 2) + 'px';
+    };
+    box.oninput = function () { m.note = box.value; persist(); changed(); fit(); };
+    modal(m.name || 'Magic item', function (body) { body.appendChild(box); });
+    fit();                              /* only measurable once it is on the page */
   }
 
   /* ---------------------------------------------------------------- hidden items

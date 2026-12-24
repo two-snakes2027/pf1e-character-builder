@@ -4,6 +4,20 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-23 — A magic item's effect opens in a pop-up. DEPLOYED `85bf038a3952`
+
+Owner: scrolling a long effect in the tiny table box was ungainly.
+
+- The Effect cell of Magic Items shows the first three lines, no scrollbar. Clicking it opens a
+  pop-up with the whole text in a box that grows to fit, still editable (Close, × or Escape).
+- A printed sheet now shows the whole effect (the old box was two rows).
+- The name column keeps a minimum width so a long effect cannot squeeze it.
+- Checked locally on desktop and at phone width; print not looked at.
+
+Undo: copy `backups/ui.js_pre-20261223_effectpopup` to `js/ui.js` and
+`backups/styles.css_pre-20261223_effectpopup` to `css/styles.css`.
+On the server: `/opt/pf1cb/backups/pre-effectpopup_20261224_001639.tar.gz` (no restart needed).
+
 ## 2026-12-23 — "Items with undiscovered effects": move items there, check off effects. DEPLOYED `6aeaeef2cf8a`
 
 Owner: the DM should be able to move an item off a player's sheet into this card and check which

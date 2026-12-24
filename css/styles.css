@@ -492,6 +492,15 @@ textarea.notes {
   border: 1px solid transparent; border-radius: 4px; padding: 1px 3px; resize: vertical; }
 .cell-input:hover { border-color: var(--line); }
 .cell-input:focus { border-color: var(--accent, #b5651d); background: var(--paper); outline: none; }
+/* A magic item's effect in its table cell: a few lines, no scrollbar, click for the rest. */
+.note-peek { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+  width: 100%; min-width: 180px; text-align: left; white-space: pre-wrap; font: inherit; color: inherit;
+  background: transparent; border: 1px solid var(--line-soft); border-radius: 4px; padding: 3px 6px; cursor: pointer; }
+.note-peek:hover { border-color: var(--accent, #b5651d); }
+.note-peek.empty { font-style: italic; color: var(--ink-faint); }
+#magicTable td:first-child .cell-input { min-width: 11em; }   /* a long effect must not squeeze the name */
+textarea.notes.note-full { min-height: 8em; overflow: hidden; }
+@media print { .note-peek { display: block; overflow: visible; border-color: transparent; } .note-peek.empty { display: none; } }
 .adjust-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 8px; margin: 6px 0 14px; }
 .adjust-grid .field { display: flex; flex-direction: column; gap: 2px; }
