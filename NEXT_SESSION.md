@@ -3,6 +3,10 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **Live build is `b0297d0e9d71`, 2026-12-23:** a skill takes no more ranks than the character's level
+> (top entry of `CHANGES.md`). Deployed (no restart), committed and pushed. The total ranks spent is still
+> only warned about. This replaces the build stamps below.
+
 > **Live build is `85bf038a3952`, 2026-12-23:** a magic item's effect opens in a pop-up instead of a
 > two-row box (top entry of `CHANGES.md`). Deployed (no restart), committed and pushed. Print not looked
 > at. This replaces the build stamps below.

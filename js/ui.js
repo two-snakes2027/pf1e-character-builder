@@ -1614,10 +1614,16 @@
 
       const rk = el('td', 'num');
       const inp = document.createElement('input');
-      inp.type = 'number'; inp.min = 0; inp.value = s.ranks; inp.dataset.fk = 'sk:' + s.name + ':r';
+      inp.type = 'number'; inp.min = 0; inp.max = E.totalLevel(CH); inp.value = s.ranks; inp.dataset.fk = 'sk:' + s.name + ':r';
       inp.oninput = function () {
         if (!CH.skills[s.name]) CH.skills[s.name] = { ranks: 0, misc: 0 };
-        CH.skills[s.name].ranks = Number(inp.value) || 0;
+        const ranks = E.cappedRanks(CH, inp.value), level = E.totalLevel(CH);
+        if (Number(inp.value) > ranks) {
+          inp.value = ranks;
+          toast(level ? 'A skill can hold no more ranks than your level (' + level + ').'
+            : 'Add a class level first: a skill holds no more ranks than your level.', 'warn', 4000);
+        }
+        CH.skills[s.name].ranks = ranks;
         recompute();
       };
       rk.appendChild(inp); tr.appendChild(rk);

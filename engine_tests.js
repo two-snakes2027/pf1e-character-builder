@@ -698,6 +698,15 @@ function mk(over) {
     { effects: ['It hums.', 'Drawback: hunted.'], aside: 'UNCONFIRMED — never shown working. DM to rule.' });
 })();
 
+/* A skill holds no more ranks than the character has levels. */
+(function () {
+  const ch = E.blankCharacter();
+  eq('no levels, no ranks', E.cappedRanks(ch, 2), 0);
+  ch.levels = [{ cls: 'Fighter', n: 2 }, { cls: 'Rogue', n: 1 }];
+  eq('the cap is the total level, across classes', [E.cappedRanks(ch, 9), E.cappedRanks(ch, 3), E.cappedRanks(ch, 1)], [3, 3, 1]);
+  eq('nothing negative or fractional', [E.cappedRanks(ch, -2), E.cappedRanks(ch, 2.7), E.cappedRanks(ch, '')], [0, 2, 0]);
+})();
+
 /* ============================================================ REPORT */
 console.log('\nPathfinder 1E Character Builder — engine tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));
 console.log('  pass ' + pass + '   fail ' + fail);

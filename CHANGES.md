@@ -4,6 +4,20 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-23 — A skill takes no more ranks than the character's level. DEPLOYED `b0297d0e9d71`
+
+Owner: at level 3 no more than 3 ranks in any one skill; bonuses come on top.
+
+- Typing a higher number in a skill's Ranks box sets it to the level and says why, for the DM too.
+  With no class level the cap is 0. `E.cappedRanks`.
+- A rank already over the cap (after lowering a level) is left until edited; the rules check flags it.
+- The total number of ranks spent is still only warned about. Companion skills unchanged.
+- Tests: 192 engine; checked on screen locally.
+
+Undo: copy `backups/ui.js_pre-20261223_rankcap`, `engine.js_pre-20261223_rankcap` and
+`engine_tests.js_pre-20261223_rankcap` back over `js/ui.js`, `js/engine.js`, `engine_tests.js`.
+On the server: `/opt/pf1cb/backups/pre-rankcap_20261224_002429.tar.gz` (no restart needed).
+
 ## 2026-12-23 — A magic item's effect opens in a pop-up. DEPLOYED `85bf038a3952`
 
 Owner: scrolling a long effect in the tiny table box was ungainly.

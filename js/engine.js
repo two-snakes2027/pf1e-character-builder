@@ -1402,6 +1402,12 @@
     return set;
   };
 
+  /* A skill holds no more ranks than the character has levels. Class, feat and item bonuses come
+     on top of the ranks, so a total may well be higher. */
+  E.cappedRanks = function (ch, value) {
+    return Math.max(0, Math.min(E.totalLevel(ch), Math.floor(Number(value) || 0)));
+  };
+
   E.skillRankBudget = function (ch) {
     const mods = E.abilityMods(ch);
     let total = 0;
