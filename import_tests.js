@@ -304,6 +304,8 @@ const FIXTURE = {
   /* the imported character must survive derivation with no crash and be a valid shape */
   ok('derives without throwing', !!d && typeof d.ac.total === 'number');
   ok('warnings are produced, not exceptions', Array.isArray(d.warnings));
+  eq('an imported character speaks Nemedian free',
+    PF.ENGINE.freeLanguages ? PF.ENGINE.freeLanguages(ch).map(function (l) { return l.name; }) : null, ['Nemedian']);
 })();
 
 /* --------------------------------------------- archived characters (ts_hist) ------

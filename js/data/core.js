@@ -72,7 +72,7 @@
       traits: [
         'Bonus Feat: one extra feat at 1st level.',
         'Skilled: one extra skill rank per level.',
-        'Languages: Common plus any one (excluding secret languages).'
+        'Languages: your native language, plus more for a high Intelligence or ranks in Linguistics.'
       ],
       bonusFeat: 1, bonusSkillPerLevel: 1
     }
@@ -83,6 +83,15 @@
     'Aquilonia', 'Argos', 'Brythunia', 'Cimmeria', 'Corinthia', 'Hyperborea', 'Hyrkania',
     'Iranistan', 'Keshan', 'Khitai', 'Koth', 'Kush', 'Nemedia', 'Ophir', 'Shem', 'Stygia',
     'Turan', 'Vanaheim', 'Vendhya', 'Zamora', 'Zingara', 'The Border Kingdom', 'The Pictish Wilderness'
+  ];
+
+  /* One language to a kingdom or people (owner). There is no "Common": everyone has a native
+     language from this list, and learns the others one at a time. */
+  D.LANGUAGES = [
+    'Aesir', 'Aquilonian', 'Argossean', 'Border Kingdom', 'Brythunian', 'Cimmerian', 'Corinthian',
+    'Hyperborean', 'Hyrkanian', 'Iranistani', 'Keshani', 'Khitan', 'Kothic', 'Kushite', 'Nemedian',
+    'Ophirean', 'Pictish', 'Shemitish', 'Stygian', 'Turanian', 'Vanir', 'Vendhyan', 'Zamoran',
+    'Zingaran'
   ];
 
   D.ALIGNMENTS = [

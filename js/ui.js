@@ -161,6 +161,10 @@
     hl.appendChild(new Option('—', ''));
     D.HOMELANDS.forEach(function (h) { hl.appendChild(new Option(h, h)); });
 
+    const nl = $('fNative');
+    nl.appendChild(new Option('— choose —', ''));
+    D.LANGUAGES.forEach(function (l) { nl.appendChild(new Option(l, l)); });
+
     const ar = $('selArmor');
     D.ARMOR.forEach(function (a) {
       ar.appendChild(new Option(a.name + (a.type !== 'none' ? '  (' + a.type + ', +' + a.ac + ')' : ''), a.name));
@@ -269,7 +273,7 @@
              recompute, not just a redraw of the identity strip — otherwise the warning
              sits there stale while the player looks straight at the name they typed. */
           recompute(); renderPicker();
-        } else if (/^wealth\.|^xp$|^alignment$/.test(node.dataset.bind)) { recompute(); }
+        } else if (/^wealth\.|^xp$|^alignment$|^nativeLanguage$/.test(node.dataset.bind)) { recompute(); }
       });
     });
   }
@@ -319,6 +323,13 @@
       toast('Give the character a name before saving — unnamed characters cannot be stored.', 'warn', 6000);
       const f = $('fName');
       if (f) { f.focus(); f.select && f.select(); }
+      return;
+    }
+    /* Players must say what they grew up speaking. The DM is let through, so that saving
+       someone else's sheet never waits on a choice that is theirs to make. */
+    if (!CH.nativeLanguage && S.remote.role !== 'dm') {
+      toast('Choose a native language before saving.', 'warn', 6000);
+      $('fNative').focus();
       return;
     }
     commitNow(false);
@@ -1972,7 +1983,8 @@
   }
 
   /* A trait is stored as its name. One from the list shows the book's text; anything else is a
-     box to type in, so a trait the DM invented works the same as before. Languages are free text. */
+     box to type in, so a trait the DM invented works the same as before. Languages are picked from
+     the kingdom list; one typed on an older save is shown as it was. */
   function renderTraitsAndLanguages() {
     const th = $('traitList'), lh = $('languageList');
     if (!th || !lh) return;
@@ -1989,7 +2001,7 @@
       host.appendChild(row);
     };
     CH.traits = CH.traits || [];
-    CH.languages = CH.languages || [];
+    CH.languages = E.cleanLanguages(CH);
     CH.traits.forEach(function (t, i) {
       const def = E.traitByName(t);
       if (!def) return rowFor(CH.traits, i, th, 'Trait');
@@ -2004,12 +2016,36 @@
       item.appendChild(el('div', 'tiny dim', def.text));
       th.appendChild(item);
     });
-    CH.languages.forEach(function (l, i) { rowFor(CH.languages, i, lh, 'Language'); });
+    if (CH.nativeLanguage) lh.appendChild(el('div', 'row', CH.nativeLanguage + ' (native)'));
+    const free = E.freeLanguages(CH);
+    free.forEach(function (f) { lh.appendChild(el('div', 'row', f.name + ' (' + f.from + ')')); });
+    const taken = [CH.nativeLanguage].concat(free.map(function (f) { return f.name; }), CH.languages);
+    CH.languages.forEach(function (l, i) {
+      const row = el('div', 'row');
+      let field;
+      if (l && D.LANGUAGES.indexOf(l) < 0) {
+        field = el('div', '', l);
+      } else {
+        field = document.createElement('select');
+        field.appendChild(new Option('— choose a language —', ''));
+        D.LANGUAGES.forEach(function (n) {
+          if (n !== l && taken.indexOf(n) >= 0) return;
+          field.appendChild(new Option(n, n));
+        });
+        field.value = l;
+        field.onchange = function () { CH.languages[i] = field.value; recompute(); };
+      }
+      field.style.flex = '1';
+      const x = el('button', 'btn sm no-print', '×');
+      x.onclick = function () { CH.languages.splice(i, 1); recompute(); };
+      row.appendChild(field); row.appendChild(x);
+      lh.appendChild(row);
+    });
     E.classLanguages(CH).forEach(function (l) {
       lh.appendChild(el('div', 'row', l.name + ' (' + l.from + ')'));
     });
     const empty = $('traitEmpty');
-    if (empty) empty.hidden = (CH.traits.length + CH.languages.length) > 0;
+    if (empty) empty.hidden = !!CH.nativeLanguage || (free.length + CH.traits.length + CH.languages.length) > 0;
   }
 
   /* Every remaining stored number that had no box. Five of these — init, speed, BAB, CMB, CMD —
@@ -2688,6 +2724,9 @@
 
     if (existing.length) {
       ch.id = existing[0].id;                 /* overwrite the file already on record */
+      /* The game records no languages, so a re-import must not wipe the ones chosen here. */
+      ch.nativeLanguage = existing[0].nativeLanguage || '';
+      ch.languages = (existing[0].languages || []).slice();
       existing.slice(1).forEach(function (c) { S.remove(c.id); replaced++; });
       replaced++;
     }

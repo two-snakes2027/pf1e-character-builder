@@ -39,7 +39,8 @@
       companion: null,                  /* {type, name, abil, alt, feats:[], ranks:{}, acMisc, hpMax, hp, tricks} */
       arduin: null,                     /* {title, text, roll, chartKey, mods:{}} */
       traits: [],
-      languages: ['Common'],
+      nativeLanguage: '',
+      languages: [],
       armor: 'None', shield: 'None', armorEnh: 0, shieldEnh: 0,
       armorMw: false, shieldMw: false,
       weapons: [],                      /* [{name, enh, mw, equipped, hands, note}] */
@@ -582,7 +583,25 @@
     return d;
   };
 
-  /* Languages a class teaches, on top of the ones typed in. */
+  /* The party has to share a tongue (owner): every character imported from Two Snakes speaks
+     Nemedian for nothing. Worked out rather than stored, so it also reaches characters imported
+     before the rule, and cannot be removed by hand. */
+  E.freeLanguages = function (ch) {
+    return ch.twoSnakes && ch.nativeLanguage !== 'Nemedian' ? [{ name: 'Nemedian', from: 'free' }] : [];
+  };
+
+  /* The learned languages without "Common" (no such tongue here) or a repeat of one already had,
+     native or free. An empty entry is a row still waiting for a choice, so it stays. */
+  E.cleanLanguages = function (ch) {
+    const had = ['common'].concat(ch.nativeLanguage ? [ch.nativeLanguage] : [])
+      .concat(E.freeLanguages(ch).map(function (f) { return f.name; }))
+      .map(function (n) { return n.toLowerCase(); });
+    return (ch.languages || []).filter(function (l) {
+      return had.indexOf(String(l || '').trim().toLowerCase()) < 0;
+    });
+  };
+
+  /* Languages a class teaches, on top of the ones picked. */
   E.classLanguages = function (ch) {
     return E.classLevel(ch, 'Druid') ? [{ name: 'Druidic', from: 'Druid' }] : [];
   };
@@ -1949,6 +1968,7 @@
     const lvl = d.level;
 
     if (!ch.name) warn('info', 'Identity', 'The character has no name yet.');
+    if (!ch.nativeLanguage) warn('warn', 'Languages', 'No native language chosen yet.');
     if (lvl === 0) { warn('warn', 'Class', 'No class levels taken — every derived number below is for a 0-level character.'); }
     if (lvl > 7) warn('warn', 'Class', 'Character level ' + lvl + ' is past the Riddle of Steel ceiling of 7. The tables here stop at 7.');
 

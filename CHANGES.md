@@ -4,6 +4,33 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-26 — Kingdom languages, a required native language, no "Common" DEPLOYED `01df048c4520`
+
+Owner: language choices based on kingdoms, no "Common", and the player must pick a native language.
+
+- `D.LANGUAGES` (`js/data/core.js`): 24 entries, one per homeland in the list plus Aesir.
+- New "Native language" box beside Homeland. Never filled in for you, not from Homeland or an import.
+- "+ Language" adds a dropdown of the same list, minus the native one and any already picked. A language
+  typed on an older save is still shown, with its ×. New ones cannot be typed.
+- "Common" is stripped from old saves when they open (`E.cleanLanguages`, `S.migrate`).
+- Imported characters speak Nemedian free, so the party shares a language (`E.freeLanguages`). It is
+  worked out from `ch.twoSnakes`, not stored, so characters imported earlier get it too. Characters built
+  from scratch do not.
+- Save is refused for a player with no native language; the DM is let through. Rules Check flags it for
+  everyone. This is a check in the page only: `server.js` is unchanged.
+- A re-import from Two Snakes keeps the languages already chosen (`adoptImport`). Not tried with a real import.
+- The number of extra languages is not limited.
+
+Suites: engine 212, import 455, server 99, class table 130, storage 27, level up 323, all mutations caught.
+New language tests on the old code: engine 10 fail, storage 1 fails;
+the Nemedian tests without the rule: engine 3 fail, import 1 fails. Checked in the browser with no server: the Save
+block, both dropdowns, reload. Not tried signed in.
+
+Server backup `backups/pre-languages_20261226_languages.tar.gz`; no restart.
+
+Undo: copy the `backups/*_pre-20261226_languages` files back over the originals (`*_pre-20261226_nemedian`
+undoes only the free Nemedian).
+
 ## 2026-12-24 — The DM's list shows players' saved characters. DEPLOYED `c4eda3615b69`
 
 Owner, signed in as DM, could not see what players had imported. The server sent them all; the

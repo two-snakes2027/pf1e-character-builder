@@ -486,7 +486,8 @@ function mk(over) {
   })();
 
   /* A clean Core character produces no 'warn' severity findings. */
-  const clean = mk({ name: 'Clean', alignment: 'Neutral Good', levels: [{ cls: 'Fighter', n: 3 }] });
+  const clean = mk({ name: 'Clean', alignment: 'Neutral Good', nativeLanguage: 'Aquilonian',
+                     levels: [{ cls: 'Fighter', n: 3 }] });
   clean.abilities.base = { str: 15, dex: 14, con: 13, int: 10, wis: 12, cha: 10 };
   clean.feats = [{ name: 'Power Attack', choice: '' }, { name: 'Dodge', choice: '' },
                  { name: 'Weapon Focus', choice: 'Longsword' }, { name: 'Toughness', choice: '' }];
@@ -719,6 +720,37 @@ function mk(over) {
   ch.skills.Stealth = r(3); ch.skills.Bluff = r(3);
   eq('over budget: keep or lower, never raise',
     [cap(3, 'Stealth'), cap(1, 'Stealth'), cap(1, 'Perception'), E.cappedRanks(ch, 'Climb', 9)], [3, 1, 0, 3]);
+})();
+
+/* ============================================================ LANGUAGES */
+(function () {
+  const list = D.LANGUAGES || [];
+  eq('no Common to pick', list.filter(function (l) { return /common/i.test(l); }), []);
+  eq('the list is there, sorted and without repeats',
+    [list.length > 0, list], [true, Array.from(new Set(list)).sort()]);
+  ['Aquilonian', 'Nemedian', 'Zamoran', 'Stygian', 'Cimmerian', 'Turanian'].forEach(function (l) {
+    eq(l + ' is offered', list.indexOf(l) >= 0, true);
+  });
+  const ch = E.blankCharacter();
+  eq('a new character speaks nothing until chosen', [ch.nativeLanguage, ch.languages], ['', []]);
+  const asks = function () {
+    return E.derive(ch).warnings.filter(function (w) { return /native language/.test(w.msg); }).length;
+  };
+  eq('no native language is pointed out', asks(), 1);
+  ch.nativeLanguage = 'Zamoran';
+  eq('and not once it is chosen', asks(), 0);
+  ch.languages = ['Common', ' common ', 'Zamoran', 'Stygian', '', 'Old Acheronian'];
+  eq('Common and a repeat of the native one go; blanks and typed ones stay',
+    E.cleanLanguages ? E.cleanLanguages(ch) : null, ['Stygian', '', 'Old Acheronian']);
+
+  const free = function (c) { return E.freeLanguages ? E.freeLanguages(c).map(function (f) { return f.name; }) : null; };
+  const own = E.blankCharacter(); own.languages = ['Nemedian'];
+  eq('a character built here gets no free language', [free(own), E.cleanLanguages(own)], [[], ['Nemedian']]);
+  own.twoSnakes = {};
+  eq('an imported one speaks Nemedian free, and does not list it twice',
+    [free(own), E.cleanLanguages(own)], [['Nemedian'], []]);
+  own.nativeLanguage = 'Nemedian';
+  eq('a Nemedian already has it', free(own), []);
 })();
 
 /* ============================================================ REPORT */

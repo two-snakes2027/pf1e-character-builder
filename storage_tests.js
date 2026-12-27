@@ -191,6 +191,10 @@ async function savedStateTests() {
   S.remote.role = null;
 }
 
+eq('an old save loses Common and gains an empty native language',
+  (function (c) { return [c.languages, c.nativeLanguage]; })(S.migrate({ id: 'old', name: 'x', languages: ['Common', 'Stygian'] })),
+  [['Stygian'], '']);
+
 savedStateTests().catch(function (e) { fails.push('saved-state tests threw: ' + e.message); }).then(report);
 function report() {
 console.log('\nLocal draft tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));

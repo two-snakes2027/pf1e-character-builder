@@ -3,6 +3,10 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **Live build is `01df048c4520`, 2026-12-26:** kingdom languages, a required native language, no "Common",
+> and free Nemedian for imported characters (top entry of `CHANGES.md`). Deployed (no restart), committed and
+> pushed. Not tried signed in on the live site. This replaces the build stamps below.
+
 > **Live build is `c4eda3615b69`, 2026-12-24:** no spending more skill ranks than the character has,
 > and the DM's list now shows every character saved on the server, labelled with its owner (top two
 > entries of `CHANGES.md`). Deployed (no restart), committed and pushed. An import reaches the DM only after the player
