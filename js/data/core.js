@@ -94,6 +94,16 @@
     'Zingaran'
   ];
 
+  /* What is spoken where a character was born. */
+  D.HOMELAND_LANGUAGE = {
+    'Aquilonia': 'Aquilonian', 'Argos': 'Argossean', 'Brythunia': 'Brythunian', 'Cimmeria': 'Cimmerian',
+    'Corinthia': 'Corinthian', 'Hyperborea': 'Hyperborean', 'Hyrkania': 'Hyrkanian',
+    'Iranistan': 'Iranistani', 'Keshan': 'Keshani', 'Khitai': 'Khitan', 'Koth': 'Kothic', 'Kush': 'Kushite',
+    'Nemedia': 'Nemedian', 'Ophir': 'Ophirean', 'Shem': 'Shemitish', 'Stygia': 'Stygian', 'Turan': 'Turanian',
+    'Vanaheim': 'Vanir', 'Vendhya': 'Vendhyan', 'Zamora': 'Zamoran', 'Zingara': 'Zingaran',
+    'The Border Kingdom': 'Border Kingdom', 'The Pictish Wilderness': 'Pictish'
+  };
+
   D.ALIGNMENTS = [
     'Lawful Good', 'Neutral Good', 'Chaotic Good',
     'Lawful Neutral', 'True Neutral', 'Chaotic Neutral',

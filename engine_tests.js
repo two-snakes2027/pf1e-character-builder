@@ -746,12 +746,33 @@ function mk(over) {
 
   const free = function (c) { return E.freeLanguages ? E.freeLanguages(c).map(function (f) { return f.name; }) : null; };
   const own = E.blankCharacter(); own.languages = ['Nemedian'];
-  eq('a character built here gets no free language', [free(own), E.cleanLanguages(own)], [[], ['Nemedian']]);
+  eq('a character built here speaks Nemedian free too', [free(own), E.cleanLanguages(own)], [['Nemedian'], []]);
   own.twoSnakes = {};
   eq('an imported one speaks Nemedian free, and does not list it twice',
     [free(own), E.cleanLanguages(own)], [['Nemedian'], []]);
   own.nativeLanguage = 'Nemedian';
   eq('a Nemedian already has it', free(own), []);
+
+  /* the homeland's language comes free */
+  eq('every homeland has a language from the list', D.HOMELANDS.filter(function (h) {
+    return D.LANGUAGES.indexOf((D.HOMELAND_LANGUAGE || {})[h]) < 0;
+  }), []);
+  const native = function (c) { return E.nativeLanguage ? E.nativeLanguage(c) : c.nativeLanguage; };
+  const warned = function (c) {
+    return E.derive(c).warnings.some(function (w) { return w.where === 'Languages'; });
+  };
+  const born = mk({ name: 'Born', homeland: 'Cimmeria', languages: ['Cimmerian', 'Stygian'] });
+  eq('born in Cimmeria: Cimmerian is native without choosing', [native(born), free(born)], ['Cimmerian', ['Nemedian']]);
+  eq('and is not listed again as learned', E.cleanLanguages(born), ['Stygian']);
+  eq('and nothing is left to choose', warned(born), false);
+  born.nativeLanguage = 'Aesir';
+  eq('another native chosen: the homeland one is free beside it', [native(born), free(born)],
+    ['Aesir', ['Cimmerian', 'Nemedian']]);
+  born.homeland = 'Nemedia'; born.twoSnakes = { key: 'ts_char:x' };
+  eq('an import born in Nemedia gets Nemedian once', free(born), ['Nemedian']);
+  born.nativeLanguage = '';
+  eq('and as the native one, not twice', [native(born), free(born)], ['Nemedian', []]);
+  eq('no homeland and nothing chosen still asks', warned(mk({ name: 'Nowhere' })), true);
 })();
 
 /* ============================================================ CLASS SKILLS */

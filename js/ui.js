@@ -273,7 +273,7 @@
              recompute, not just a redraw of the identity strip — otherwise the warning
              sits there stale while the player looks straight at the name they typed. */
           recompute(); renderPicker();
-        } else if (/^wealth\.|^xp$|^alignment$|^nativeLanguage$/.test(node.dataset.bind)) { recompute(); }
+        } else if (/^wealth\.|^xp$|^alignment$|^homeland$|^nativeLanguage$/.test(node.dataset.bind)) { recompute(); }
       });
     });
   }
@@ -327,9 +327,9 @@
     }
     /* Players must say what they grew up speaking. The DM is let through, so that saving
        someone else's sheet never waits on a choice that is theirs to make. */
-    if (!CH.nativeLanguage && S.remote.role !== 'dm') {
-      toast('Choose a native language before saving.', 'warn', 6000);
-      $('fNative').focus();
+    if (!E.nativeLanguage(CH) && S.remote.role !== 'dm') {
+      toast('Choose a homeland or a native language before saving.', 'warn', 6000);
+      $('fHome').focus();
       return;
     }
     commitNow(false);
@@ -2093,10 +2093,13 @@
       item.appendChild(el('div', 'tiny dim', def.text));
       th.appendChild(item);
     });
-    if (CH.nativeLanguage) lh.appendChild(el('div', 'row', CH.nativeLanguage + ' (native)'));
+    /* With nothing chosen in the box, it says what the homeland gives. */
+    const native = E.nativeLanguage(CH), home = E.homelandLanguage(CH);
+    $('fNative').options[0].text = home ? home + ' (homeland)' : '— choose —';
+    if (native) lh.appendChild(el('div', 'row', native + ' (native)'));
     const free = E.freeLanguages(CH);
     free.forEach(function (f) { lh.appendChild(el('div', 'row', f.name + ' (' + f.from + ')')); });
-    const taken = [CH.nativeLanguage].concat(free.map(function (f) { return f.name; }), CH.languages);
+    const taken = [native].concat(free.map(function (f) { return f.name; }), CH.languages);
     CH.languages.forEach(function (l, i) {
       const row = el('div', 'row');
       let field;
@@ -2122,7 +2125,7 @@
       lh.appendChild(el('div', 'row', l.name + ' (' + l.from + ')'));
     });
     const empty = $('traitEmpty');
-    if (empty) empty.hidden = !!CH.nativeLanguage || (free.length + CH.traits.length + CH.languages.length) > 0;
+    if (empty) empty.hidden = !!native || (free.length + CH.traits.length + CH.languages.length) > 0;
   }
 
   /* Every remaining stored number that had no box. Five of these — init, speed, BAB, CMB, CMD —

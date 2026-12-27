@@ -4,6 +4,28 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-26 — The homeland's language and Nemedian come free (COMMITTED, NOT DEPLOYED)
+
+Owner: everyone gets their native language free; born in Cimmeria, they speak Cimmerian.
+
+- `D.HOMELAND_LANGUAGE` (`js/data/core.js`) gives each of the 23 homelands its language.
+- With the "Native language" box left alone, it shows the homeland's and follows a change of homeland.
+  Worked out, not stored (`E.nativeLanguage`), so it reaches characters already saved.
+- A different native language picked in the box stays, and the homeland's is free beside it.
+- A language already picked as an extra, now the homeland's, comes off the extras list.
+- Save and Rules Check ask only when there is neither a homeland nor a chosen language. This replaces the
+  required choice of the entry below.
+- Nemedian is now free to every character, not only imported ones (owner: "Nemedian for all").
+- No Asgard homeland, so an Aesir still picks that language in the box.
+
+Engine suite 311, the rest unchanged, all mutations caught. New tests on the old code: 6 fail. Checked
+in the browser with no server; not tried signed in.
+
+Undo: copy the `backups/*_pre-20261226_homelang` files back over the originals.
+
+Server backups already taken for the deploy: `backups/pre-homelang_20261226.tar.gz` and
+`backups/pf1cb_data_pre-homelang_20261226.json`.
+
 ## 2026-12-26 — Advanced Player's Guide class archetypes DEPLOYED `290a7d992640`
 
 Owner: "Add them". 82 archetypes: Barbarian 10, Bard 9, Druid 15, Fighter 12, Monk 10, Paladin 6,

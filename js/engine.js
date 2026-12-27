@@ -699,17 +699,26 @@
     return d;
   };
 
-  /* The party has to share a tongue (owner): every character imported from Two Snakes speaks
-     Nemedian for nothing. Worked out rather than stored, so it also reaches characters imported
-     before the rule, and cannot be removed by hand. */
+  /* The party has to share a tongue (owner): every character speaks Nemedian for nothing. Worked
+     out rather than stored, so it also reaches characters saved before the rule, and cannot be
+     removed by hand. */
   E.freeLanguages = function (ch) {
-    return ch.twoSnakes && ch.nativeLanguage !== 'Nemedian' ? [{ name: 'Nemedian', from: 'free' }] : [];
+    const native = E.nativeLanguage(ch), home = E.homelandLanguage(ch), out = [];
+    if (home && home !== native) out.push({ name: home, from: 'homeland' });
+    if (native !== 'Nemedian' && home !== 'Nemedian') out.push({ name: 'Nemedian', from: 'free' });
+    return out;
   };
+
+  /* Everyone speaks the language of their homeland for nothing (owner). It is the native one unless
+     the box says otherwise, and then it is free beside it. Worked out, not stored, so it follows a
+     change of homeland and reaches characters saved before the rule. */
+  E.homelandLanguage = function (ch) { return D.HOMELAND_LANGUAGE[ch.homeland] || ''; };
+  E.nativeLanguage = function (ch) { return ch.nativeLanguage || E.homelandLanguage(ch); };
 
   /* The learned languages without "Common" (no such tongue here) or a repeat of one already had,
      native or free. An empty entry is a row still waiting for a choice, so it stays. */
   E.cleanLanguages = function (ch) {
-    const had = ['common'].concat(ch.nativeLanguage ? [ch.nativeLanguage] : [])
+    const had = ['common'].concat(E.nativeLanguage(ch) || [])
       .concat(E.freeLanguages(ch).map(function (f) { return f.name; }))
       .map(function (n) { return n.toLowerCase(); });
     return (ch.languages || []).filter(function (l) {
@@ -2190,7 +2199,7 @@
     const lvl = d.level;
 
     if (!ch.name) warn('info', 'Identity', 'The character has no name yet.');
-    if (!ch.nativeLanguage) warn('warn', 'Languages', 'No native language chosen yet.');
+    if (!E.nativeLanguage(ch)) warn('warn', 'Languages', 'No homeland or native language chosen yet.');
     if (lvl === 0) { warn('warn', 'Class', 'No class levels taken — every derived number below is for a 0-level character.'); }
     if (lvl > 7) warn('warn', 'Class', 'Character level ' + lvl + ' is past the Riddle of Steel ceiling of 7. The tables here stop at 7.');
 
