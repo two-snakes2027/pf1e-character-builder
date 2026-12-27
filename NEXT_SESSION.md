@@ -3,9 +3,9 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
-> **Homeland language and Nemedian free to all, 2026-12-26: committed and pushed, NOT DEPLOYED** (top entry of
-> `CHANGES.md`). The owner said to deploy; auto mode blocked the send command, so it needs the owner to allow or
-> run it. To deploy: `js/data/core.js`, `js/engine.js`, `js/ui.js`; no restart. Server backups are already taken.
+> **Live build is `a517bbea616a`, 2026-12-27:** the homeland's language and Nemedian come free to everyone (top
+> entry of `CHANGES.md`). Deployed (no restart). Seen working on the live page, not tried signed in. This
+> replaces the build stamps below.
 
 > **Live build is `290a7d992640`, 2026-12-26:** APG class archetypes (top entry of `CHANGES.md`). Deployed
 > (no restart), committed and pushed. Not tried signed in on the live site or in print. This replaces the

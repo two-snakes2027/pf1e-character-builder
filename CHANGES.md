@@ -4,7 +4,7 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
-## 2026-12-26 — The homeland's language and Nemedian come free (COMMITTED, NOT DEPLOYED)
+## 2026-12-26 — The homeland's language and Nemedian come free DEPLOYED `a517bbea616a` (2026-12-27)
 
 Owner: everyone gets their native language free; born in Cimmeria, they speak Cimmerian.
 
@@ -23,7 +23,10 @@ in the browser with no server; not tried signed in.
 
 Undo: copy the `backups/*_pre-20261226_homelang` files back over the originals.
 
-Server backups already taken for the deploy: `backups/pre-homelang_20261226.tar.gz` and
+Deployed 2026-12-27: `js/data/core.js`, `js/engine.js`, `js/ui.js`, no restart. The served files match the
+repo. On the live page, not signed in, a Cimmeria homeland showed Cimmerian and Nemedian free.
+
+Server backups taken before the deploy: `backups/pre-homelang_20261226.tar.gz` and
 `backups/pf1cb_data_pre-homelang_20261226.json`.
 
 ## 2026-12-26 — Advanced Player's Guide class archetypes DEPLOYED `290a7d992640`
