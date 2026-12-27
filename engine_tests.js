@@ -6,7 +6,7 @@
    which patches one formula before testing. A mutation that produces no failure means the
    suite does not actually cover that formula. */
 global.window = {};
-['core', 'classes', 'choices', 'equipment', 'feats', 'spells', 'magic_import', 'traits'].forEach(function (f) { require('./js/data/' + f + '.js'); });
+['core', 'classes', 'choices', 'equipment', 'feats', 'feats_extra', 'spells', 'magic_import', 'traits', 'companions', 'archetypes'].forEach(function (f) { require('./js/data/' + f + '.js'); });
 require('./js/engine.js');
 const PF = global.window.PF, E = PF.ENGINE, D = PF.DATA;
 
@@ -41,6 +41,7 @@ if (MUT === 'pointbuy') {
   };
 }
 if (MUT === 'ac') { const o = E.derive; E.derive = function (ch) { const d = o(ch); d.ac.total += 2; return d; }; }
+if (MUT === 'noarchetype') { E.archetypesOf = function () { return []; }; }
 if (MUT === 'bonusspells') {
   const o = E.castingSummary;
   E.castingSummary = function (ch, m) {
@@ -789,6 +790,185 @@ function mk(over) {
       .some(function (g) { return g.from === t.name; });
   }).map(function (t) { return t.name; }), []);
   eq('the trait data was loaded', offering.length > 20, true);
+})();
+
+/* ============================================================ ARCHETYPES (APG)
+   Expected values are worked from each archetype's own text and the CRB class tables.
+   Prove these can fail:  node engine_tests.js --mutate=noarchetype */
+(function () {
+  const arch = function (cls, n, names, over) {
+    const ch = mk(Object.assign({ name: 'Arch', levels: [{ cls: cls, n: n }] }, over || {}));
+    ch.abilities.base = { str: 16, dex: 14, con: 14, int: 10, wis: 18, cha: 10 };  /* WIS +4, DEX +2 */
+    ch.archetypes = {}; ch.archetypes[cls] = names;
+    return ch;
+  };
+  const skill = function (d, name) { return d.skills.filter(function (x) { return x.name === name; })[0]; };
+  const weapon = function (ch, name) { return E.derive(Object.assign({}, ch, { weapons: [{ name: name }] })).weapons[0]; };
+  const slotLists = function (ch) { return E.choiceSlots(ch).map(function (x) { return x.list; }); };
+  const names = function (ch, cls) {
+    return ((E.classDef ? E.classDef(ch, cls) : D.CLASS_BY_NAME[cls]).features || []).map(function (f) { return f.name; });
+  };
+
+  /* the data itself */
+  const list = D.ARCHETYPES;
+  eq('82 archetypes loaded', list.length, 82);
+  const kept = [];
+  list.forEach(function (a) {
+    const res = a.removes.map(function (r) { return new RegExp(r); });
+    a.features.forEach(function (f) {
+      String(f.replaces || '').split(', ').filter(Boolean).forEach(function (rep) {
+        D.CLASS_BY_NAME[a.cls].features.forEach(function (b) {
+          const base = b.name.toLowerCase().replace(/\u2019/g, "'");
+          if (base.indexOf(rep) === 0 && !res.some(function (r) { return r.test(b.name); })) kept.push(a.name + ': ' + b.name);
+        });
+      });
+    });
+  });
+  eq('every replaced base feature is removed (Sacred Servant only changes smite)', kept, ['Sacred Servant: Smite Evil 1/day']);
+  const feats = [], skills = [];
+  list.forEach(function (a) {
+    (a.grants || []).map(function (g) { return g[0]; }).concat(a.monkFeats || [], a.monkFeats6 || [])
+      .forEach(function (f) { if (!D.FEAT_BY_NAME[f]) feats.push(a.name + ': ' + f); });
+    [].concat(a.skillsAdd || [], a.skillsSet || [], a.skillsRemove || [],
+      [].concat.apply([], (a.bonus || []).map(function (b) { return b.skills; })))
+      .forEach(function (n) { if (!D.SKILLS.some(function (s) { return s.name === n; })) skills.push(a.name + ': ' + n); });
+  });
+  eq('every feat an archetype names exists', feats, []);
+  eq('every skill an archetype names exists', skills, []);
+
+  /* Fighter */
+  let ch = arch('Fighter', 7, ['Two-Handed Fighter'], { armor: 'Full plate', choices: { 'Fighter|weaponTraining|5|0': 'Blades, Heavy' } });
+  let d = E.derive(ch);
+  eq('two-handed: bravery and armor training gone', names(ch, 'Fighter').filter(function (n) { return /^(Bravery|Armor Training)/.test(n); }), []);
+  eq('two-handed: no fear bonus', d.defense.saves.filter(function (x) { return /fear/.test(x); }), []);
+  eq('two-handed: full plate slows', d.speed, 20);
+  eq('two-handed: full plate ACP', d.acp, -6);
+  eq('two-handed: training on a greatsword', weapon(ch, 'Greatsword').damageBonus - Math.floor(d.mods.str * 1.5), 1);
+  eq('two-handed: none on a longsword', weapon(ch, 'Longsword').damageBonus - d.mods.str, 0);
+
+  ch = arch('Fighter', 7, ['Archer'], { armor: 'Breastplate', choices: { 'Fighter|weaponTraining|5|0': 'Bows' } });
+  d = E.derive(ch);
+  eq('archer: no weapon training choice', slotLists(ch), []);
+  eq('archer: +1 with a bow', weapon(ch, 'Longbow').attack - d.ranged, 1);
+  eq('archer: nothing on a sword', weapon(ch, 'Longsword').attack - d.melee, 0);
+  eq('archer: Perception +2 at 6th or later', skill(d, 'Perception').classBonus, 2);
+  eq('archer: medium armor slows without armor training', d.speed, 20);
+
+  ch = arch('Fighter', 7, ['Weapon Master']);
+  has('weapon master: unmade pick is mentioned', E.derive(ch).warnings, 'chosen weapon');
+  ch.archetypePicks = { 'Weapon Master': 'Longsword' };
+  d = E.derive(ch);
+  eq('weapon master 7: +2 with the chosen weapon', weapon(ch, 'Longsword').attack - d.melee, 2);
+  eq('weapon master: nothing with another', weapon(ch, 'Greatsword').attack - d.melee, 0);
+
+  eq('free hand 3: +1 dodge', E.derive(arch('Fighter', 3, ['Free Hand Fighter'])).ac.dodge, 1);
+  eq('free hand 6: +2 dodge', E.derive(arch('Fighter', 6, ['Free Hand Fighter'])).ac.dodge, 2);
+  eq('free hand: none in medium armor', E.derive(arch('Fighter', 6, ['Free Hand Fighter'], { armor: 'Breastplate' })).ac.dodge, 0);
+
+  /* Barbarian */
+  d = E.derive(arch('Barbarian', 7, ['Savage Barbarian']));
+  eq('savage 7: dodge, natural, DR', [d.ac.dodge, d.ac.natural, d.defense.dr], [1, 1, 0]);
+  eq('savage: fear save line, no trap sense', d.defense.saves, ['+1 on saves against fear']);
+  d = E.derive(arch('Barbarian', 7, ['Savage Barbarian'], { armor: 'Leather' }));
+  eq('savage in armor: neither bonus', [d.ac.dodge, d.ac.natural], [0, 0]);
+  d = E.derive(arch('Barbarian', 6, ['Invulnerable Rager']));
+  eq('invulnerable 6: DR, uncanny dodge, trap sense', [d.defense.dr, d.uncanny, d.defense.ac], [3, false, []]);
+  ch = arch('Barbarian', 6, ['Invulnerable Rager']);
+  eq('invulnerable: improved uncanny dodge gone', names(ch, 'Barbarian').filter(function (n) { return /Uncanny/.test(n); }), []);
+  eq('breaker: no fast movement', E.derive(arch('Barbarian', 1, ['Breaker'])).speed, 30);
+  eq('drunken brute keeps trap sense', E.derive(arch('Barbarian', 6, ['Drunken Brute'])).defense.ac, ['+2 dodge AC against traps']);
+  eq('superstitious 6: +2 initiative', E.derive(arch('Barbarian', 6, ['Superstitious'])).init, 4);
+  eq('mounted fury 5: a mount at level 1', E.companionSources(arch('Barbarian', 5, ['Mounted Fury']))
+    .map(function (x) { return [x.cls, x.level]; }), [['Barbarian', 1]]);
+  eq('mounted fury 4: no mount yet', E.companionSources(arch('Barbarian', 4, ['Mounted Fury'])), []);
+
+  /* Druid */
+  d = E.derive(arch('Druid', 2, ['Cave Druid']));
+  eq('cave: dungeoneering in, geography out',
+    [skill(d, 'Knowledge (dungeoneering)').isClass, skill(d, 'Knowledge (geography)').isClass], [true, false]);
+  eq('cave: its own +2, not Nature Sense',
+    [skill(d, 'Survival').classBonus, skill(d, 'Knowledge (nature)').classBonus], [2, 0]);
+  eq('aquatic 5: no wild shape yet', E.formsAt(arch('Druid', 5, ['Aquatic Druid'])).length, 0);
+  d = E.derive(arch('Druid', 6, ['Aquatic Druid']));
+  eq('aquatic 6: shapes as a 4th-level druid', d.uses.wildShape, { perDay: 1, hours: 4 });
+  ch = arch('Druid', 4, ['Urban Druid'], { choices: { 'Druid|natureBond|1|0': 'Animal companion' } });
+  d = E.derive(ch);
+  eq('urban: no companion', [E.companionSources(ch), d.companion], [[], null]);
+  has('urban: companion bond is warned about', d.warnings, 'cannot take an animal companion');
+  eq('urban: Diplomacy class skill with +2', [skill(d, 'Diplomacy').isClass, skill(d, 'Diplomacy').classBonus], [true, 2]);
+  eq('blight: no wild empathy', E.derive(arch('Druid', 3, ['Blight Druid'])).uses.wildEmpathy, []);
+
+  /* Monk */
+  ch = arch('Monk', 6, ['Zen Archer']);
+  d = E.derive(ch);
+  const bow = weapon(ch, 'Longbow');
+  eq('zen: WIS to hit with a bow', bow.attack - d.babBase, 4);
+  eq('zen: longbow proficient', bow.proficient, true);
+  eq('zen: flurry with a bow', bow.flurry && bow.flurry.seq.length, 3);
+  eq('zen: no flurry unarmed', d.unarmed.flurry, null);
+  eq('zen: no Stunning Fist', [d.uses.stunningFist === undefined, E.hasFeat(ch, 'Stunning Fist'), E.hasFeat(ch, 'Perfect Strike'), E.hasFeat(ch, 'Point-Blank Master')], [true, false, true, true]);
+  eq('zen: no maneuver training', d.maneuverTraining, 0);
+  eq('zen: two extra feat slots', E.featsEarned(ch) - E.featsEarned(arch('Monk', 6, [])), 2);
+  ch.feats = [{ name: 'Point-Blank Shot' }, { name: 'Manyshot' }];
+  eq('zen: its own bonus feat list', Object.keys(E.monkBonusFeats(ch, E.derive(ch))).length, 2);
+  ch = arch('Monk', 4, ['Monk of the Empty Hand']);
+  eq('empty hand: kama is not proficient', weapon(ch, 'Kama').proficient, false);
+  eq('empty hand: flurry unarmed only', [weapon(ch, 'Quarterstaff').flurry, !!E.derive(ch).unarmed.flurry], [null, true]);
+  eq('ki mystic 3: WIS points', (E.derive(arch('Monk', 3, ['Ki Mystic'])).uses.ki || {}).points, 4);
+  eq('ki mystic 4: half level + WIS + 2', E.derive(arch('Monk', 4, ['Ki Mystic'])).uses.ki.points, 8);
+  eq('ki mystic: no Still Mind', E.derive(arch('Monk', 4, ['Ki Mystic'])).defense.saves, []);
+  d = E.derive(arch('Monk', 2, ['Monk of the Sacred Mountain']));
+  eq('sacred mountain: Toughness and natural armor', [d.hp.toughness, d.ac.natural], [3, 1]);
+
+  /* Paladin and Ranger */
+  eq('holy light: no spells', E.derive(arch('Paladin', 4, ['Warrior of the Holy Light'])).casting, []);
+  ch = arch('Paladin', 6, ['Divine Defender']);
+  eq('divine defender: no mercy, no mount', [slotLists(ch), E.companionSources(ch)], [[], []]);
+  ch = arch('Ranger', 5, ['Guide']);
+  eq('guide: no favored enemy, no companion', [slotLists(ch).indexOf('favoredEnemy'), E.companionSources(ch)], [-1, []]);
+  eq('skirmisher: no spells', E.derive(arch('Ranger', 5, ['Skirmisher'])).casting, []);
+  ch = arch('Ranger', 6, ['Beast Master']);
+  d = E.derive(ch);
+  eq('beast master: one feat fewer at 6th', E.featsEarned(arch('Ranger', 6, [])) - E.featsEarned(ch), 1);
+  eq('beast master: class skill list replaced',
+    [skill(d, 'Acrobatics').isClass, skill(d, 'Knowledge (dungeoneering)').isClass], [true, false]);
+  eq('urban ranger: no terrain, one feat fewer', [slotLists(arch('Ranger', 3, ['Urban Ranger'])).indexOf('favoredTerrain'),
+    E.featsEarned(arch('Ranger', 3, [])) - E.featsEarned(arch('Ranger', 3, ['Urban Ranger']))], [-1, 1]);
+
+  /* Rogue */
+  d = E.derive(arch('Rogue', 6, ['Acrobat'], { armor: 'Studded leather' }));
+  eq('acrobat: no check penalty on Climb in light armor', [d.acp, skill(d, 'Climb').acp, skill(d, 'Disable Device').acp], [-1, 0, -1]);
+  eq('acrobat: trap sense gone', d.defense.ac, []);
+  eq('acrobat unarmored: +2 Acrobatics', skill(E.derive(arch('Rogue', 1, ['Acrobat'])), 'Acrobatics').classBonus, 2);
+  ch = arch('Rogue', 3, ['Swashbuckler']);
+  eq('swashbuckler: falchion not yet proficient', weapon(ch, 'Falchion').proficient, false);
+  ch.archetypePicks = { Swashbuckler: 'Falchion' };
+  eq('swashbuckler: the chosen weapon is', weapon(ch, 'Falchion').proficient, true);
+  eq('rake 3: +1 Bluff', skill(E.derive(arch('Rogue', 3, ['Rake'])), 'Bluff').classBonus, 1);
+  eq('burglar: no uncanny dodge', E.derive(arch('Rogue', 4, ['Burglar'])).uncanny, false);
+
+  /* Bard */
+  eq('court bard 4: half level to Diplomacy', skill(E.derive(arch('Bard', 4, ['Court Bard'])), 'Diplomacy').classBonus, 2);
+  eq('sandman 6: trap sense +2', E.derive(arch('Bard', 6, ['Sandman'])).defense.ac, ['+2 dodge AC against traps']);
+  eq('arcane duelist: Arcane Strike free', E.hasFeat(arch('Bard', 1, ['Arcane Duelist']), 'Arcane Strike'), true);
+
+  /* choosing more than one */
+  const by = function (n) { return D.ARCHETYPES.filter(function (a) { return a.name === n; })[0]; };
+  const clash = function (a, b) { return E.archetypeConflict ? E.archetypeConflict(by(a), by(b)) : null; };
+  eq('archer and two-weapon warrior conflict', clash('Archer', 'Two-Weapon Warrior'), true);
+  eq('two shamans conflict', clash('Bear Shaman', 'Wolf Shaman'), true);
+  eq('breaker and savage barbarian conflict (trap sense)', clash('Breaker', 'Savage Barbarian'), true);
+  eq('breaker and superstitious conflict', clash('Breaker', 'Superstitious'), true);
+  eq('drunken brute and superstitious do not', clash('Drunken Brute', 'Superstitious'), false);
+  has('a conflicting pair is warned about', E.derive(arch('Fighter', 3, ['Archer', 'Two-Weapon Warrior'])).warnings, 'cannot both be taken');
+  eq('two that fit together both apply', E.derive(arch('Barbarian', 6, ['Drunken Brute', 'Superstitious'])).speed, 30);
+
+  /* storage */
+  eq('a new character has no archetypes', E.blankCharacter().archetypes, {});
+  eq('a chosen archetype counts as build work', E.hasBuildWork(arch('Fighter', 1, ['Archer'])), true);
+  const other = mk({ name: 'x', levels: [{ cls: 'Rogue', n: 3 }] });
+  other.archetypes = { Fighter: ['Archer'] };
+  eq('an archetype of a class not held does nothing', skill(E.derive(other), 'Perception').classBonus, 0);
 })();
 
 /* ============================================================ REPORT */

@@ -23,6 +23,8 @@
       history: [],                      /* snapshots taken by levelUp, newest last, for undo */
       choices: {},                      /* class choices by slot, {'Sorcerer|bloodline|1|0':'Arcane'} */
       classSkillPicks: {},              /* the class skill chosen for a trait that offers one, by its name */
+      archetypes: {},                   /* {'Fighter': ['Two-Handed Fighter']} */
+      archetypePicks: {},               /* the weapon an archetype asks the player to name, by archetype */
       abilities: {
         base: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
         racial: { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 },
@@ -90,6 +92,7 @@
     if ((ch.feats || []).length) return true;
     if ((ch.specials || []).length) return true;
     if (Object.keys(ch.choices || {}).length) return true;
+    if (Object.keys(ch.archetypes || {}).some(function (k) { return ch.archetypes[k].length; })) return true;
     if (Object.keys(ch.forms || {}).length) return true;
     if (ch.companion && ch.companion.type) return true;
     if (Object.keys((ch.spells || {}).prepared || {}).length) return true;
@@ -136,6 +139,104 @@
     const out = [];
     for (let b = bab; b > 0; b -= 5) out.push(b);
     return out;
+  };
+
+  /* ------------------------------------------------------------------ archetypes (APG)
+     Whatever reads a class for one character goes through classDef(), so a feature an
+     archetype replaces stops applying everywhere. The numbers an archetype adds are read
+     from its entry in js/data/archetypes.js; anything situational stays as text. */
+  E.archetypesFor = function (cls) {
+    return (D.ARCHETYPES || []).filter(function (a) { return a.cls === cls; });
+  };
+  E.archetypesOf = function (ch, cls) {
+    const names = ((ch && ch.archetypes) || {})[cls] || [];
+    return E.archetypesFor(cls).filter(function (a) { return names.indexOf(a.name) >= 0; });
+  };
+  /* Two archetypes of one class cannot both replace or alter the same feature. */
+  E.archetypeConflict = function (a, b) {
+    const shares = function (x, y) { return x.some(function (v) { return y.indexOf(v) >= 0; }); };
+    return shares(a.clash, b.clash) || shares(a.removes, b.removes);
+  };
+  E.archetypePick = function (ch, name) { return (ch.archetypePicks || {})[name] || ''; };
+
+  E.classDef = function (ch, cls) {
+    const base = D.CLASS_BY_NAME[cls];
+    const list = base ? E.archetypesOf(ch, cls) : [];
+    if (!list.length) return base;
+    const def = Object.assign({}, base);
+    const removes = [];
+    list.forEach(function (a) { a.removes.forEach(function (r) { removes.push(new RegExp(r)); }); });
+    const features = (base.features || []).filter(function (f) {
+      return !removes.some(function (r) { return r.test(f.name); });
+    });
+    let skills = base.classSkills.slice(), weapons = base.prof.weapons.slice();
+    let grants = (base.grants || []).slice();
+    const monk = base.monk && Object.assign({}, base.monk);
+    list.forEach(function (a) {
+      a.features.forEach(function (f) { features.push(Object.assign({ archetype: a.name }, f)); });
+      if (a.skillsSet) skills = a.skillsSet.slice();
+      if (a.skillsRemove) skills = skills.filter(function (x) { return a.skillsRemove.indexOf(x) < 0; });
+      (a.skillsAdd || []).forEach(function (x) { if (skills.indexOf(x) < 0) skills.push(x); });
+      if (a.weaponsSet) weapons = a.weaponsSet.slice();
+      if (a.weaponsAdd) weapons = weapons.concat(a.weaponsAdd);
+      const picked = a.pick && a.pick.proficiency && E.archetypePick(ch, a.name);
+      if (picked) weapons.push(picked);
+      if (a.noSpells) def.casting = null;
+      if (a.dropGrants) grants = grants.filter(function (g) { return a.dropGrants.indexOf(g[0]) < 0; });
+      if (a.grants) grants = grants.concat(a.grants);
+      if (monk && a.monkFeats) monk.bonusFeats = a.monkFeats;
+      /* With a new 1st-level list the 6th-level one is new too; on its own it is added to. */
+      if (monk && a.monkFeats6) monk.bonusFeats6 = a.monkFeats ? a.monkFeats6 : monk.bonusFeats6.concat(a.monkFeats6);
+    });
+    def.features = features.sort(function (x, y) { return x.lvl - y.lvl; });
+    def.classSkills = skills;
+    def.prof = { armor: base.prof.armor, weapons: weapons };
+    def.grants = grants;
+    if (monk) def.monk = monk;
+    return def;
+  };
+
+  /* The features of one class that the character has reached and that match. */
+  E.classFeatures = function (ch, cls, pattern) {
+    const n = E.classLevel(ch, cls), c = n ? E.classDef(ch, cls) : null;
+    return ((c && c.features) || []).filter(function (f) { return f.lvl <= n && pattern.test(f.name); });
+  };
+  const classHas = function (ch, cls, pattern) { return E.classFeatures(ch, cls, pattern).length > 0; };
+  /* Fighter armor training steps reached: the count of those features still held. */
+  const armorTraining = function (ch) { return E.classFeatures(ch, 'Fighter', /^Armor Training \d+$/).length; };
+
+  /* Every chosen archetype of a class the character has levels in, with that level. */
+  E.activeArchetypes = function (ch) {
+    const out = [];
+    Object.keys((ch && ch.archetypes) || {}).forEach(function (cls) {
+      const L = E.classLevel(ch, cls);
+      if (L) E.archetypesOf(ch, cls).forEach(function (a) { out.push({ a: a, cls: cls, L: L }); });
+    });
+    return out;
+  };
+
+  /* A number that steps with class level: base at `at`, +1 every `every` levels after
+     `offset` (or `at`). `half` is half the level, minimum 1; `flat` never moves. */
+  E.stepped = function (s, L) {
+    if (s.at && L < s.at) return 0;
+    if (s.half) return Math.max(1, Math.floor(L / 2));
+    if (s.flat) return s.flat;
+    const base = s.base === undefined ? 1 : s.base;
+    if (!s.every) return base;
+    return base + Math.floor((L - (s.offset === undefined ? s.at : s.offset)) / s.every);
+  };
+
+  /* Sum one kind of archetype number whose armor condition holds. 'unarmored' allows a
+     shield; 'light' means no medium or heavy armor and a light load. */
+  const archetypeSum = function (ch, key, loadLevel) {
+    const armor = E.activeForm(ch) ? D.ARMOR[0] : E.armorDef(ch);
+    return E.activeArchetypes(ch).reduce(function (sum, x) {
+      return sum + [].concat(x.a[key] || []).reduce(function (n, s) {
+        if (s.when === 'unarmored' && armor.type !== 'none') return n;
+        if (s.when === 'light' && (armor.type === 'medium' || armor.type === 'heavy' || loadLevel !== 'light')) return n;
+        return n + E.stepped(s, x.L);
+      }, 0);
+    }, 0);
   };
 
   /* ------------------------------------------------------------------ abilities */
@@ -198,8 +299,13 @@
     { key: 'water', label: 'Small water elemental', lvl: 6, size: 1, mod: { con: 2 }, natural: 4,
       gives: 'swim 60 ft., darkvision 60 ft., vortex, breathes water' }
   ];
+  /* The druid level wild shape goes by: an archetype may put it two or four behind. */
+  E.wildShapeLevel = function (ch) {
+    const off = E.archetypesOf(ch, 'Druid').reduce(function (n, a) { return n + (a.wildShape || 0); }, 0);
+    return Math.max(0, E.classLevel(ch, 'Druid') + off);
+  };
   E.formsAt = function (ch) {
-    const lv = E.classLevel(ch, 'Druid');
+    const lv = E.wildShapeLevel(ch);
     return E.FORMS.filter(function (f) { return lv >= f.lvl; });
   };
   E.activeForm = function (ch) {
@@ -259,25 +365,30 @@
       out.mutagenMinutes = 10 * alch;
     }
 
-    const druid = E.classLevel(ch, 'Druid');
-    if (druid >= 4) out.wildShape = { perDay: druid >= 6 ? 2 : 1, hours: druid };
+    const shape = E.wildShapeLevel(ch);
+    if (shape >= 4) out.wildShape = { perDay: shape >= 6 ? 2 : 1, hours: shape };
 
     const monk = E.classLevel(ch, 'Monk'), level = E.totalLevel(ch);
-    if (monk >= 4) {
+    const ki = E.archetypesOf(ch, 'Monk').map(function (a) { return a.ki; }).filter(Boolean)[0];
+    if (monk >= 4 || (ki && monk >= ki.early)) {
+      const fromLevel = monk >= 4 ? Math.floor(monk / 2) + (ki ? ki.bonus : 0) : 0;
       out.ki = {
-        points: Math.max(0, Math.floor(monk / 2) + base.wis + 2 * featCount(ch, 'Extra Ki')),
-        strike: monk >= 7 ? 'magic, cold iron and silver' : 'magic'
+        points: Math.max(0, fromLevel + base.wis + 2 * featCount(ch, 'Extra Ki')),
+        strike: monk >= 7 ? 'magic, cold iron and silver' : (monk >= 4 ? 'magic' : '')
       };
     }
-    if (monk || E.hasFeat(ch, 'Stunning Fist')) {
+    /* A monk who traded Stunning Fist away counts like anyone else if they take the feat. */
+    const fistLv = monk && (E.classDef(ch, 'Monk').grants || []).some(function (g) { return g[0] === 'Stunning Fist'; })
+      ? monk : 0;
+    if (fistLv || E.hasFeat(ch, 'Stunning Fist')) {
       out.stunningFist = {
-        perDay: monk + Math.floor((level - monk) / 4),
+        perDay: fistLv + Math.floor((level - fistLv) / 4),
         dc: 10 + Math.floor(level / 2) + d.mods.wis,
-        fatigue: monk >= 4
+        fatigue: fistLv >= 4
       };
     }
     /* Druid and ranger each use their own level; neither text says the levels add. */
-    out.wildEmpathy = ['Druid', 'Ranger'].filter(function (c) { return E.classLevel(ch, c) > 0; })
+    out.wildEmpathy = ['Druid', 'Ranger'].filter(function (c) { return classHas(ch, c, /^Wild Empathy$/); })
       .map(function (c) { return { cls: c, total: E.classLevel(ch, c) + d.mods.cha }; });
     return out;
   };
@@ -288,14 +399,19 @@
     const alch = E.classLevel(ch, 'Alchemist'), fighter = E.classLevel(ch, 'Fighter');
     const barb = E.classLevel(ch, 'Barbarian'), rogue = E.classLevel(ch, 'Rogue');
     if (alch >= 2) out.saves.push('+' + (alch >= 5 ? 4 : 2) + ' on saves against poison');
-    if (fighter >= 2) out.saves.push('+' + (fighter >= 6 ? 2 : 1) + ' Will against fear');
-    if (E.classLevel(ch, 'Monk') >= 3) out.saves.push('+2 on saves against enchantment (Still Mind)');
-    const trap = Math.floor(barb / 3) + Math.floor(rogue / 3);      /* the two classes stack */
+    const bravery = fighter ? E.classFeatures(ch, 'Fighter', /^Bravery/).length : 0;
+    if (bravery) out.saves.push('+' + bravery + ' Will against fear');
+    if (classHas(ch, 'Monk', /^Still Mind$/)) out.saves.push('+2 on saves against enchantment (Still Mind)');
+    const fear = archetypeSum(ch, 'saves');
+    if (fear) out.saves.push('+' + fear + ' on saves against fear');
+    const trap = (classHas(ch, 'Barbarian', /^Trap Sense/) ? Math.floor(barb / 3) : 0) +   /* these stack */
+      (classHas(ch, 'Rogue', /^Trap Sense/) ? Math.floor(rogue / 3) : 0) + archetypeSum(ch, 'trap');
     if (trap) {
       out.saves.push('+' + trap + ' Reflex against traps');
       out.ac.push('+' + trap + ' dodge AC against traps');
     }
-    if (barb >= 7) out.dr += 1;
+    if (classHas(ch, 'Barbarian', /^Damage Reduction/)) out.dr += 1;
+    out.dr += archetypeSum(ch, 'dr');
     if (E.activeState(ch).rage) {
       out.dr += Math.min(3, E.choiceSlots(ch).filter(function (s) { return s.value === 'Increased Damage Reduction'; }).length);
     }
@@ -360,7 +476,7 @@
     /* --- BAB and saves, summed per class --- */
     let bab = 0, fort = 0, ref = 0, will = 0;
     (ch.levels || []).forEach(function (entry) {
-      const c = D.CLASS_BY_NAME[entry.cls];
+      const c = D.CLASS_BY_NAME[entry.cls];           /* no archetype changes BAB or saves */
       if (!c) return;
       bab += E.babFor(c.bab, entry.n);
       fort += E.saveFor(c.saves.fort, entry.n);
@@ -399,8 +515,7 @@
 
     /* --- AC --- */
     /* Fighter armor training: +1 max DEX and -1 check penalty at 3rd, and again every four levels. */
-    const fighterLv = E.classLevel(ch, 'Fighter');
-    const training = fighterLv >= 3 ? Math.floor((fighterLv - 3) / 4) + 1 : 0;
+    const training = armorTraining(ch);
     const armorMaxDex = armor.mx === null ? 99 : armor.mx + training;
     const shieldMaxDex = shield.mx === null ? 99 : shield.mx;
     const loadMaxDex = loadEff.maxDex === null ? 99 : loadEff.maxDex;
@@ -417,10 +532,10 @@
     });
     /* The form's natural armor and a mutagen's are the same kind of bonus: the higher one. */
     const natural = (ch.acMisc.natural || 0) + E.magicEffectTotal(ch, 'natural') +
-      Math.max(on.mutagen ? 2 : 0, form ? form.natural : 0);
+      Math.max(on.mutagen ? 2 : 0, form ? form.natural : 0) + archetypeSum(ch, 'natural', d.loadLevel);
     const rageAc = on.rage ? -2 : 0;                  /* a penalty to AC is a penalty to CMD too */
     const deflect = (ch.acMisc.deflection || 0) + E.magicEffectTotal(ch, 'deflect');
-    let dodge = ch.acMisc.dodge || 0;
+    let dodge = (ch.acMisc.dodge || 0) + archetypeSum(ch, 'dodge', d.loadLevel);
     (ch.feats || []).forEach(function (f) {
       const def = D.FEAT_BY_NAME[f.name];
       if (def && def.eff && def.eff.ac) dodge += def.eff.ac;
@@ -454,6 +569,7 @@
     const shieldAcp = Math.min(0, (shield.acp || 0) + (worn.shieldMw ? 1 : 0));
     d.acp = Math.min(armorAcp + shieldAcp, loadEff.acp, 0);
     d.asf = (armor.asf || 0) + (shield.asf || 0);
+    d.acpNoArmor = Math.min(shieldAcp, loadEff.acp, 0);   /* for an Acrobat in light armor */
 
     /* --- initiative --- */
     let init = mods.dex + (ch.initMisc || 0);
@@ -462,15 +578,14 @@
       if (def && def.eff && def.eff.init) init += def.eff.init;
     });
     if (E.classLevel(ch, 'Inquisitor') >= 2) init += mods.wis;   /* Cunning Initiative */
-    d.init = init;
+    d.init = init + archetypeSum(ch, 'init');
 
     /* --- speed --- */
     let speed = 30;
     /* A trained Fighter is not slowed by medium armor from 3rd, or by heavy from 7th. */
-    if ((armor.type === 'medium' && fighterLv < 3) || (armor.type === 'heavy' && fighterLv < 7)) speed = 20;
+    if ((armor.type === 'medium' && training < 1) || (armor.type === 'heavy' && training < 2)) speed = 20;
     if (d.loadLevel !== 'light') speed = Math.min(speed, 20);
-    const barbLv = E.classLevel(ch, 'Barbarian');
-    if (barbLv >= 1 && armor.type !== 'heavy' && d.loadLevel !== 'heavy') speed += 10;
+    if (classHas(ch, 'Barbarian', /^Fast Movement$/) && armor.type !== 'heavy' && d.loadLevel !== 'heavy') speed += 10;
     if (monkLv >= 3 && d.monkFree) {
       speed += monkLv >= 6 ? 20 : 10;
     }
@@ -495,7 +610,7 @@
     /* Power Attack: -1 on melee attacks and maneuvers, one more for every +4 base attack. */
     d.powerAttack = on.powerAttack && d.babBase >= 1 ? 1 + Math.floor(d.babBase / 4) : 0;
     /* Maneuver Training: from 3rd, monk level stands for the monk's base attack in CMB only. */
-    d.maneuverTraining = monkLv >= 3 ? monkLv - E.babFor('threeq', monkLv) : 0;
+    d.maneuverTraining = classHas(ch, 'Monk', /^Maneuver Training$/) ? monkLv - E.babFor('threeq', monkLv) : 0;
     d.cmb = d.babBase + d.maneuverTraining + cmbAbility + d.attackPenalty - d.powerAttack - size + (ch.cmbMisc || 0);
     d.cmd = 10 + d.babBase + mods.str + mods.dex + deflect + dodge + monkAc + rageAc - size + (ch.cmdMisc || 0);
 
@@ -616,7 +731,7 @@
   /* The class that hands this feat out free at the character's level, or ''. */
   E.grantedBy = function (ch, name) {
     const row = (ch.levels || []).filter(function (l) {
-      const c = D.CLASS_BY_NAME[l.cls];
+      const c = E.classDef(ch, l.cls);
       return !!c && (c.grants || []).some(function (g) { return g[0] === name && g[1] <= l.n; });
     })[0];
     return row ? row.cls : '';
@@ -656,7 +771,7 @@
   E.classProficiency = function (ch, feat) {
     const armor = /^Armor Proficiency, (Light|Medium|Heavy)$/.exec(feat);
     return (ch.levels || []).some(function (l) {
-      const c = D.CLASS_BY_NAME[l.cls];
+      const c = E.classDef(ch, l.cls);
       const al = (c && c.prof && c.prof.armor) || [], wl = (c && c.prof && c.prof.weapons) || [];
       if (feat === 'Shield Proficiency') return al.some(function (x) { return x.indexOf('shields') === 0; });
       if (feat === 'Tower Shield Proficiency') return al.indexOf('shields (incl. tower)') >= 0;
@@ -1036,11 +1151,23 @@
     ['Extra Mercy', 'Paladin', 'mercy', 3]
   ];
 
+  /* Choices that go when an archetype replaces the feature that asks for them. */
+  const CHOICE_FEATURE = {
+    favoredEnemy: ['Ranger', /^Favored Enemy$/], favoredTerrain: ['Ranger', /^Favored Terrain$/],
+    mercy: ['Paladin', /^Mercy$/], weaponTraining: ['Fighter', /^Weapon Training \d+$/]
+  };
+  const replaced = function (ch, list) {
+    const need = CHOICE_FEATURE[list];
+    if (!need || !E.archetypesOf(ch, need[0]).length) return false;
+    return !E.classDef(ch, need[0]).features.some(function (f) { return need[1].test(f.name); });
+  };
+
   /* Every choice this character's class levels entitle them to, filled or not. */
   E.choiceSlots = function (ch) {
     const lists = D.CHOICES || {}, out = [], picked = ch.choices || {};
     CHOICE_RULES.forEach(function (r) {
       const n = E.classLevel(ch, r[0]);
+      if (replaced(ch, r[1])) return;
       if (r[1] === 'opposition' && picked['Wizard|school|1|0'] === 'Universalist') return;
       const extra = BLOODLINE_EXTRA[r[1]];
       if (extra && picked['Sorcerer|bloodline|1|0'] !== extra.bloodline) return;
@@ -1062,7 +1189,7 @@
     });
     FEAT_CHOICES.forEach(function (r) {
       const n = E.classLevel(ch, r[1]);
-      if (n < r[3]) return;
+      if (n < r[3] || replaced(ch, r[2])) return;
       const list = r[2] === 'revelation' ? 'revelation:' + (picked['Oracle|mystery|1|0'] || '') : r[2];
       const options = lists[list] || [];
       (ch.feats || []).filter(function (f) { return f.name === r[0]; }).forEach(function (f, i) {
@@ -1098,8 +1225,11 @@
     const ranged = def.hand === 'ranged';
     const finesseable = (def.sp || []).indexOf('finesse') >= 0 || def.hand === 'light';
     const useDex = ranged || (E.hasFeat(ch, 'Weapon Finesse') && finesseable && w.useFinesse !== false);
+    /* Zen Archery: WIS for DEX on a bow from 3rd, when it is the better. */
+    const zen = monkLv >= 3 && (D.WEAPON_GROUPS.Bows || []).indexOf(def.name) >= 0 && mods.wis > mods.dex &&
+      E.archetypesOf(ch, 'Monk').some(function (a) { return a.zenArchery; });
 
-    let atk = d.babBase + (useDex ? mods.dex : mods.str);
+    let atk = d.babBase + (zen ? mods.wis : (useDex ? mods.dex : mods.str));
     const enh = Math.max(w.enh || 0, 0);
     atk += enh;
     if (!enh && w.mw) atk += 1;                      /* masterwork does not stack with enhancement */
@@ -1167,12 +1297,14 @@
     /* Flurry of blows: monk level as the monk's base attack, -2, one more attack at the top.
        Power Attack goes by that base attack too. */
     let flurry = null;
-    if (d.monkFree && !d.form && (D.WEAPON_GROUPS.Monk || []).indexOf(def.name) >= 0) {
+    const flurried = E.archetypesOf(ch, 'Monk').map(function (a) { return a.flurry; }).filter(Boolean)[0]
+      || D.WEAPON_GROUPS.Monk || [];
+    if (d.monkFree && !d.form && flurried.indexOf(def.name) >= 0) {
       const flurryBab = d.babBase - E.babFor('threeq', monkLv) + monkLv;
       const paNow = pa ? 1 + Math.floor(flurryBab / 4) : 0;
       const top = atk - d.babBase + pa + flurryBab - 2 - paNow - (jotun ? -2 : 0);
       const seq = E.attackSequence(flurryBab).map(function (b) { return top - (flurryBab - b); });
-      let dmg = dmgBonus - strPart + mods.str;
+      let dmg = ranged ? dmgBonus : dmgBonus - strPart + mods.str;   /* a bow keeps its own STR rule */
       if (pa) dmg += (paNow - pa) * ((w.hands === 'two' && def.hand !== 'light') || (twoHander && !jotun) ? 3 : 2);
       flurry = { seq: [seq[0]].concat(seq), damage: def.dmg + (dmg ? ' ' + E.sign(dmg) : '') };
     }
@@ -1237,13 +1369,23 @@
     return !!ch.arduin && /jotungrip/i.test((ch.arduin.title || '') + ' ' + (ch.arduin.text || ''));
   };
 
+  /* Weapon training, or the bonus an archetype gives in its place. */
   E.weaponTrainingBonus = function (ch, name) {
+    let n = 0;
     const lv = E.classLevel(ch, 'Fighter');
-    if (lv < 5) return 0;
-    const has = E.choiceSlots(ch).some(function (s) {
+    const twoOnly = E.archetypesOf(ch, 'Fighter').some(function (a) { return a.twoHanded; });
+    const fits = !twoOnly || (D.WEAPON_BY_NAME[name] || {}).hand === 'two';
+    if (lv >= 5 && fits && E.choiceSlots(ch).some(function (s) {
       return s.list === 'weaponTraining' && (D.WEAPON_GROUPS[s.value] || []).indexOf(name) >= 0;
+    })) n += Math.floor((lv - 1) / 4);
+    E.activeArchetypes(ch).forEach(function (x) {
+      const w = x.a.weapon;
+      if (!w) return;
+      const hit = w.pick ? E.sameWeapon(E.archetypePick(ch, x.a.name), name)
+        : w.groups.some(function (g) { return (D.WEAPON_GROUPS[g] || []).indexOf(name) >= 0; });
+      if (hit) n += E.stepped(w, x.L);
     });
-    return has ? Math.floor((lv - 1) / 4) : 0;
+    return n;
   };
 
   /* A class's weapon list names a weapon, not a piece of a name: "short sword" is "Sword, short",
@@ -1260,7 +1402,7 @@
     /* A bastard sword or dwarven waraxe held in two hands is a martial weapon. */
     const inTwo = !!w && w.hands === 'two' && (def.sp || []).indexOf('martial if two-handed') >= 0;
     const cat = inTwo ? 'martial' : def.cat;
-    const classes = (ch.levels || []).map(function (l) { return D.CLASS_BY_NAME[l.cls]; }).filter(Boolean);
+    const classes = (ch.levels || []).map(function (l) { return E.classDef(ch, l.cls); }).filter(Boolean);
     for (const c of classes) {
       const wl = (c.prof && c.prof.weapons) || [];
       if (wl.indexOf('martial') >= 0 && (cat === 'simple' || cat === 'martial')) return true;
@@ -1279,7 +1421,11 @@
   /* Who entitles the character to one, at what effective druid level. The levels stack. */
   E.companionSources = function (ch) {
     const out = [];
-    const add = function (cls, level, what) { if (level > 0) out.push({ cls: cls, level: level, what: what }); };
+    const add = function (cls, level, what) {
+      if (level > 0 && !E.archetypesOf(ch, cls).some(function (a) { return a.noCompanion; })) {
+        out.push({ cls: cls, level: level, what: what });
+      }
+    };
     const slots = E.choiceSlots(ch);
     const chose = function (cls, value) {
       return slots.some(function (s) { return s.cls === cls && s.value === value && (s.list === 'natureBond' || s.list === 'domain'); });
@@ -1293,6 +1439,9 @@
     add('Cavalier', E.classLevel(ch, 'Cavalier'), 'mount');
     const pal = E.classLevel(ch, 'Paladin');
     if (pal >= 5) add('Paladin', pal, 'divine bond mount');
+    E.activeArchetypes(ch).forEach(function (x) {
+      if (x.a.mount && x.L >= x.a.mount.at) add(x.cls, x.L + x.a.mount.offset, 'bestial mount');
+    });
     return out;
   };
   E.companionLevel = function (ch) {
@@ -1471,7 +1620,7 @@
   E.classSkillSet = function (ch) {
     const set = {};
     (ch.levels || []).forEach(function (l) {
-      const c = D.CLASS_BY_NAME[l.cls];
+      const c = E.classDef(ch, l.cls);
       if (c) c.classSkills.forEach(function (s) { set[s] = true; });
     });
     E.classSkillGrants(ch).forEach(function (g) {
@@ -1565,10 +1714,24 @@
     if (E.hasFeat(ch, 'Intimidating Prowess')) featBonus.Intimidate = (featBonus.Intimidate || 0) + mods.str;
 
     const featureBonus = {};
-    if (E.classLevel(ch, 'Druid') >= 1) {                 /* Nature Sense */
-      featureBonus['Knowledge (nature)'] = 2;
-      featureBonus.Survival = 2;
+    const addFeature = function (name, n) { featureBonus[name] = (featureBonus[name] || 0) + n; };
+    if (classHas(ch, 'Druid', /^Nature Sense$/)) {
+      addFeature('Knowledge (nature)', 2);
+      addFeature('Survival', 2);
     }
+    const armorType = d.form ? 'none' : E.armorDef(ch).type;
+    let acrobat = false;
+    E.activeArchetypes(ch).forEach(function (x) {
+      (x.a.bonus || []).forEach(function (b) {
+        const n = E.stepped(b, x.L);
+        if (n) b.skills.forEach(function (name) { addFeature(name, n); });
+      });
+      if (x.a.acrobat) {
+        acrobat = armorType === 'none' || armorType === 'light';
+        if (armorType === 'none') { addFeature('Acrobatics', 2); addFeature('Fly', 2); }
+      }
+    });
+    const ACROBAT_SKILLS = ['Acrobatics', 'Climb', 'Fly', 'Sleight of Hand', 'Stealth'];
 
     /* Size in wild shape: four times the AC step to Stealth, twice to Fly; perfect flight +8. */
     const sizeBonus = d.form ? { Stealth: 4 * d.form.size, Fly: 2 * d.form.size + (d.form.fly || 0) } : {};
@@ -1581,7 +1744,7 @@
       const classBonus = ((isClass && ranks > 0) ? 3 : 0) + (featureBonus[sk.name] || 0);
       const noRage = !!(d.on && d.on.rage) && ['cha', 'dex', 'int'].indexOf(sk.ab) >= 0
         && RAGE_SKILLS.indexOf(sk.name) < 0;
-      const acp = sk.acp ? d.acp : 0;
+      const acp = sk.acp ? (acrobat && ACROBAT_SKILLS.indexOf(sk.name) >= 0 ? d.acpNoArmor : d.acp) : 0;
       const total = ranks + mods[sk.ab] + classBonus + (featBonus[sk.name] || 0) +
                     (itemBonus[sk.name] || 0) + (Number(rec.misc) || 0) + acp + (sizeBonus[sk.name] || 0);
       return {
@@ -1829,7 +1992,7 @@
   E.castingSummary = function (ch, mods) {
     const out = [];
     (ch.levels || []).forEach(function (entry) {
-      const c = D.CLASS_BY_NAME[entry.cls];
+      const c = E.classDef(ch, entry.cls);
       if (!c || !c.casting) return;
       const cast = c.casting;
       const n = entry.n;
@@ -2100,6 +2263,22 @@
       }
     });
 
+    /* archetypes */
+    E.activeArchetypes(ch).forEach(function (x, i, all) {
+      all.slice(i + 1).forEach(function (y) {
+        if (x.cls === y.cls && E.archetypeConflict(x.a, y.a)) {
+          warn('warn', 'Class', x.a.name + ' and ' + y.a.name + ' change the same ' + x.cls
+            + ' feature, so they cannot both be taken.');
+        }
+      });
+      if (x.a.pick && !E.archetypePick(ch, x.a.name)) {
+        warn('info', 'Class', x.a.name + ': choose the ' + x.a.pick.label + ' under Class Features.');
+      }
+      if (x.a.noCompanion && slots.some(function (s) { return s.cls === x.cls && s.value === 'Animal companion'; })) {
+        warn('warn', 'Class', x.a.name + ' cannot take an animal companion as its nature bond.');
+      }
+    });
+
     /* skills */
     const budget = d.skillRanks;
     if (budget.spent > budget.total) warn('warn', 'Skills', 'Spent ' + budget.spent + ' skill ranks of ' + budget.total + ' available — ' + (budget.spent - budget.total) + ' over.');
@@ -2149,7 +2328,7 @@
     if (shield.name === 'Shield, tower') warn('info', 'Armor', 'Tower shield: -2 on attack rolls, already in the numbers shown.');
     if (d.asf > 0) {
       const arcane = (ch.levels || []).some(function (l) {
-        const c = D.CLASS_BY_NAME[l.cls];
+        const c = E.classDef(ch, l.cls);
         return c && c.casting && c.casting.arcaneFailure;
       });
       if (arcane) warn('info', 'Armor', 'Arcane spell failure is ' + d.asf + '% in this armor and shield.');
@@ -2247,7 +2426,7 @@
   E.monkBonusFeats = function (ch, d) {
     const slots = E.monkSlots(ch), out = {};
     if (!slots.first) return out;
-    const def = D.CLASS_BY_NAME.Monk.monk;
+    const def = E.classDef(ch, 'Monk').monk;
     const found = [];
     (ch.feats || []).forEach(function (f, i) {
       if (E.grantedBy(ch, f.name)) return;
@@ -2295,6 +2474,10 @@
     if (cav >= 6) n += 1;
     const inq = E.classLevel(ch, 'Inquisitor');
     if (inq >= 3) n += 1 + (inq >= 6 ? 1 : 0);         /* teamwork feats */
+    E.activeArchetypes(ch).forEach(function (x) {
+      const reached = function (lv) { return lv <= x.L; };
+      n += (x.a.featSlots || []).filter(reached).length - (x.a.featsLost || []).filter(reached).length;
+    });
     return n;
   };
 
@@ -2359,7 +2542,7 @@
      met, what is missing when not, and undefined when the player still has to judge. */
   const hasFeature = function (ch, pattern) {
     return (ch.levels || []).some(function (l) {
-      const c = D.CLASS_BY_NAME[l.cls];
+      const c = E.classDef(ch, l.cls);
       return !!c && (c.features || []).some(function (f) { return pattern.test(f.name) && f.lvl <= l.n; });
     });
   };

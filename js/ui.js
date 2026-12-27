@@ -687,7 +687,7 @@
 
   /* Only what this level changed, then what is still to be chosen. */
   function showGains(before, after, cls) {
-    const n = E.classLevel(CH, cls), def = D.CLASS_BY_NAME[cls];
+    const n = E.classLevel(CH, cls), def = E.classDef(CH, cls);
     modal('Level ' + after.level + ': ' + cls + ' ' + n, function (body, close) {
       const list = el('ul');
       function change(label, a, b, fmt) {
@@ -1074,7 +1074,7 @@
         + (u.flurry ? ' · flurry of blows ' + u.flurry.seq.map(sign).join('/') + ' · ' + u.flurry.damage
           : ' · no flurry in armor, with a shield or over a light load'));
     }
-    if (uses.ki) line('Ki pool ' + uses.ki.points + ' points · ki strike: ' + uses.ki.strike);
+    if (uses.ki) line('Ki pool ' + uses.ki.points + ' points' + (uses.ki.strike ? ' · ki strike: ' + uses.ki.strike : ''));
     if (uses.stunningFist) {
       const st = uses.stunningFist;
       line('Stunning Fist ' + st.perDay + ' a day · Fortitude DC ' + st.dc
@@ -1693,7 +1693,7 @@
     /* Feats a class hands out free: they take no slot and cannot be removed. */
     const free = [];
     (CH.levels || []).forEach(function (l) {
-      const c = D.CLASS_BY_NAME[l.cls];
+      const c = E.classDef(CH, l.cls);
       ((c && c.grants) || []).forEach(function (g) {
         if (g[1] <= l.n && !free.some(function (x) { return x.name === g[0]; })) free.push({ name: g[0], cls: c.name, text: g[2] });
       });
@@ -1748,28 +1748,87 @@
     host.innerHTML = '';
     let any = false;
     (CH.levels || []).forEach(function (entry) {
-      const c = D.CLASS_BY_NAME[entry.cls];
+      const c = E.classDef(CH, entry.cls);
       if (!c) return;
       const got = (c.features || []).filter(function (f) { return f.lvl <= entry.n; });
-      if (!got.length) return;
+      const offered = E.archetypesFor(c.name);
+      if (!got.length && !offered.length) return;
       any = true;
+      const taken = E.archetypesOf(CH, c.name);
       const h = el('div', 'row');
-      h.appendChild(el('strong', '', c.name + ' ' + entry.n));
+      h.appendChild(el('strong', '', c.name + ' ' + entry.n
+        + (taken.length ? ' (' + taken.map(function (a) { return a.name; }).join(', ') + ')' : '')));
       h.appendChild(el('span', 'tiny dim', c.src + ' · d' + c.hd + ' · '
         + (c.bab === 'full' ? 'full BAB' : c.bab === 'threeq' ? '3/4 BAB' : '1/2 BAB')
         + ' · ' + c.skillRanks + '+INT skills'));
       host.appendChild(h);
+      if (offered.length) renderArchetypes(host, c, taken);
       got.forEach(function (f) {
         const box = el('div', 'entry');
         const head = el('div', 'e-head');
         head.appendChild(el('span', 'e-name', f.name));
-        head.appendChild(el('span', 'e-meta', 'level ' + f.lvl));
+        head.appendChild(el('span', 'e-meta', 'level ' + f.lvl + (f.archetype ? ' · ' + f.archetype : '')));
         box.appendChild(head);
         box.appendChild(el('div', 'e-body', f.text));
+        if (f.replaces) box.appendChild(el('div', 'tiny dim', 'Replaces: ' + f.replaces));
         host.appendChild(box);
       });
     });
     if (!any) host.appendChild(el('div', 'emptystate', 'Add class levels to see the features they grant.'));
+  }
+
+  /* Picking a class's archetypes: what is taken, what each asks to have chosen, and the rest. */
+  function renderArchetypes(host, c, taken) {
+    const cls = c.name;
+    const set = function (names) {
+      CH.archetypes = CH.archetypes || {};
+      if (names.length) CH.archetypes[cls] = names; else delete CH.archetypes[cls];
+      recompute();
+    };
+    const names = taken.map(function (a) { return a.name; });
+    taken.forEach(function (a) {
+      const box = el('div', 'entry');
+      const head = el('div', 'e-head');
+      head.appendChild(el('span', 'e-name', a.name));
+      head.appendChild(el('span', 'e-meta', 'APG archetype'));
+      const x = el('button', 'btn sm e-x no-print', '×');
+      x.title = 'Remove this archetype';
+      x.onclick = function () { set(names.filter(function (n) { return n !== a.name; })); };
+      head.appendChild(x);
+      box.appendChild(head);
+      box.appendChild(el('div', 'e-body', a.text));
+      if (a.pick) {
+        const weapons = D.WEAPONS.filter(function (w) { return a.pick.options !== 'martial' || w.cat === 'martial'; });
+        const sel = selectOf([['', '— choose the ' + a.pick.label + ' —']]
+          .concat(weapons.map(function (w) { return [w.name, w.name]; })), E.archetypePick(CH, a.name));
+        sel.dataset.fk = 'arch:' + a.name;
+        sel.style.maxWidth = '100%';
+        sel.onchange = function () {
+          CH.archetypePicks = CH.archetypePicks || {};
+          CH.archetypePicks[a.name] = sel.value;
+          recompute();
+        };
+        box.appendChild(sel);
+      }
+      host.appendChild(box);
+    });
+    if (taken.length && c.prof.weapons.join() !== D.CLASS_BY_NAME[cls].prof.weapons.join()) {
+      host.appendChild(el('div', 'tiny', cls + ' weapon proficiencies: ' + c.prof.weapons.join(', ')));
+    }
+    const rest = E.archetypesFor(cls).filter(function (a) { return names.indexOf(a.name) < 0; });
+    if (!rest.length) return;
+    const add = selectOf([['', '+ ' + cls + ' archetype']].concat(rest.map(function (a) { return [a.name, a.name]; })), '');
+    add.classList.add('no-print');
+    add.dataset.fk = 'arch:add:' + cls;
+    add.style.cssText = 'max-width:100%;margin-bottom:8px';   /* the conflict notes are long */
+    rest.forEach(function (a, i) {
+      const clash = taken.filter(function (t) { return E.archetypeConflict(a, t); })[0];
+      if (!clash) return;
+      add.options[i + 1].disabled = true;
+      add.options[i + 1].text = a.name + ' (conflicts with ' + clash.name + ')';
+    });
+    add.onchange = function () { if (add.value) set(names.concat([add.value])); };
+    host.appendChild(add);
   }
 
   function renderArduin() {

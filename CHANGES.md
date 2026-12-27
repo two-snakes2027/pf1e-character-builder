@@ -4,6 +4,29 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-26 — Advanced Player's Guide class archetypes (committed, NOT DEPLOYED)
+
+Owner: "Add them". 82 archetypes: Barbarian 10, Bard 9, Druid 15, Fighter 12, Monk 10, Paladin 6,
+Ranger 8, Rogue 12. The APG has none for Cleric, Sorcerer or Wizard.
+
+- `tools/import_psrd_archetypes.py` writes `js/data/archetypes.js` from the PSRD APG database.
+- Picked per class in the Class Features card; more than one if they change different features.
+  Stored in `ch.archetypes`; a weapon the archetype asks for is in `ch.archetypePicks`.
+- `E.classDef(ch, cls)` is the class with its archetypes applied. Replaced features stop counting
+  (fast movement, trap sense, DR, uncanny dodge, bravery, armor and weapon training, Stunning Fist,
+  wild shape level, favored enemy and terrain, mercy, companions, spells), and new feats, class
+  skills, proficiencies and always-on bonuses apply.
+- Situational bonuses stay as text.
+- Not modelled: Magician's extra spells known, Sacred Servant's domain slot, Detective's added spells,
+  the extra or replacement domain lists of the Blight and Urban Druid (not in the nature bond dropdown).
+
+No `server.js` change (`js/` is served and build-stamped as a directory). Engine suite 303, the rest
+unchanged, all mutations caught including the new `noarchetype`. New tests on the old engine: 66 fail.
+Checked in the browser with no server; not tried signed in or in print.
+
+Undo: copy the `backups/*_pre-20261226_archetypes` files back over the originals and delete
+`js/data/archetypes.js` and `tools/import_psrd_archetypes.py`.
+
 ## 2026-12-26 — Class skills from domains, traits, a talent and the Arcane bloodline DEPLOYED `92eaacc0a9f7`
 
 Owner asked for class skills to give +3 once ranked. That was already built for all 17 classes (lists
