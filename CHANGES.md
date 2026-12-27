@@ -4,7 +4,7 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
-## 2026-12-26 — Advanced Player's Guide class archetypes (committed, NOT DEPLOYED)
+## 2026-12-26 — Advanced Player's Guide class archetypes DEPLOYED `290a7d992640`
 
 Owner: "Add them". 82 archetypes: Barbarian 10, Bard 9, Druid 15, Fighter 12, Monk 10, Paladin 6,
 Ranger 8, Rogue 12. The APG has none for Cleric, Sorcerer or Wizard.
@@ -23,6 +23,9 @@ Ranger 8, Rogue 12. The APG has none for Cleric, Sorcerer or Wizard.
 No `server.js` change (`js/` is served and build-stamped as a directory). Engine suite 303, the rest
 unchanged, all mutations caught including the new `noarchetype`. New tests on the old engine: 66 fail.
 Checked in the browser with no server; not tried signed in or in print.
+
+Server backups `backups/pre-archetypes_20261226.tar.gz` and `backups/pf1cb_data_pre-archetypes_20261226.json`;
+no restart. Served files match local; unsigned `/builder/api/characters` is 401.
 
 Undo: copy the `backups/*_pre-20261226_archetypes` files back over the originals and delete
 `js/data/archetypes.js` and `tools/import_psrd_archetypes.py`.

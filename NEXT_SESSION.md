@@ -3,10 +3,9 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
-> **APG archetypes, 2026-12-26: committed and pushed, NOT DEPLOYED** (top entry of `CHANGES.md`). The owner
-> approved the deploy ("Deploy and commit"), but auto mode blocked the command. The live site still serves
-> `41a5df0`, so git head is ahead of live. To deploy, send `js/data/archetypes.js`, `js/engine.js`,
-> `js/storage.js`, `js/ui.js` and `character_builder.html`, after a server backup. No restart.
+> **Live build is `290a7d992640`, 2026-12-26:** APG class archetypes (top entry of `CHANGES.md`). Deployed
+> (no restart), committed and pushed. Not tried signed in on the live site or in print. This replaces the
+> build stamps below.
 
 > **Live build is `92eaacc0a9f7`, 2026-12-26:** class skills from domains, traits, Survivalist and the Arcane
 > bloodline (top entry of `CHANGES.md`). Deployed (no restart), committed and pushed. Not tried signed in on
