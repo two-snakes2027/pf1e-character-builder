@@ -4,6 +4,26 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-26 — Class skills from domains, traits, a talent and the Arcane bloodline DEPLOYED `92eaacc0a9f7`
+
+Owner asked for class skills to give +3 once ranked. That was already built for all 17 classes (lists
+checked against CRB/APG), Oracle mysteries, cavalier orders and most bloodlines. These gave nothing:
+
+- Domains Animal, Knowledge, Trickery; the Druid's Animal nature bond; the Survivalist rogue talent.
+- 24 APG traits. 12 name a skill; 12 let the player pick one.
+- The Arcane bloodline (any one Knowledge).
+
+`E.classSkillGrants` (`js/engine.js`) lists them; the trait and domain tables are in code because the
+data files are generated. Picks are stored in `ch.classSkillPicks` and chosen at the top of the Skills
+card. Traits' +1 bonuses are still not applied, nor is Wisdom in the Flesh's use of Wisdom.
+
+Suites: engine 223, the rest unchanged, all mutations caught. New tests on the old engine: 6 fail.
+`engine_tests.js` now loads `choices.js`. Checked in the browser with no server.
+
+Server backup `backups/pre-classskills_20261226_classskills.tar.gz`; no restart.
+
+Undo: copy the `backups/*_pre-20261226_classskills` files back over the originals.
+
 ## 2026-12-26 — Kingdom languages, a required native language, no "Common" DEPLOYED `01df048c4520`
 
 Owner: language choices based on kingdoms, no "Common", and the player must pick a native language.

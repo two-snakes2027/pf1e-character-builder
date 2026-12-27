@@ -1592,6 +1592,24 @@
   function renderSkills() {
     const tb = $('skillTable').querySelector('tbody');
     tb.innerHTML = '';
+    const picks = $('classSkillPicks');
+    picks.innerHTML = '';
+    E.classSkillGrants(CH).forEach(function (g) {
+      if (!g.options) return;
+      const row = el('div', 'row');
+      row.appendChild(el('div', 'tiny', g.from + ' — class skill:'));
+      const sel = document.createElement('select');
+      sel.appendChild(new Option('— choose —', ''));
+      g.options.forEach(function (n) { sel.appendChild(new Option(n, n)); });
+      sel.value = g.picked;
+      sel.onchange = function () {
+        CH.classSkillPicks = CH.classSkillPicks || {};
+        CH.classSkillPicks[g.from] = sel.value;
+        recompute();
+      };
+      row.appendChild(sel);
+      picks.appendChild(row);
+    });
     const budget = DER.skillRanks;
     $('skillHint').textContent = budget.spent + ' of ' + budget.total + ' ranks spent'
       + (budget.left < 0 ? ' — ' + (-budget.left) + ' over' : ', ' + budget.left + ' left')

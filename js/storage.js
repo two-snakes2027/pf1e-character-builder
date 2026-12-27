@@ -189,6 +189,7 @@
     });
     if (!out.skills || typeof out.skills !== 'object') out.skills = {};
     if (!out.choices || typeof out.choices !== 'object') out.choices = {};
+    if (!out.classSkillPicks || typeof out.classSkillPicks !== 'object') out.classSkillPicks = {};
     out.race = 'Human';                                /* house rule: humans only */
     out.languages = PF.ENGINE.cleanLanguages(out);     /* saves made before 'Common' was dropped */
     PF.ENGINE.syncTrack(out);

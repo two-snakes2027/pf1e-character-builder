@@ -6,7 +6,7 @@
    which patches one formula before testing. A mutation that produces no failure means the
    suite does not actually cover that formula. */
 global.window = {};
-['core', 'classes', 'equipment', 'feats', 'spells', 'magic_import', 'traits'].forEach(function (f) { require('./js/data/' + f + '.js'); });
+['core', 'classes', 'choices', 'equipment', 'feats', 'spells', 'magic_import', 'traits'].forEach(function (f) { require('./js/data/' + f + '.js'); });
 require('./js/engine.js');
 const PF = global.window.PF, E = PF.ENGINE, D = PF.DATA;
 
@@ -751,6 +751,44 @@ function mk(over) {
     [free(own), E.cleanLanguages(own)], [['Nemedian'], []]);
   own.nativeLanguage = 'Nemedian';
   eq('a Nemedian already has it', free(own), []);
+})();
+
+/* ============================================================ CLASS SKILLS */
+(function () {
+  const make = function (cls, over) {
+    return Object.assign(E.blankCharacter(), { levels: [{ cls: cls, n: 1 }] }, over || {});
+  };
+  const bonus = function (c, name) {
+    c.skills = Object.assign({}, c.skills); c.skills[name] = { ranks: 1, misc: 0 };
+    return E.derive(c).skills.filter(function (s) { return s.name === name; })[0].classBonus;
+  };
+  eq('a class skill gets +3, another does not', [bonus(make('Fighter'), 'Climb'), bonus(make('Fighter'), 'Bluff')], [3, 0]);
+  eq('no rank, no bonus',
+    E.derive(make('Fighter')).skills.filter(function (s) { return s.name === 'Climb'; })[0].classBonus, 0);
+  eq('a trait makes its skill a class skill', bonus(make('Fighter', { traits: ['Fast-Talker'] }), 'Bluff'), 3);
+  const temple = make('Fighter', { traits: ['Child of the Temple'] });
+  eq('a trait with a choice grants nothing until chosen', bonus(temple, 'Knowledge (religion)'), 0);
+  temple.classSkillPicks = { 'Child of the Temple': 'Knowledge (religion)' };
+  eq('then grants the one chosen', [bonus(temple, 'Knowledge (religion)'), bonus(temple, 'Knowledge (nobility)')], [3, 0]);
+  temple.traits = [];
+  eq('and stops with the trait', bonus(temple, 'Knowledge (religion)'), 0);
+  const trick = make('Cleric', { choices: { 'Cleric|domain|1|0': 'Trickery', 'Cleric|domain|1|1': 'Knowledge' } });
+  eq('domains add theirs', [bonus(trick, 'Stealth'), bonus(trick, 'Knowledge (local)')], [3, 3]);
+  eq('the Survivalist talent adds Heal',
+    bonus(Object.assign(make('Rogue'), { levels: [{ cls: 'Rogue', n: 2 }],
+      choices: { 'Rogue|rogueTalent|2|0': 'Survivalist' } }), 'Heal'), 3);
+  const arcane = make('Sorcerer', { choices: { 'Sorcerer|bloodline|1|0': 'Arcane' } });
+  arcane.classSkillPicks = { 'Arcane bloodline': 'Knowledge (history)' };
+  eq('the Arcane bloodline adds the Knowledge chosen', bonus(arcane, 'Knowledge (history)'), 3);
+
+  /* Every name in the tables must be a real trait, and every trait that speaks of a class
+     skill must be in them, so a new data import cannot drop one silently. */
+  const offering = (D.TRAITS || []).filter(function (t) { return /class skill/i.test(t.text); });
+  eq('every trait that grants a class skill is covered', offering.filter(function (t) {
+    return !(E.classSkillGrants ? E.classSkillGrants(make('Fighter', { traits: [t.name] })) : [])
+      .some(function (g) { return g.from === t.name; });
+  }).map(function (t) { return t.name; }), []);
+  eq('the trait data was loaded', offering.length > 20, true);
 })();
 
 /* ============================================================ REPORT */

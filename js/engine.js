@@ -22,6 +22,7 @@
       track: [],                        /* [{cls:'Fighter', hp:7}] one per level, in the order taken */
       history: [],                      /* snapshots taken by levelUp, newest last, for undo */
       choices: {},                      /* class choices by slot, {'Sorcerer|bloodline|1|0':'Arcane'} */
+      classSkillPicks: {},              /* the class skill chosen for a trait that offers one, by its name */
       abilities: {
         base: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
         racial: { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 },
@@ -1408,15 +1409,73 @@
   };
 
   /* ------------------------------------------------------------------ skills */
+  /* Class skills handed out by something other than the class itself. Kept here because the
+     trait and domain files are generated. Traits of the first kind name one skill; the second
+     kind let the player pick one. */
+  const TRAIT_SKILL = {
+    'Caretaker': 'Heal', 'Ease of Faith': 'Diplomacy', 'Classically Schooled': 'Spellcraft',
+    'Dangerously Curious': 'Use Magic Device', 'Bully': 'Intimidate',
+    'Child of the Streets': 'Sleight of Hand', 'Fast-Talker': 'Bluff', 'Poverty-Stricken': 'Survival',
+    'Suspicious': 'Sense Motive', 'Highlander': 'Stealth', 'River Rat': 'Swim',
+    'Eyes and Ears of the City': 'Perception'
+  };
+  const TRAIT_SKILL_PICK = {
+    'Child of the Temple': ['Knowledge (nobility)', 'Knowledge (religion)'],
+    'Devotee of the Green': ['Knowledge (geography)', 'Knowledge (nature)'],
+    'Scholar of the Great Beyond': ['Knowledge (history)', 'Knowledge (planes)'],
+    'Scholar of Ruins': ['Knowledge (geography)', 'Knowledge (dungeoneering)'],
+    'World Traveler': ['Diplomacy', 'Knowledge (local)', 'Sense Motive'],
+    'Militia Veteran': ['Profession', 'Ride', 'Survival'],
+    'Savanna Child': ['Handle Animal', 'Knowledge (nature)', 'Ride'],
+    'Vagabond Child': ['Disable Device', 'Escape Artist', 'Sleight of Hand'],
+    'Child of Nature': ['Knowledge (nature)', 'Survival'],
+    'Divine Courtesan': ['Diplomacy', 'Sense Motive'],
+    'Guardian of the Forge': ['Knowledge (engineering)', 'Knowledge (history)'],
+    'Wisdom in the Flesh': D.SKILLS.filter(function (s) { return /^(str|dex|con)$/.test(s.ab); })
+      .map(function (s) { return s.name; })
+  };
+  const KNOWLEDGE = D.SKILLS.map(function (s) { return s.name; })
+    .filter(function (n) { return /^Knowledge /.test(n); });
+  const OPTION_SKILLS = {
+    'domain:Animal': ['Knowledge (nature)'],
+    'domain:Knowledge': KNOWLEDGE,
+    'domain:Trickery': ['Bluff', 'Disguise', 'Stealth'],
+    'natureBond:Animal': ['Knowledge (nature)'],
+    'rogueTalent:Survivalist': ['Heal', 'Survival']
+  };
+
+  /* Every extra grant the character holds: {from, skills} when it is settled, or
+     {from, options, picked} when the player has a skill to choose. */
+  E.classSkillGrants = function (ch) {
+    const out = [], picks = ch.classSkillPicks || {};
+    const pick = function (from, options) {
+      out.push({ from: from, options: options, picked: options.indexOf(picks[from]) >= 0 ? picks[from] : '' });
+    };
+    (ch.traits || []).forEach(function (name) {
+      const t = E.traitByName(name);
+      if (!t) return;
+      if (TRAIT_SKILL[t.name]) out.push({ from: t.name, skills: [TRAIT_SKILL[t.name]] });
+      if (TRAIT_SKILL_PICK[t.name]) pick(t.name, TRAIT_SKILL_PICK[t.name]);
+    });
+    E.choiceSlots(ch).forEach(function (slot) {
+      const o = slot.option;
+      if (!o) return;
+      /* A bloodline, mystery or order carries its class skills in the data. */
+      const skills = (o.classSkills || []).concat(OPTION_SKILLS[slot.list + ':' + o.name] || []);
+      if (skills.length) out.push({ from: o.name, skills: skills });
+      if (slot.list === 'bloodline' && o.name === 'Arcane') pick('Arcane bloodline', KNOWLEDGE);
+    });
+    return out;
+  };
+
   E.classSkillSet = function (ch) {
     const set = {};
     (ch.levels || []).forEach(function (l) {
       const c = D.CLASS_BY_NAME[l.cls];
       if (c) c.classSkills.forEach(function (s) { set[s] = true; });
     });
-    /* A bloodline, mystery or order adds class skills of its own. */
-    E.choiceSlots(ch).forEach(function (slot) {
-      ((slot.option && slot.option.classSkills) || []).forEach(function (s) { set[s] = true; });
+    E.classSkillGrants(ch).forEach(function (g) {
+      (g.skills || (g.picked ? [g.picked] : [])).forEach(function (s) { set[s] = true; });
     });
     return set;
   };
@@ -2018,6 +2077,9 @@
     const slots = E.choiceSlots(ch), taken = {};
     const open = slots.filter(function (s) { return !s.value; }).length;
     if (open && (D.CHOICES)) warn('info', 'Class', open + ' class choice(s) still to make.');
+    E.classSkillGrants(ch).forEach(function (g) {
+      if (g.options && !g.picked) warn('info', 'Skills', g.from + ': choose its class skill on the Skills card.');
+    });
     slots.forEach(function (s) {
       if (!s.value) return;
       const k = s.cls + '|' + s.list + '|' + s.value;
