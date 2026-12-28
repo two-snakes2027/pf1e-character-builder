@@ -3,8 +3,9 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
-> **2026-12-28: a Luck box (3d6, filled from the pregame or typed) is in the working copy, NOT deployed or committed** (top
-> entry of `CHANGES.md`). Open question to the owner: deploy it.
+> **Live build is `c28e34ad1506`, 2026-12-28:** a Luck box, filled from the pregame roll or typed in (top
+> entry of `CHANGES.md`). Deployed (no restart) and committed. Not tried signed in on the live site. This
+> replaces the build stamps below.
 
 > **Live build is `a517bbea616a`, 2026-12-27:** the homeland's language and Nemedian come free to everyone (top
 > entry of `CHANGES.md`). Deployed (no restart). Seen working on the live page, not tried signed in. This

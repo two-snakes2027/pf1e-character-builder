@@ -4,7 +4,7 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
-## 2026-12-28 — A Luck box, filled from the pregame or typed in (NOT DEPLOYED, not committed)
+## 2026-12-28 — A Luck box, filled from the pregame or typed in DEPLOYED `c28e34ad1506`
 
 Owner: the group adds a LUCK stat to PF1E, rolled on 3d6; players type in what they roll.
 
@@ -22,6 +22,10 @@ Engine 319, import 459, drafts 31, the rest pass, all mutations caught. New test
 sideways scroll. Print view and the server save were not tried.
 
 Undo: copy the files in `backups/pre-luck_20261228_134323/` back over the originals.
+
+Deployed 2026-12-28: `css/styles.css`, `js/engine.js`, `js/import_twosnakes.js`, `js/storage.js`,
+`js/ui.js`, no restart. The served files match the repo, and the live page (not signed in) shows the
+box. Server backups: `backups/pre-luck_20261228.tar.gz` and `backups/pf1cb_data_pre-luck_20261228.json`.
 
 ## 2026-12-26 — The homeland's language and Nemedian come free DEPLOYED `a517bbea616a` (2026-12-27)
 
