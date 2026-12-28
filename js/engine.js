@@ -32,6 +32,7 @@
         levelUp: { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 },
         misc:   { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 }
       },
+      luck: null,                       /* RIDDLE OF STEEL: 3d6, typed by the player or carried from the pregame */
       hp: { rolls: [], maxFirst: true, favoredHp: 0, current: null, temp: 0, nonlethal: 0, misc: 0 },
       skills: {},                       /* {'Perception': {ranks:5, misc:0}} */
       favoredSkillRanks: 0,
@@ -74,6 +75,7 @@
     if (ch.arduin) return false;
     if (ch.twoSnakes) return false;
     if (ch.xp) return false;
+    if (ch.luck) return false;
     if (Object.keys(ch.skills || {}).some(function (k) { return (ch.skills[k].ranks || 0) > 0; })) return false;
     if (Object.keys(ch.notes || {}).some(function (k) { return (ch.notes[k] || '').trim(); })) return false;
     if (ch.armor !== 'None' || ch.shield !== 'None') return false;
@@ -90,6 +92,7 @@
   E.hasBuildWork = function (ch) {
     if (!ch) return false;
     if ((ch.feats || []).length) return true;
+    if (ch.luck && ch.luck !== E.pregameLuck(ch)) return true;
     if ((ch.specials || []).length) return true;
     if (Object.keys(ch.choices || {}).length) return true;
     if (Object.keys(ch.archetypes || {}).some(function (k) { return ch.archetypes[k].length; })) return true;
@@ -105,6 +108,13 @@
     if ((ch.notes || {}).appearance && ch.notes.appearance.trim()) return true;
     if ((ch.notes || {}).allies && ch.notes.allies.trim()) return true;
     return false;
+  };
+
+  /* The Luck the pregame rolled for an imported character, or null. */
+  E.pregameLuck = function (ch) {
+    const t = ch && ch.twoSnakes;
+    const n = Number(t && t.pregameStats && t.pregameStats.luck);
+    return n > 0 ? n : null;
   };
 
   /* Which pregame character a build came from. NOT the storage key alone: `ts_char:bill` is a
@@ -2226,6 +2236,11 @@
       warn('warn', 'Abilities', k.toUpperCase() + ' was ' + was + ' on import, now ' + ch.abilities.base[k]
         + '. Level-up points go on the + and − buttons, not in the box.');
     });
+
+    /* Luck is a 3d6 roll, so anything outside 3 to 18 is a slip of the keyboard. */
+    if (ch.luck && !(ch.luck >= 3 && ch.luck <= 18 && ch.luck % 1 === 0)) {
+      warn('warn', 'Abilities', 'Luck is rolled on 3d6, so it should be from 3 to 18, not ' + ch.luck + '.');
+    }
 
     /* ability increases */
     const earned = E.abilityIncreasesEarned(ch), used = E.abilityIncreasesSpent(ch);

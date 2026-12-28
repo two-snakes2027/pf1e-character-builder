@@ -197,6 +197,15 @@ eq('an old save loses Common and gains an empty native language',
 
 savedStateTests().catch(function (e) { fails.push('saved-state tests threw: ' + e.message); }).then(report);
 function report() {
+/* ---------------------------------------------------------------- luck on builds saved before the box */
+const old = draft({ id: 'l', twoSnakes: { pregameStats: { luck: 13 } } });
+delete old.luck;
+eq('an older imported build gets the pregame luck', S.migrate(old).luck, 13);
+eq('an emptied box stays empty', S.migrate(Object.assign({}, old, { luck: null })).luck, null);
+eq('a typed luck is kept', S.migrate(Object.assign({}, old, { luck: 7 })).luck, 7);
+const scratch = draft({ id: 's' }); delete scratch.luck;
+eq('a character built from scratch gets an empty box', S.migrate(scratch).luck, null);
+
 console.log('\nLocal draft tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));
 console.log('  pass ' + pass + '   fail ' + fails.length);
 if (fails.length) { console.log('\nFailures:'); fails.forEach(function (f, i) { console.log('  ' + (i + 1) + '. ' + f); }); }

@@ -992,6 +992,22 @@ function mk(over) {
   eq('an archetype of a class not held does nothing', skill(E.derive(other), 'Perception').classBonus, 0);
 })();
 
+/* Luck: the group's own 3d6 stat, typed in by the player. */
+(function () {
+  const lucky = function (n) { const c = E.blankCharacter(); c.luck = n; return c; };
+  const warned = function (n) {
+    return E.derive(lucky(n)).warnings.some(function (w) { return JSON.stringify(w).indexOf('Luck is rolled') >= 0; });
+  };
+  eq('a new character has a luck box, empty', E.blankCharacter().luck, null);
+  eq('typed luck is work a re-import would lose', E.hasBuildWork(lucky(11)), true);
+  eq('typed luck makes a character not pristine', E.isPristine(lucky(11)), false);
+  eq('luck 3 is fine', warned(3), false);
+  eq('luck 18 is fine', warned(18), false);
+  eq('luck 2 is warned about', warned(2), true);
+  eq('luck 19 is warned about', warned(19), true);
+  eq('no luck yet is not warned about', warned(null), false);
+})();
+
 /* ============================================================ REPORT */
 console.log('\nPathfinder 1E Character Builder — engine tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));
 console.log('  pass ' + pass + '   fail ' + fail);

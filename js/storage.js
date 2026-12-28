@@ -192,6 +192,9 @@
     if (!out.classSkillPicks || typeof out.classSkillPicks !== 'object') out.classSkillPicks = {};
     if (!out.archetypes || typeof out.archetypes !== 'object') out.archetypes = {};
     if (!out.archetypePicks || typeof out.archetypePicks !== 'object') out.archetypePicks = {};
+    /* A build saved before the Luck box existed gets the pregame's roll. A box the player has
+       emptied is null, not missing, and stays empty. */
+    if (ch.luck === undefined) out.luck = PF.ENGINE.pregameLuck(ch);
     out.race = 'Human';                                /* house rule: humans only */
     out.languages = PF.ENGINE.cleanLanguages(out);     /* saves made before 'Common' was dropped */
     PF.ENGINE.syncTrack(out);

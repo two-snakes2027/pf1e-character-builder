@@ -240,8 +240,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tbl-wrap { min-width: 0; max-width: 100%; }
 
 /* ------------------------------------------------------------------ stat blocks */
-.abilities { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-@media (max-width: 700px) { .abilities { grid-template-columns: repeat(3, 1fr); } }
+.abilities { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+@media (max-width: 700px) { .abilities { grid-template-columns: repeat(4, 1fr); } }
 .abil {
   background: var(--card-2); border: 1px solid var(--line-soft); border-radius: 8px;
   padding: 5px 5px; text-align: center;

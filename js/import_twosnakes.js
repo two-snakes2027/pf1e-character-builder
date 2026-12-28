@@ -10,7 +10,7 @@
    builder does not hide that — the rules check reports exactly how far over budget it is, and
    the player trims from a real starting point instead of a row of tens. Warn, never block.
 
-   The `luck` stat has no PF1E equivalent and stays reference-only.
+   The pregame `luck` fills the builder's Luck box.
 
    Every derived Vital Statistic — AC, saves, initiative, CMB/CMD, BAB — recomputes from the
    imported scores, which is why they now come out close to the pregame sheet instead of being
@@ -188,7 +188,7 @@
 
     if (cd.alignment && D.ALIGNMENTS.indexOf(cd.alignment) >= 0) ch.alignment = cd.alignment;
 
-    /* Ability scores. `chr` is the pregame's name for Charisma; `luck` has no PF1E home. */
+    /* Ability scores. `chr` is the pregame's name for Charisma; `luck` is the pregame's own 3d6 roll. */
     const st = cd.stats || {};
     const pick = function (v, dflt) {
       const n = Number(v);
@@ -198,6 +198,8 @@
       str: pick(st.str, 10), dex: pick(st.dex, 10), con: pick(st.con, 10),
       int: pick(st.int, 10), wis: pick(st.wis, 10), cha: pick(st.chr !== undefined ? st.chr : st.cha, 10)
     };
+
+    ch.luck = pick(st.luck, null);
 
     /* Class is a suggestion, not a copy: §2 lets them multiclass freely. Seed 1 level so the
        sheet is not empty, and let the player rebuild from there. */

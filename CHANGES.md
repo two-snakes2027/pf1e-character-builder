@@ -4,6 +4,25 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-28 — A Luck box, filled from the pregame or typed in (NOT DEPLOYED, not committed)
+
+Owner: the group adds a LUCK stat to PF1E, rolled on 3d6; players type in what they roll.
+
+- A seventh box, LUCK, in the Ability Scores card (`luckBox()` in `js/ui.js`), saved as `ch.luck`.
+  No modifier, no level-up buttons, nothing adds to it. The grid is 7 across, 4 on a phone.
+- Rules Check warns when it is not a whole number from 3 to 18. An empty box is not warned about.
+- A Luck that differs from the pregame's counts as build work, so a re-import does not silently replace it.
+- Owner, same day: the pregame already rolled Luck (3d6, on its server), so an import fills the box.
+  Builds saved before this get it too, when opened (`S.migrate`); an emptied box stays empty. The box
+  reads "from pregame" while it holds that roll.
+- Live game, read only: 23 of 24 captured characters have a Luck, all 3 to 18. Bitumen the Boldish has
+  none, so that box stays empty. All 3 imported builds saved on the server carry one.
+
+Engine 319, import 459, drafts 31, the rest pass, all mutations caught. New tests fail on the old code. Checked in a local browser, not signed in: typed, reloaded, still there; phone width has no
+sideways scroll. Print view and the server save were not tried.
+
+Undo: copy the files in `backups/pre-luck_20261228_134323/` back over the originals.
+
 ## 2026-12-26 — The homeland's language and Nemedian come free DEPLOYED `a517bbea616a` (2026-12-27)
 
 Owner: everyone gets their native language free; born in Cimmeria, they speak Cimmerian.

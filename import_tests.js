@@ -735,6 +735,17 @@ const FIXTURE = {
   eq('with no score on record nothing is taken out', bare.abilities.base.int, 10);
 })();
 
+/* Luck: the pregame already rolled it, so it comes over */
+(function () {
+  const rec = function (luck) { return { charData: { name: 'L', cls: 'Thief', stats: { str: 10, luck: luck } } }; };
+  const c = I.toCharacter(rec(14));
+  eq('the pregame luck fills the box', c.luck, 14);
+  eq('which is not build work, so a re-import still replaces quietly', E.hasBuildWork(c), false);
+  c.luck = 9;
+  eq('a changed luck is build work', E.hasBuildWork(c), true);
+  eq('no luck on record leaves the box empty', I.toCharacter(rec(undefined)).luck, null);
+})();
+
 console.log('\nTwo Snakes import tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));
 console.log('  pass ' + pass + '   fail ' + fail);
 if (failures.length) {

@@ -851,6 +851,28 @@
   }
 
   /* ---------------------------------------------------------------- tab 1 */
+  /* Luck is the group's own stat: rolled on 3d6 and typed in. No modifier, nothing adds to it. */
+  function luckBox() {
+    const box = el('div', 'abil');
+    box.appendChild(el('div', 'ab-name', 'LUCK'));
+    const score = el('div', 'ab-score', CH.luck || '—');
+    box.appendChild(score);
+    box.appendChild(el('div', 'ab-mod', ' '));
+
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.value = CH.luck || '';
+    inp.min = 3; inp.max = 18; inp.className = 'no-print';
+    inp.dataset.fk = 'ab:luck';
+    inp.title = 'Roll 3d6 and type the total.';
+    inp.oninput = function () {
+      CH.luck = Number(inp.value) || null;
+      recompute();
+    };
+    box.appendChild(inp);
+    box.appendChild(el('div', 'ab-parts', CH.luck && CH.luck === E.pregameLuck(CH) ? 'from pregame' : 'roll 3d6'));
+    return box;
+  }
+
   function renderAbilities() {
     const host = $('abilityGrid');
     host.innerHTML = '';
@@ -901,6 +923,7 @@
 
       host.appendChild(box);
     });
+    host.appendChild(luckBox());
 
     const earned = E.abilityIncreasesEarned(CH), used = E.abilityIncreasesSpent(CH);
     $('incHint').textContent = 'level-up increases: ' + used + ' of ' + earned + ' used';
@@ -2610,7 +2633,7 @@
       + 'stat block, and are shown for reference only — the build above is a fresh, legal one, '
       + 'per §2 of the Riddle of Steel ("rebuild to PF1E-legal, keeping identity and named gear").'));
     if (line) box.appendChild(el('div', 'mono tiny', 'Pregame abilities: ' + line
-      + (p.luck !== undefined ? '   (luck ' + p.luck + ' — no PF1E equivalent)' : '')));
+      + (p.luck !== undefined ? '   LUCK ' + p.luck : '')));
     if (t.pregameSheet) {
       const s = t.pregameSheet;
       box.appendChild(el('div', 'mono tiny', 'Pregame sheet: HP ' + s.hp + ' · AC ' + s.ac
