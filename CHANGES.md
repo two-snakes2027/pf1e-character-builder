@@ -4,7 +4,7 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
-## 2026-12-28 — Feats: a "qualify" filter, prerequisite chains, full descriptions (NOT DEPLOYED, not committed)
+## 2026-12-28 — Feats: a "qualify" filter, prerequisite chains, full descriptions DEPLOYED `1c9d0df350a9`
 
 Owner: a checkbox for only the feats I qualify for; click "prereq" to see the feats or feat chains
 needed; see a full description of a selected feat.
@@ -29,6 +29,11 @@ Checked in a local browser, not signed in, desktop and phone width. Print view n
 
 Undo: copy the files in `backups/pre-feats_20261228_172737/` back over the originals and delete `js/data/feat_text.js`,
 `tools/import_feat_text.py`.
+
+Deployed 2026-12-28: `character_builder.html`, `css/styles.css`, `js/data/feat_text.js` (new),
+`js/data/feats.js`, `js/data/feats_extra.js`, `js/engine.js`, `js/ui.js`, no restart. Served files match the
+repo; on the live page (not signed in) the checkbox, prereq buttons and 358 descriptions are there. Server
+backups: `backups/pre-feats_20261228.tar.gz` and `backups/pf1cb_data_pre-feats_20261228.json`.
 
 ## 2026-12-28 — A Luck box, filled from the pregame or typed in DEPLOYED `c28e34ad1506`
 
