@@ -3,6 +3,10 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **Live build is `6c75e07c7640`, 2026-12-28:** the feats "qualify" filter hides more unmet feats (top entry
+> of `CHANGES.md`). Deployed (no restart), committed and pushed. Not tried on the live page or signed in.
+> This replaces the build stamps below.
+
 > **Live build is `1c9d0df350a9`, 2026-12-28:** feats have a "qualify" filter, prerequisite chains and full
 > descriptions (top entry of `CHANGES.md`). Deployed (no restart), committed and pushed. Not tried signed in
 > or in print. This replaces the build stamps below.

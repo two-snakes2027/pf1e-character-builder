@@ -2531,6 +2531,7 @@
     if (def.name === 'Awesome Blow' && ch.arduin && /awesome blow/i.test(ch.arduin.text || '')) {
       return { ab: { str: 20 }, feats: (def.pre || {}).feats };
     }
+    if (OWN_TEXT[def.name]) return Object.assign({}, def.pre, { text: OWN_TEXT[def.name] });
     return def.pre || {};
   };
 
@@ -2637,7 +2638,54 @@
 
   const rage = function (ch) { return hasFeature(ch, /^Rage$/) ? '' : 'needs the rage class feature.'; };
 
+  /* The data says only "see Special" for these, which the sheet cannot read. */
+  const OWN_TEXT = {
+    'Expanded Arcana': 'A limited list of spells known.',
+    'Pass For Human': 'A half-orc, half-elf or other people who can pass.'
+  };
+  /* '' has a familiar, 'no' has none, undefined the sheet cannot tell. */
+  const familiar = function (ch) {
+    if (hasFeature(ch, /^Familiar$/)) return '';
+    const slots = E.choiceSlots(ch);
+    if (slots.some(function (s) { return /familiar/i.test(s.value); })) return '';
+    const open = slots.some(function (s) {
+      return (s.list === 'arcaneBond' && !s.value) || (s.list === 'bloodline' && s.value === 'Arcane');
+    });
+    const blight = E.archetypesOf(ch, 'Druid').some(function (a) { return a.name === 'Blight Druid'; });
+    return open || (blight && E.classLevel(ch, 'Druid')) ? undefined : 'no';
+  };
+  const CREATION = ['Brew Potion', 'Craft Magic Arms and Armor', 'Craft Rod', 'Craft Staff', 'Craft Wand',
+    'Craft Wondrous Item', 'Forge Ring', 'Scribe Scroll'];
+
   const TEXT_PREREQS = {
+    'Human': function () { return ''; },
+    'A half-orc, half-elf or other people who can pass.': function () { return 'is not open to humans.'; },
+    'Darkvision 60 feet': function (ch) {
+      const a = ch.arduin;                            /* only an Arduin ability could give it */
+      return a && /darkvision/i.test((a.title || '') + ' ' + (a.text || '')) ? undefined : 'needs darkvision 60 ft.';
+    },
+    'Familiar class feature.': function (ch) {
+      const f = familiar(ch);
+      return f === 'no' ? 'needs a familiar.' : f;
+    },
+    'Familiar class feature, appropriate alignment and caster level.': function (ch) {
+      return familiar(ch) === 'no' ? 'needs a familiar.' : undefined;
+    },
+    'Arcana class feature (magus/summoner).': function (ch) {
+      return E.classLevel(ch, 'Summoner') ? undefined : 'needs the arcana class feature.';
+    },
+    '1 rank in any Craft skill, any item creation feat': function (ch, d) {
+      const craft = d.skills.some(function (s) { return s.name === 'Craft' && s.ranks > 0; });
+      if (!craft) return 'needs 1 rank in Craft.';
+      return CREATION.some(function (n) { return E.hasFeat(ch, n); }) ? '' : 'needs an item creation feat.';
+    },
+    'A limited list of spells known.': function (ch, d) {
+      return d.casting.some(function (c) { return c.known && !c.extracts; }) ? ''
+        : 'needs a class with a limited list of spells known (bard, sorcerer and the like).';
+    },
+    'Drunken ki class feature.': function (ch) {
+      return hasFeature(ch, /^Drunken Ki$/) ? '' : 'needs the drunken ki class feature.';
+    },
     'Large size or larger.': function () { return 'needs Large size or larger.'; },
     'Rage class feature.': rage,
     'rage class feature': rage,
@@ -2692,7 +2740,9 @@
     'Favored enemy class feature.': feature('favored enemy', /^Favored Enemy/),
     'Wild empathy class feature': feature('wild empathy', /^Wild Empathy/),
     'wild shape class feature, see Special': atLeast('wild shape', /^Wild Shape/),
-    'Sneak attack +5d6.': atLeast('sneak attack', /^Sneak Attack/),
+    'Sneak attack +5d6.': function (ch) {                    /* a rogue's fifth die is at 9th */
+      return E.classLevel(ch, 'Rogue') >= 9 ? '' : 'needs sneak attack +5d6.';
+    },
     'Arcane spellcaster': arcane,
     'Ability to cast arcane spells.': arcane,
     'Ability to cast 4th-level spells': spellLevel(4),

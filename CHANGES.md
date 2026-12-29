@@ -4,6 +4,30 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-28 — Feats: the "qualify" filter lets less through DEPLOYED `6c75e07c7640`
+
+Owner: with "only feats I qualify for" checked, a feat whose prerequisites are not met should not show.
+
+Cause: the filter hides only what the sheet can prove unmet, and many prose prerequisites were still
+"check by hand", so they stayed visible for everyone.
+
+- Now settled from the sheet (`js/engine.js`): Darkvision 60 ft. (Deepsight), a familiar (Evolved and
+  Improved Familiar), arcana (Extra Arcana, summoner only), Craft rank plus item creation feat
+  (Cooperative Crafting), Expanded Arcana ("see Special": needs a spells-known class), Drunken ki (Fast
+  Drinker), sneak attack +5d6 (Dastardly Finish, rogue 9), Human (Eclectic, Racial Heritage: met).
+- Still by hand, shown with a "?": casting "ability", channel energy kind, natural weapons, Improved
+  Familiar's alignment, wild shape "see Special" and the like. The checkbox label counts them.
+- Archetypes already counted: a removed class feature no longer meets a prerequisite (test added).
+- Not a bug: a monk with an open bonus feat slot qualifies for monk bonus feats without prerequisites.
+
+Engine 340, the other suites pass, all mutations caught. New tests against the old engine: 7 fail.
+Checked in a local browser with a level 1 Wizard, not signed in. Phone width and print not tried.
+
+Undo: copy the files in `backups/pre-featfilter_20261228/` back over the originals.
+
+Deployed 2026-12-28: `js/engine.js`, `js/ui.js`, no restart. Served files match the repo. Server backups:
+`backups/pre-featfilter_20261228.tar.gz` and `backups/pf1cb_data_pre-featfilter_20261228.json`.
+
 ## 2026-12-28 — Feats: a "qualify" filter, prerequisite chains, full descriptions DEPLOYED `1c9d0df350a9`
 
 Owner: a checkbox for only the feats I qualify for; click "prereq" to see the feats or feat chains

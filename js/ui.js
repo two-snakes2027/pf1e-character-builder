@@ -2785,12 +2785,14 @@
         value: f.name, search: (f.name + ' ' + f.type + ' ' + f.src + ' ' + f.benefit).toLowerCase(),
         label: f.name, blocked: problems.length > 0, taken: taken,
         meta: f.src + ' · ' + f.type + (taken ? ' · already taken' : '')
-          + (problems.length ? ' · ' + problems[0] : hand.length ? ' · ' + hand[0] : ''),
+          + (problems.length ? ' · ' + problems[0] : hand.length ? ' · ? ' + hand[0] : ''),
+        byHand: !problems.length && hand.length > 0,
         desc: f.benefit
       };
     }).sort(function (a, b) { return (a.blocked === b.blocked) ? 0 : (a.blocked ? 1 : -1); });
     const qualifies = function (it) { return !it.blocked && !it.taken; };
     const many = items.filter(qualifies).length;
+    const unsure = items.filter(function (it) { return qualifies(it) && it.byHand; }).length;
     buildPicker('featPicker', items, function (name) {
       CH.feats.push({ name: name, choice: '' });
       recompute();
@@ -2803,7 +2805,7 @@
         box.type = 'checkbox'; box.checked = featQualifiedOnly;
         box.onchange = function () { featQualifiedOnly = box.checked; redraw(); };
         lab.appendChild(box);
-        lab.appendChild(el('span', '', 'Only feats I qualify for (' + many + ')'));
+        lab.appendChild(el('span', '', 'Only feats I qualify for (' + many + (unsure ? ', ' + unsure + ' marked ? to check by hand' : '') + ')'));
         row.appendChild(lab);
         const close = el('button', 'btn sm', 'Close');
         close.type = 'button';

@@ -1033,6 +1033,43 @@ function mk(over) {
   eq('with each step\u2019s other needs', tree.lines.some(function (l) { return l.text === 'base attack bonus +4' && l.state === 'unmet'; }), true);
 })();
 
+/* ============================================================ FEAT FILTER
+   A prerequisite the sheet can settle must not sit under "check by hand", which the picker shows. */
+(function () {
+  const who = function (cls, over, names) {
+    const ch = mk(Object.assign({ name: 'F', levels: [{ cls: cls, n: 7 }] }, over || {}));
+    if (names) { ch.archetypes = {}; ch.archetypes[cls] = names; }
+    return ch;
+  };
+  const state = function (ch, feat) {
+    const p = E.featPrereqProblems(ch, E.derive(ch), { name: feat, choice: '' });
+    if (!p.length) return 'met';
+    return p.every(function (x) { return x.indexOf('check by hand') === 0; }) ? 'hand' : 'unmet';
+  };
+  const fighter = who('Fighter');
+  eq('a fighter: what was getting through is unmet', ['Deepsight', 'Evolved Familiar', 'Improved Familiar',
+    'Extra Arcana', 'Cooperative Crafting', 'Expanded Arcana', 'Pass For Human', 'Fast Drinker']
+    .filter(function (f) { return state(fighter, f) !== 'unmet'; }), []);
+  eq('humans meet the human feats', [state(fighter, 'Eclectic'), state(fighter, 'Racial Heritage')], ['met', 'met']);
+  eq('a witch has a familiar', [state(who('Witch'), 'Evolved Familiar'), state(who('Witch'), 'Improved Familiar')],
+    ['met', 'hand']);
+  eq('a wizard who bonded an object has none',
+    state(who('Wizard', { choices: { 'Wizard|arcaneBond|1|0': 'Bonded object' } }), 'Evolved Familiar'), 'unmet');
+  eq('a wizard yet to choose is left to judge', state(who('Wizard'), 'Evolved Familiar'), 'hand');
+  eq('a sorcerer can take Expanded Arcana', state(who('Sorcerer'), 'Expanded Arcana'), 'met');
+  eq('a drunken master meets Fast Drinker\'s feature', state(Object.assign(who('Monk', {}, ['Drunken Master']), { arduin: null }), 'Fast Drinker') !== 'hand'
+    && E.featPrereqProblems(who('Monk', {}, ['Drunken Master']), E.derive(who('Monk', {}, ['Drunken Master'])),
+      { name: 'Fast Drinker', choice: '' }).join().indexOf('drunken ki'), -1);
+  eq('a rogue never reaches +5d6 here', state(who('Rogue'), 'Dastardly Finish'), 'unmet');
+  eq('cooperative crafting with rank and feat',
+    [state(who('Wizard', { skills: { Craft: { ranks: 1 } }, feats: [{ name: 'Craft Wand', choice: '' }] }), 'Cooperative Crafting'),
+     state(who('Wizard', { skills: { Craft: { ranks: 1 } } }), 'Cooperative Crafting')], ['met', 'unmet']);
+  /* an archetype that removes a feature takes the feat with it */
+  eq('a feature an archetype removes no longer meets a prerequisite: an urban druid has no wild shape',
+    [state(who('Druid', {}, ['Urban Druid']), 'Aspect of the Beast'), state(who('Druid'), 'Aspect of the Beast')],
+    ['unmet', 'hand']);
+})();
+
 /* ============================================================ REPORT */
 console.log('\nPathfinder 1E Character Builder — engine tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));
 console.log('  pass ' + pass + '   fail ' + fail);
