@@ -1008,6 +1008,31 @@ function mk(over) {
   eq('no luck yet is not warned about', warned(null), false);
 })();
 
+/* Feat prerequisites: the chain, and the prose ones the sheet can settle (2026-12-28). */
+(function () {
+  const who = function (cls, n) { return mk({ name: 'x', levels: [{ cls: cls, n: n }] }); };
+  const open = function (name, ch) {
+    return E.featPrereqProblems(ch, E.derive(ch), { name: name, choice: '' })
+      .filter(function (p) { return p.indexOf('check by hand') < 0; }).length === 0;
+  };
+  eq('a halfling feat is closed to humans', open('Well-Prepared', who('Fighter', 1)), false);
+  eq('so is a Small-size one', open('Taunt', who('Bard', 1)), false);
+  eq('no eidolon, no eidolon feat', open("Summoner\u2019s Call", who('Fighter', 1)) && open("Summoner's Call", who('Fighter', 1)), false);
+  eq('a Cleric can take a channel energy feat', open('Extra Channel', who('Cleric', 1)), true);
+  eq('a Fighter cannot', open('Extra Channel', who('Fighter', 1)), false);
+  eq('Point Blank Shot is a real link', (D.FEAT_BY_NAME['Parting Shot'].pre.feats || []).indexOf('Point-Blank Shot') >= 0, true);
+
+  const ch = who('Fighter', 1); ch.feats = [{ name: 'Dodge', choice: '' }];
+  const tree = E.featTree ? E.featTree(ch, E.derive(ch), 'Whirlwind Attack') : { feats: [], lines: [] };
+  const kid = function (n, t) { return (t || tree).feats.filter(function (f) { return f.name === n; })[0] || { feats: [] }; };
+  eq('the chain lists the feats needed', tree.feats.map(function (f) { return f.name; }),
+    D.FEAT_BY_NAME['Whirlwind Attack'].pre.feats);
+  eq('one already held is marked', kid('Dodge').have, true);
+  eq('one not held is marked', kid('Mobility').have, false);
+  eq('the chain goes deeper', kid('Dodge', kid('Mobility')).have, true);
+  eq('with each step\u2019s other needs', tree.lines.some(function (l) { return l.text === 'base attack bonus +4' && l.state === 'unmet'; }), true);
+})();
+
 /* ============================================================ REPORT */
 console.log('\nPathfinder 1E Character Builder — engine tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));
 console.log('  pass ' + pass + '   fail ' + fail);

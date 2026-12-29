@@ -57,8 +57,9 @@ def prereqs(line, feat_names, skills):
         m = re.match(r'^(.+?) (\d+) ranks?$', clause)
         if m and m.group(1) in skills:
             pre.setdefault('skills', {})[m.group(1)] = int(m.group(2)); continue
-        if clause in feat_names:
-            pre.setdefault('feats', []).append(clause); continue
+        named = next((n for n in feat_names if n.replace('-', ' ') == clause.replace('-', ' ')), None)
+        if named:          # the source writes 'Point Blank Shot' for Point-Blank Shot
+            pre.setdefault('feats', []).append(named); continue
         rest.append(clause)
     if rest:
         pre['text'] = ', '.join(rest)

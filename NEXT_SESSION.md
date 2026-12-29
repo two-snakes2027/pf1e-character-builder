@@ -3,6 +3,9 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **2026-12-28: feat filter, prerequisite chains and full descriptions are in the working copy, NOT deployed
+> or committed** (top entry of `CHANGES.md`). Open question to the owner: commit and deploy.
+
 > **Live build is `c28e34ad1506`, 2026-12-28:** a Luck box, filled from the pregame roll or typed in (top
 > entry of `CHANGES.md`). Deployed (no restart) and committed. Not tried signed in on the live site. This
 > replaces the build stamps below.

@@ -1704,6 +1704,65 @@
     });
   }
 
+  /* Feat expanders: which are open, so that a redraw leaves them open. */
+  const featOpen = {};
+  let featQualifiedOnly = false;
+
+  /* The chain under a feat: the feats it rests on, theirs, and what else each step asks. */
+  function prereqList(node, held) {
+    const ul = el('ul', 'pre-tree');
+    node.feats.forEach(function (f) {
+      const li = el('li', f.have ? 'met' : 'unmet');
+      li.appendChild(el('span', '', (f.have ? '✓ ' : '✗ ') + f.name));
+      const sub = prereqList(f, f.have);
+      if (sub) li.appendChild(sub);
+      ul.appendChild(li);
+    });
+    /* What a feat already held asked for no longer matters. */
+    if (!held) node.lines.forEach(function (l) {
+      ul.appendChild(el('li', l.state, (l.state === 'met' ? '✓ ' : l.state === 'unmet' ? '✗ ' : '? ') + l.text));
+    });
+    return ul.firstChild ? ul : null;
+  }
+
+  /* The "prereq" and "full description" expanders under a feat, in the list and in the picker. */
+  function featMore(host, where, name, withPrereq) {
+    const def = D.FEAT_BY_NAME[name];
+    if (!def) return;
+    const wrap = el('div', 'feat-more no-print');
+    const bar = el('div', 'fm-bar');
+    wrap.appendChild(bar);
+    /* Reading is not choosing: a click in here must not add the feat from the picker. */
+    wrap.onclick = function (e) { e.stopPropagation(); };
+    const add = function (what, label, fill) {
+      const key = where + '|' + name + '|' + what;
+      const btn = el('button', 'btn sm');
+      btn.type = 'button';
+      const panel = el('div', 'fm-panel');
+      const show = function () {
+        const on = !!featOpen[key];
+        btn.textContent = (on ? '▾ ' : '▸ ') + label;
+        btn.setAttribute('aria-expanded', String(on));
+        panel.hidden = !on;
+        if (on && !panel.firstChild) fill(panel);
+      };
+      btn.onclick = function () { featOpen[key] = !featOpen[key]; show(); };
+      bar.appendChild(btn);
+      wrap.appendChild(panel);
+      show();
+    };
+    if (withPrereq && Object.keys(def.pre || {}).length) {
+      add('pre', 'prereq', function (panel) {
+        const tree = prereqList(E.featTree(CH, DER, name), false);
+        if (tree) panel.appendChild(tree);
+        panel.appendChild(el('div', 'tiny dim', '✓ met · ✗ still needed · ? check by hand'));
+      });
+    }
+    const full = (D.FEAT_TEXT || {})[name];
+    if (full) add('full', 'full description', function (panel) { panel.appendChild(el('div', 'fm-full', full)); });
+    if (bar.firstChild) host.appendChild(wrap);
+  }
+
   function renderFeats() {
     const host = $('featList');
     host.innerHTML = '';
@@ -1730,6 +1789,7 @@
       head.appendChild(el('span', 'e-meta', 'free ' + g.cls + ' feat'));
       box.appendChild(head);
       if (g.text || def) box.appendChild(el('div', 'e-body', g.text || def.benefit));
+      featMore(box, 'free', g.name, false);
       host.appendChild(box);
     });
 
@@ -1740,12 +1800,13 @@
       head.appendChild(el('span', 'e-name', f.name + (f.choice ? ' (' + f.choice + ')' : '')));
       if (def) head.appendChild(el('span', 'e-meta', def.src + ' · ' + def.type));
       const problems = E.featPrereqProblems(CH, DER, f);
-      if (problems.length) head.appendChild(el('span', ' badge warn', 'prereq'));
+      if (problems.length) head.appendChild(el('span', ' badge warn', 'unmet'));
       const x = el('button', 'btn sm e-x no-print', '×');
       x.onclick = function () { CH.feats.splice(i, 1); recompute(); };
       head.appendChild(x);
       box.appendChild(head);
       if (def) box.appendChild(el('div', 'e-body', def.benefit));
+      featMore(box, 'held', f.name, true);
       if (def && def.multi) {
         const row = el('div', 'row no-print');
         row.style.marginTop = '5px';
@@ -2660,7 +2721,8 @@
     inp.placeholder = (opts && opts.placeholder) || 'Type to search…';
     inp.style.cssText = 'width:100%;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:7px 10px';
     wrap.appendChild(inp);
-    const list = el('div', 'picker-list');
+    const list = el('div', 'picker-list' + (opts && opts.listClass ? ' ' + opts.listClass : ''));
+    if (opts && opts.controls) wrap.appendChild(opts.controls(function () { draw(); }));
     wrap.appendChild(list);
     host.appendChild(wrap);
 
@@ -2668,7 +2730,7 @@
       const q = inp.value.toLowerCase().trim();
       list.innerHTML = '';
       const hits = items.filter(function (it) {
-        return !q || it.search.indexOf(q) >= 0;
+        return (!q || it.search.indexOf(q) >= 0) && (!(opts && opts.filter) || opts.filter(it));
       });
       if (!hits.length) { list.appendChild(el('div', 'picker-item dim', 'Nothing matches.')); return; }
       hits.forEach(function (it) {
@@ -2677,6 +2739,7 @@
         row.appendChild(el('div', 'pi-name', it.label));
         if (it.meta) row.appendChild(el('div', 'pi-meta', it.meta));
         if (it.desc) row.appendChild(el('div', 'pi-desc', it.desc));
+        if (opts && opts.extra) opts.extra(row, it);
         if (it.locked) row.setAttribute('aria-disabled', 'true');
         else row.onclick = function () { host.hidden = true; onPick(it.value); };
         list.appendChild(row);
@@ -2714,19 +2777,43 @@
     const host = $('featPicker');
     if (!host.hidden) { host.hidden = true; return; }
     const items = D.FEATS.map(function (f) {
-      const problems = E.featPrereqProblems(CH, DER, { name: f.name, choice: '' })
-        .filter(function (p) { return p.indexOf('check by hand') < 0; });
+      const all = E.featPrereqProblems(CH, DER, { name: f.name, choice: '' });
+      const problems = all.filter(function (p) { return p.indexOf('check by hand') < 0; });
+      const hand = all.filter(function (p) { return p.indexOf('check by hand') === 0; });
+      const taken = !f.multi && !f.stacks && (CH.feats || []).some(function (x) { return x.name === f.name; });
       return {
         value: f.name, search: (f.name + ' ' + f.type + ' ' + f.src + ' ' + f.benefit).toLowerCase(),
-        label: f.name, blocked: problems.length > 0,
-        meta: f.src + ' · ' + f.type + (problems.length ? ' · ' + problems[0] : ''),
+        label: f.name, blocked: problems.length > 0, taken: taken,
+        meta: f.src + ' · ' + f.type + (taken ? ' · already taken' : '')
+          + (problems.length ? ' · ' + problems[0] : hand.length ? ' · ' + hand[0] : ''),
         desc: f.benefit
       };
     }).sort(function (a, b) { return (a.blocked === b.blocked) ? 0 : (a.blocked ? 1 : -1); });
+    const qualifies = function (it) { return !it.blocked && !it.taken; };
+    const many = items.filter(qualifies).length;
     buildPicker('featPicker', items, function (name) {
       CH.feats.push({ name: name, choice: '' });
       recompute();
-    }, { placeholder: 'Search ' + D.FEATS.length + ' feats — ones you do not qualify for are marked, not hidden…' });
+    }, {
+      placeholder: 'Search ' + D.FEATS.length + ' feats…', listClass: 'feat-list',
+      controls: function (redraw) {
+        const row = el('div', 'picker-controls');
+        const lab = el('label', '');
+        const box = document.createElement('input');
+        box.type = 'checkbox'; box.checked = featQualifiedOnly;
+        box.onchange = function () { featQualifiedOnly = box.checked; redraw(); };
+        lab.appendChild(box);
+        lab.appendChild(el('span', '', 'Only feats I qualify for (' + many + ')'));
+        row.appendChild(lab);
+        const close = el('button', 'btn sm', 'Close');
+        close.type = 'button';
+        close.onclick = function () { host.hidden = true; };
+        row.appendChild(close);
+        return row;
+      },
+      filter: function (it) { return !featQualifiedOnly || qualifies(it); },
+      extra: function (row, it) { featMore(row, 'pick', it.value, true); }
+    });
   }
 
   function toggleTraitPicker() {

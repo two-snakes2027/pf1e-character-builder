@@ -366,8 +366,18 @@ table.grid input[type="number"] { width: 58px; text-align: right; font-family: v
 .budget-title { font-weight: 700; font-size: 12.5px; margin: 8px 0 3px; }
 .budget-line { font-size: 13.5px; }
 table.grid.budget { width: auto; min-width: min(360px, 100%); }
+.picker-controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 6px; font-size: 13px; }
+.picker-controls label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.picker-list.feat-list { max-height: min(60vh, 520px); }
+.feat-more { margin-top: 5px; cursor: auto; }
+.fm-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+.fm-panel { margin-top: 4px; font-size: 12px; color: var(--ink-soft); }
+.fm-full { white-space: pre-line; line-height: 1.45; }
+.pre-tree { list-style: none; margin: 0; padding: 0; }
+.pre-tree .pre-tree { margin-left: 8px; padding-left: 10px; border-left: 1px solid var(--line); }
+.pre-tree li.unmet > span, .pre-tree li.unmet:not(:has(span)) { color: var(--warn); }
 .picker-item.blocked .pi-name::after {
-  content: 'prereq'; font-size: 9px; background: var(--warn); color: var(--warn-bg);
+  content: 'unmet'; font-size: 9px; background: var(--warn); color: var(--warn-bg);
   padding: 1px 5px; border-radius: 3px; margin-left: 7px; vertical-align: middle; letter-spacing: .05em;
 }
 

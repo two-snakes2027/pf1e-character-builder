@@ -136,7 +136,7 @@
     { name: 'Ride-By Attack', src: 'CRB', type: 'combat', pre: { skills: { 'Ride': 1 }, feats: ['Mounted Combat'] }, benefit: 'Charge, attack, and continue moving without provoking.' },
     { name: 'Spirited Charge', src: 'CRB', type: 'combat', pre: { skills: { 'Ride': 1 }, feats: ['Mounted Combat', 'Ride-By Attack'] }, benefit: 'Double damage on a mounted charge (triple with a lance).' },
     { name: 'Trample', src: 'CRB', type: 'combat', pre: { skills: { 'Ride': 1 }, feats: ['Mounted Combat'] }, benefit: 'Overrun with your mount; targets cannot avoid you, and the mount gets a hoof attack.' },
-    { name: 'Unseat', src: 'CRB', type: 'combat', pre: { bab: 1, skills: { 'Ride': 1 }, feats: ['Mounted Combat', 'Ride-By Attack', 'Spirited Charge'] }, benefit: 'A mounted charge hit allows a free bull rush to unhorse the target.' },
+    { name: 'Unseat', src: 'CRB', type: 'combat', pre: { ab: { str: 13 }, bab: 1, skills: { 'Ride': 1 }, feats: ['Mounted Combat', 'Power Attack', 'Improved Bull Rush'] }, benefit: 'A mounted charge hit allows a free bull rush to unhorse the target.' },
 
     /* ---------------------------------------------------------- monk / style */
     { name: 'Stunning Fist', src: 'CRB', type: 'combat', pre: { ab: { dex: 13, wis: 13 }, bab: 8, feats: ['Improved Unarmed Strike'], text: 'Monks get this at 1st level regardless of prerequisites.' }, benefit: 'Once per day per four levels, stun a struck foe for 1 round (DC 10 + 1/2 level + WIS).' },
@@ -222,9 +222,9 @@
     { name: 'Blundering Defense', src: 'APG', type: 'combat', pre: { text: 'Halfling.' }, benefit: 'Grant an adjacent ally a luck bonus to AC while fighting defensively.' },
     { name: 'Charge Through', src: 'APG', type: 'combat', pre: { ab: { str: 13 }, bab: 1, feats: ['Power Attack', 'Improved Overrun'] }, benefit: 'Attempt an overrun as a free action during a charge.' },
     { name: 'Cleaving Finish', src: 'APG', type: 'combat', pre: { ab: { str: 13 }, feats: ['Power Attack', 'Cleave'] }, benefit: 'When a foe drops, make one extra attack against an adjacent foe.' },
-    { name: 'Improved Cleaving Finish', src: 'APG', type: 'combat', pre: { ab: { str: 13 }, bab: 6, feats: ['Power Attack', 'Cleave', 'Cleaving Finish'] }, benefit: 'No limit on cleaving finish attacks per round.' },
+    { name: 'Improved Cleaving Finish', src: 'APG', type: 'combat', pre: { ab: { str: 13 }, bab: 6, feats: ['Power Attack', 'Cleave', 'Great Cleave', 'Cleaving Finish'] }, benefit: 'No limit on cleaving finish attacks per round.' },
     { name: 'Cockatrice Strike', src: 'APG', type: 'combat', pre: { bab: 14, feats: ['Improved Unarmed Strike', 'Gorgon’s Fist', 'Medusa’s Wrath'] }, benefit: 'Kill a helpless or staggered foe with an unarmed strike.' },
-    { name: 'Crossbow Mastery', src: 'APG', type: 'combat', pre: { ab: { dex: 15 }, feats: ['Rapid Reload', 'Rapid Shot'] }, benefit: 'Reload crossbows as a free action and make full attacks.' },
+    { name: 'Crossbow Mastery', src: 'APG', type: 'combat', pre: { ab: { dex: 15 }, feats: ['Point-Blank Shot', 'Rapid Reload', 'Rapid Shot'] }, benefit: 'Reload crossbows as a free action and make full attacks.' },
     { name: 'Dastardly Finish', src: 'APG', type: 'combat', pre: { text: 'Sneak attack +5d6.' }, benefit: 'Coup de grace a cowering or stunned target.' },
     { name: 'Deep Drinker', src: 'APG', type: 'general', pre: { text: 'Monk level 11th, drunken ki class feature.' }, benefit: 'Gain 2 temporary ki from drinking.' },
     { name: 'Deft Shootist', src: 'APG', type: 'combat', pre: { ab: { dex: 13 }, feats: ['Point-Blank Shot', 'Precise Shot', 'Weapon Focus'] }, benefit: 'No attacks of opportunity for ranged attacks while threatened.' },

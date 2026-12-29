@@ -2523,11 +2523,19 @@
     if (!def) return out;
     const from = E.grantedBy(ch, f.name);
     if (from) return ['is already a free ' + from + ' feat, so it needs no slot.'];
-    let pre = def.pre || {};
+    return unmetPre(ch, d, featPre(ch, def));
+  };
+
+  const featPre = function (ch, def) {
     /* The Arduin ability "Awesome Future": at STR 20, with its two feats, nothing else is asked. */
-    if (f.name === 'Awesome Blow' && ch.arduin && /awesome blow/i.test(ch.arduin.text || '')) {
-      pre = { ab: { str: 20 }, feats: pre.feats };
+    if (def.name === 'Awesome Blow' && ch.arduin && /awesome blow/i.test(ch.arduin.text || '')) {
+      return { ab: { str: 20 }, feats: (def.pre || {}).feats };
     }
+    return def.pre || {};
+  };
+
+  const unmetPre = function (ch, d, pre) {
+    const out = [];
     const scores = d.baseAbilities || d.abilities;    /* never the raged or mutated score */
     if (pre.ab) {
       Object.keys(pre.ab).forEach(function (k) {
@@ -2554,7 +2562,7 @@
     }
     if (pre.cls && E.classLevel(ch, pre.cls) === 0) out.push('is a ' + pre.cls + ' feat and there are no ' + pre.cls + ' levels here.');
     if (pre.text) {
-      const check = levelPrereq(pre.text) || TEXT_PREREQS[pre.text];
+      const check = TEXT_PREREQS[pre.text] || proseCheck(pre.text);
       const answer = check ? check(ch, d) : undefined;
       if (answer === undefined) out.push('check by hand — ' + pre.text);
       else if (answer) out.push(answer);
@@ -2575,14 +2583,57 @@
   E.uncannyDodge = function (ch) { return hasFeature(ch, /^Uncanny Dodge$/); };
   E.flatCmd = function (d) { return d.cmd - (d.uncanny ? 0 : Math.max(0, d.mods.dex)); };
 
-  /* "Fighter level 4th." and its like. */
-  const levelPrereq = function (text) {
-    const m = /^Fighter level (\d+)(?:st|nd|rd|th)\.$/.exec(text);
-    return m && function (ch) {
-      const has = E.classLevel(ch, 'Fighter'), need = Number(m[1]);
-      return has >= need ? '' : 'needs Fighter level ' + need + ' (is ' + has + ').';
+  /* Prose with a rule inside it: a race, a class level, a school of Spell Focus. */
+  const proseCheck = function (text) {
+    /* Only humans are played, so a prerequisite naming another people, or their traits or size,
+       is never met. */
+    if (/\b(dwarf|elf|orc|gnome|halfling)\b|keen senses|Small size/i.test(text) && !/human/i.test(text)) {
+      return function () { return 'is not open to humans (' + text.replace(/\.$/, '') + ').'; };
+    }
+    const school = /^Spell Focus \((\w+)\)\.?$/.exec(text);
+    if (school) {
+      return function (ch) {
+        /* With no Spell Focus at all, a feat prerequisite beside this one may already say so. */
+        const has = (ch.feats || []).some(function (f) {
+          return f.name === 'Spell Focus' && String(f.choice || '').trim().toLowerCase() === school[1];
+        });
+        return has ? '' : 'needs Spell Focus (' + school[1] + ').';
+      };
+    }
+    const m = /(fighter|monk|wizard) level (\d+)|(\d+)(?:st|nd|rd|th)-level (fighter)/i.exec(text);
+    if (!m) return null;
+    const word = m[1] || m[4], cls = word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    const need = Number(m[2] || m[3]);
+    const only = text.replace(m[0], '').replace(/^(st|nd|rd|th)?\.?$/, '') === '';
+    return function (ch) {
+      const has = E.classLevel(ch, cls);
+      if (has < need) return 'needs ' + cls + ' level ' + need + ' (is ' + has + ').';
+      return only ? '' : undefined;                     /* the rest is for the player to judge */
     };
   };
+
+  const feature = function (name, pattern) {
+    return function (ch) { return hasFeature(ch, pattern) ? '' : 'needs the ' + name + ' class feature.'; };
+  };
+  /* Without the feature it is plainly unmet; with it, which kind is for the player to judge. */
+  const atLeast = function (name, pattern) {
+    return function (ch) { return hasFeature(ch, pattern) ? undefined : 'needs the ' + name + ' class feature.'; };
+  };
+  const arcane = function (ch, d) {
+    return d.casting.some(function (c) { return c.type === 'arcane' && !c.extracts; }) ? '' : 'needs to cast arcane spells.';
+  };
+  const spellLevel = function (L) {
+    return function (ch, d) {
+      return d.casting.some(function (c) { return !c.extracts && c.maxSpellLevel >= L; }) ? ''
+        : 'needs to cast level ' + L + ' spells.';
+    };
+  };
+  const fortSave = function (n) {
+    return function (ch, d) {
+      return d.saves.fort.base >= n ? '' : 'needs a base Fortitude save of +' + n + ' (has +' + d.saves.fort.base + ').';
+    };
+  };
+  const CHANNEL = /^Channel .*Energy/, BARD = /^Bardic Performance/;
 
   const rage = function (ch) { return hasFeature(ch, /^Rage$/) ? '' : 'needs the rage class feature.'; };
 
@@ -2622,6 +2673,63 @@
         return f.name === 'Spell Focus' && String(f.choice || '').trim().toLowerCase() === 'conjuration';
       });
       return has ? '' : 'needs Spell Focus (conjuration).';
+    },
+    'Channel energy class feature.': feature('channel energy', CHANNEL),
+    'Ability to channel energy': feature('channel energy', CHANNEL),
+    'Channel negative energy class feature.': atLeast('channel energy', CHANNEL),
+    'Channel positive energy class feature.': atLeast('channel energy', CHANNEL),
+    'Bardic performance class feature.': feature('bardic performance', BARD),
+    'Bardic performance class feature': feature('bardic performance', BARD),
+    'Eidolon class feature': feature('eidolon', /^Eidolon$/),
+    'Eidolon class feature.': feature('eidolon', /^Eidolon$/),
+    'Hex class feature.': feature('hex', /^Hex$/),
+    'Mercy class feature.': feature('mercy', /^Mercy$/),
+    'Lay on hands class feature.': feature('lay on hands', /^Lay on Hands/),
+    'Revelation class feature.': feature('revelation', /^Revelation$/),
+    'Rogue talent class feature.': feature('rogue talent', /^Rogue Talent/),
+    'Tactician class feature': feature('tactician', /^Tactician/),
+    'Armor training class feature.': feature('armor training', /^Armor Training/),
+    'Favored enemy class feature.': feature('favored enemy', /^Favored Enemy/),
+    'Wild empathy class feature': feature('wild empathy', /^Wild Empathy/),
+    'wild shape class feature, see Special': atLeast('wild shape', /^Wild Shape/),
+    'Sneak attack +5d6.': atLeast('sneak attack', /^Sneak Attack/),
+    'Arcane spellcaster': arcane,
+    'Ability to cast arcane spells.': arcane,
+    'Ability to cast 4th-level spells': spellLevel(4),
+    'ability to cast 9th-level spells': spellLevel(9),
+    'base Fortitude save +4': fortSave(4),
+    'base Fortitude save +8': fortSave(8),
+    'Ride rank 14': function (ch, d) {
+      const s = d.skills.find(function (x) { return x.name === 'Ride'; });
+      return s && s.ranks >= 14 ? '' : 'needs 14 rank(s) in Ride (has ' + (s ? s.ranks : 0) + ').';
     }
+  };
+
+  /* The feats a feat rests on, each with its own, and what else every step asks. `state` is
+     'met', 'unmet' or 'hand' (the player judges). */
+  E.featTree = function (ch, d, name, above) {
+    const def = D.FEAT_BY_NAME[name];
+    const node = { name: name, have: E.hasFeat(ch, name) || E.classProficiency(ch, name), lines: [], feats: [] };
+    if (!def) return node;
+    const pre = featPre(ch, def);
+    const line = function (label, part) {
+      const p = unmetPre(ch, d, part)[0];
+      const hand = !!p && p.indexOf('check by hand') === 0;
+      node.lines.push({ text: label, state: !p ? 'met' : hand ? 'hand' : 'unmet' });
+    };
+    const one = function (k, v) { const o = {}; o[k] = v; return o; };
+    Object.keys(pre.ab || {}).forEach(function (k) { line(k.toUpperCase() + ' ' + pre.ab[k], { ab: one(k, pre.ab[k]) }); });
+    if (pre.bab !== undefined) line('base attack bonus +' + pre.bab, { bab: pre.bab });
+    if (pre.lvl !== undefined) line('character level ' + pre.lvl, { lvl: pre.lvl });
+    if (pre.cl !== undefined) line('caster level ' + pre.cl, { cl: pre.cl });
+    Object.keys(pre.skills || {}).forEach(function (k) {
+      line(pre.skills[k] + ' rank(s) in ' + k, { skills: one(k, pre.skills[k]) });
+    });
+    if (pre.cls) line(pre.cls + ' levels', { cls: pre.cls });
+    if (pre.text) line(pre.text.replace(/\.$/, ''), { text: pre.text });
+    const path = (above || []).concat([name]);
+    node.feats = (pre.feats || []).filter(function (r) { return path.indexOf(r) < 0; })
+      .map(function (r) { return E.featTree(ch, d, r, path); });
+    return node;
   };
 })();

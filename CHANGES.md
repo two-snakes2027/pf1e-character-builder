@@ -4,6 +4,32 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2026-12-28 — Feats: a "qualify" filter, prerequisite chains, full descriptions (NOT DEPLOYED, not committed)
+
+Owner: a checkbox for only the feats I qualify for; click "prereq" to see the feats or feat chains
+needed; see a full description of a selected feat.
+
+- The feat picker has "Only feats I qualify for (N)" and a Close button. It hides unmet feats and ones
+  already taken that cannot be taken twice. Feats needing a judgement by hand stay, with the reason shown.
+- "prereq" opens the chain (`E.featTree`): each required feat, theirs, and the ability, BAB, level and
+  other needs, marked met, needed or by hand. "full description" opens the whole rules text. Both are in
+  the picker and on taken feats; class-granted feats get the description only.
+- Full text is `js/data/feat_text.js`, made by `tools/import_feat_text.py` from the SpoodBooter data.
+  358 of 363 feats; none for Deft Shootist, Bewildering Koan, Point-Blank Master, Sharp Shoot and
+  Cunning Caster (not in the source under those names).
+- The warning badge on an unmet feat reads "unmet" (was "prereq", now the button's name).
+- Prose prerequisites the sheet now settles (by-hand phrases 76 to 14 on a Fighter): non-human races
+  and Small size are never met; class levels, class features, casting, Fortitude, Ride and Spell Focus
+  school are checked. A taken feat that was "check by hand" can now show as unmet.
+- Wrong or unlinked required feats fixed: Unseat, Improved Cleaving Finish, Crossbow Mastery (`feats.js`);
+  Focused Shot and Parting Shot ("Point Blank Shot", fixed in `tools/import_spoodbooter.py` and rerun).
+
+Engine 330, the other suites pass, all mutations caught. New tests against the old code: 9 fail.
+Checked in a local browser, not signed in, desktop and phone width. Print view not tried.
+
+Undo: copy the files in `backups/pre-feats_20261228_172737/` back over the originals and delete `js/data/feat_text.js`,
+`tools/import_feat_text.py`.
+
 ## 2026-12-28 — A Luck box, filled from the pregame or typed in DEPLOYED `c28e34ad1506`
 
 Owner: the group adds a LUCK stat to PF1E, rolled on 3d6; players type in what they roll.
