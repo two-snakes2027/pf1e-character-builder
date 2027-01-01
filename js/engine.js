@@ -351,50 +351,103 @@
     return (ch.feats || []).filter(function (f) { return f.name === name; }).length;
   };
 
-  /* Domain and bloodline powers with a daily limit, up to level 7, read from their texts in
-     js/data/choices.js: [name, count, unit, level it starts]. A count of 'mod' is 3 + the ability
-     modifier (Wisdom for a domain, Charisma for a bloodline), 'lv' the class level, 'lv3' 3 + the
-     class level; a number or a function of the level is itself. */
-  const one = function (name) { return [name, 'mod', 'uses']; };
+  /* Domain and bloodline powers up to level 7, read from their texts in js/data/choices.js:
+     [name, level it starts, uses a day, unit, note]. No count means no daily limit. A count of
+     'mod' is 3 + the ability modifier (Wisdom for a domain, Charisma for a bloodline), 'lv' the
+     class level, 'lv3' 3 + the class level; a number or a function of the level is itself. A note
+     carries what has to be worked out: a save DC, a maneuver total, the energy type, or a bonus
+     that the totals on the sheet leave out. Powers from 8th level up are not listed. */
+  const use = function (name, unit) { return [name, 1, 'mod', unit || 'uses']; };
+  const has = function (name, level, note) { return [name, level || 1, undefined, undefined, note]; };
   const DOMAIN_POWERS = {
-    Air: [one('Lightning Arc')], Animal: [['Speak with Animals', 'lv3', 'rounds']],
-    Artifice: [one('Artificer\'s Touch')], Chaos: [one('Touch of Chaos')], Charm: [one('Dazing Touch')],
-    Community: [one('Calming Touch')], Darkness: [one('Touch of Darkness')], Death: [one('Bleeding Touch')],
-    Destruction: [one('Destructive Smite')], Earth: [one('Acid Dart')], Evil: [one('Touch of Evil')],
-    Fire: [one('Fire Bolt')], Glory: [one('Touch of Glory')], Good: [one('Touch of Good')],
-    Healing: [one('Rebuke Death')], Knowledge: [['Remote Viewing', 'lv', 'rounds', 6]],
-    Law: [one('Touch of Law')], Liberation: [['Liberation', 'lv', 'rounds']],
-    Luck: [one('Bit of Luck'), ['Good Fortune', 1, 'uses', 6]], Madness: [one('Vision of Madness')],
-    Magic: [one('Hand of the Acolyte')], Nobility: [one('Inspiring Word')],
-    Plant: [['Wooden Fist', 'mod', 'rounds'], ['Bramble Armor', 'lv', 'rounds', 6]],
-    Protection: [one('Resistant Touch')], Repose: [one('Gentle Rest')], Rune: [one('Blast Rune')],
-    Strength: [one('Strength Surge')], Travel: [one('Agile Feet')], Trickery: [one('Copycat')],
-    War: [one('Battle Rage')], Water: [one('Icicle')], Weather: [one('Storm Burst')]
+    Air: [use('Lightning Arc'), has('Electricity Resistance', 6)],
+    Animal: [['Speak with Animals', 1, 'lv3', 'rounds'], has('Animal Companion', 4)],
+    Artifice: [use('Artificer\'s Touch')], Chaos: [use('Touch of Chaos')], Charm: [use('Dazing Touch')],
+    Community: [use('Calming Touch')], Darkness: [use('Touch of Darkness')], Death: [use('Bleeding Touch')],
+    Destruction: [use('Destructive Smite')], Earth: [use('Acid Dart'), has('Acid Resistance', 6)],
+    Evil: [use('Touch of Evil')], Fire: [use('Fire Bolt'), has('Fire Resistance', 6)],
+    Glory: [use('Touch of Glory')], Good: [use('Touch of Good')],
+    Healing: [use('Rebuke Death'), has('Healer\'s Blessing', 6)],
+    Knowledge: [has('Lore Keeper', 1, function (o) { return 'result ' + (15 + o.lv + o.mod); }),
+      ['Remote Viewing', 6, 'lv', 'rounds']],
+    Law: [use('Touch of Law')], Liberation: [['Liberation', 1, 'lv', 'rounds']],
+    Luck: [use('Bit of Luck'), ['Good Fortune', 6, 1, 'uses']], Madness: [use('Vision of Madness')],
+    Magic: [use('Hand of the Acolyte')], Nobility: [use('Inspiring Word')],
+    Plant: [use('Wooden Fist', 'rounds'), ['Bramble Armor', 6, 'lv', 'rounds']],
+    Protection: [use('Resistant Touch')], Repose: [use('Gentle Rest')], Rune: [use('Blast Rune')],
+    Strength: [use('Strength Surge')], Sun: [has('Sun\'s Blessing')], Travel: [use('Agile Feet')],
+    Trickery: [use('Copycat')], War: [use('Battle Rage')],
+    Water: [use('Icicle'), has('Cold Resistance', 6)], Weather: [use('Storm Burst')]
+  };
+  const energyNote = function (what, make) {
+    return function (o) { return o.energy ? make(o.energy) : 'choose ' + what; };
   };
   const BLOODLINE_POWERS = {
-    Aberrant: [one('Acidic Ray')], Abyssal: [['Claws', 'mod', 'rounds']], Aquatic: [one('Dehydrating Touch')],
-    Arcane: [['Arcane Bond', 1, 'uses'],
-      ['Metamagic Adept', function (lv) { return 1 + Math.floor((lv - 3) / 4); }, 'uses', 3]],
-    Boreal: [one('Cold Steel')], Celestial: [one('Heavenly Fire')], 'Deep Earth': [one('Tremor')],
-    Destined: [one('Touch of Destiny')], Draconic: [['Claws', 'mod', 'rounds']], Dreamspun: [one('Lullaby')],
-    Elemental: [one('Elemental Ray')], Fey: [one('Laughing Touch')], Infernal: [one('Corrupting Touch')],
-    Protean: [one('Protoplasm')], Serpentine: [['Serpent\'s Fang', 'mod', 'rounds']],
-    Shadow: [one('Shadowstrike')], Starsoul: [one('Minute Meteors')], Stormborn: [one('Thunderstaff')],
-    Undead: [one('Grave Touch')], Verdant: [one('Tanglevine')]
+    Aberrant: [use('Acidic Ray'), has('Long Limbs', 3)],
+    Abyssal: [use('Claws', 'rounds'), has('Demon Resistances', 3)],
+    Aquatic: [use('Dehydrating Touch'), has('Aquatic Adaptation', 3)],
+    Arcane: [['Arcane Bond', 1, 1, 'uses'],
+      ['Metamagic Adept', 3, function (lv) { return 1 + Math.floor((lv - 3) / 4); }, 'uses']],
+    Boreal: [use('Cold Steel'), has('Icewalker', 3)],
+    Celestial: [use('Heavenly Fire'), has('Celestial Resistances', 3)],
+    'Deep Earth': [['Tremor', 1, 'mod', 'uses', function (o) { return 'trip ' + E.sign(o.lv + o.mod); }],
+      has('Rockseer', 3)],
+    Destined: [use('Touch of Destiny'), has('Fated', 3, function (o) {
+      return '+' + (o.lv >= 7 ? 2 : 1) + ' on saves and AC when surprised';
+    })],
+    Draconic: [use('Claws', 'rounds'), has('Dragon Resistances', 3, energyNote('a dragon type', function (e) {
+      return 'resist ' + e + ' 5 · +1 natural armor, not in the AC shown';
+    }))],
+    Dreamspun: [['Lullaby', 1, 'mod', 'uses', function (o) { return 'Will DC ' + (10 + o.mod); }],
+      has('Combat Precognition', 3, function (o) {
+        return '+' + (o.lv >= 7 ? 2 : 1) + ' initiative, not in the initiative shown';
+      })],
+    Elemental: [['Elemental Ray', 1, 'mod', 'uses', energyNote('an element', function (e) { return e + ' damage'; })],
+      has('Elemental Resistance', 3, energyNote('an element', function (e) { return 'resist ' + e + ' 10'; }))],
+    Fey: [use('Laughing Touch'), has('Woodland Stride', 3)],
+    Infernal: [use('Corrupting Touch'), has('Infernal Resistances', 3)],
+    Protean: [['Protoplasm', 1, 'mod', 'uses', function () { return 'Reflex DC 15 or glued down'; }],
+      has('Protean Resistances', 3)],
+    Serpentine: [['Serpent\'s Fang', 1, 'mod', 'rounds', function (o) { return 'Fortitude DC ' + (10 + o.half + o.con); }],
+      has('Serpentfriend', 3)],
+    Shadow: [use('Shadowstrike'), has('Nighteye', 3)],
+    Starsoul: [['Minute Meteors', 1, 'mod', 'uses', function (o) { return 'Reflex DC ' + (10 + o.half + o.mod); }],
+      has('Voidwalker', 3)],
+    Stormborn: [use('Thunderstaff'), has('Stormchild', 3)],
+    Undead: [use('Grave Touch'), has('Death\'s Gift', 3)],
+    Verdant: [['Tanglevine', 1, 'mod', 'uses', function (o) { return 'disarm, steal or trip ' + E.sign(o.lv + o.mod); }],
+      has('Photosynthesis', 3)]
   };
-  const dailyPowers = function (ch) {
-    const mods = E.abilityMods(ch), out = [];
-    E.choiceSlots(ch).forEach(function (s) {
+  /* Every bloodline has an arcana from 1st level. */
+  Object.keys(BLOODLINE_POWERS).forEach(function (k) { BLOODLINE_POWERS[k].unshift(has('Arcana')); });
+
+  /* The powers the character has now, from each domain and bloodline, in the order they arrive.
+     `uses` is null for a power with no daily limit. `d` supplies the current scores for a DC. */
+  E.powers = function (ch, d) {
+    const base = E.abilityMods(ch), now = (d && d.mods) || base, out = [];
+    const slots = E.choiceSlots(ch);
+    const energyOf = function (list) {
+      const s = slots.filter(function (x) { return x.list === list; })[0];
+      const m = s && s.option && /Energy type: (\w+)/.exec(s.option.text);
+      return m ? m[1].toLowerCase() : '';
+    };
+    slots.forEach(function (s) {
       const blood = s.list === 'bloodline';
       const list = (blood ? BLOODLINE_POWERS
         : (s.list === 'domain' || s.list === 'natureBond' ? DOMAIN_POWERS : {}))[s.value] || [];
-      const lv = E.classLevel(ch, s.cls), mod = blood ? mods.cha : mods.wis;
+      if (!list.length) return;
+      const lv = E.classLevel(ch, s.cls), ab = blood ? 'cha' : 'wis';
+      const lines = String((s.option && s.option.text) || '').split('\n');
+      const o = { lv: lv, half: Math.floor(lv / 2), mod: now[ab], con: now.con,
+        energy: blood ? energyOf(s.value === 'Draconic' ? 'dragonType' : 'element') : '' };
       list.forEach(function (x) {
-        if (lv < (x[3] || 1)) return;
-        const n = x[1] === 'mod' ? 3 + mod : x[1] === 'lv' ? lv : x[1] === 'lv3' ? 3 + lv
-          : typeof x[1] === 'function' ? x[1](lv) : x[1];
-        if (n > 0) out.push({ key: 'power|' + s.cls + '|' + x[0], name: x[0], max: n, unit: x[2],
-          cls: s.cls, from: s.value + (blood ? ' bloodline' : ' domain') });
+        if (lv < x[1]) return;
+        const n = x[2] === undefined ? null : x[2] === 'mod' ? 3 + base[ab] : x[2] === 'lv' ? lv
+          : x[2] === 'lv3' ? 3 + lv : typeof x[2] === 'function' ? x[2](lv) : x[2];
+        const text = lines.filter(function (l) { return l.indexOf(x[0] + ':') === 0; })[0] || '';
+        out.push({ key: 'power|' + s.cls + '|' + x[0], name: x[0], level: x[1], cls: s.cls, classLevel: lv,
+          uses: n === null ? null : Math.max(0, n), unit: x[3] || '', note: x[4] ? x[4](o) : '',
+          text: text.slice(x[0].length + 1).trim(), from: s.value + (blood ? ' bloodline' : ' domain') });
       });
     });
     return out;
@@ -411,7 +464,7 @@
     if (bard) {
       out.performanceRounds = Math.max(0, 4 + base.cha) + 2 * (bard - 1) + 6 * featCount(ch, 'Extra Performance');
     }
-    out.powers = dailyPowers(ch);
+    out.powers = E.powers(ch, d);
 
     const alch = E.classLevel(ch, 'Alchemist');
     if (alch) {
@@ -478,7 +531,7 @@
     own('ki', 'Ki pool', u.ki && u.ki.points, 'points');
     own('stunningFist', 'Stunning Fist', u.stunningFist && u.stunningFist.perDay, 'uses');
     (u.powers || []).forEach(function (p) {
-      add({ key: p.key, name: p.name, max: p.max, unit: p.unit, group: 'power', cls: p.cls, from: p.from });
+      add({ key: p.key, name: p.name, max: p.uses, unit: p.unit, group: 'power', cls: p.cls, from: p.from });
     });
     (d.casting || []).forEach(function (c) {
       if (c.type !== 'spontaneous') return;

@@ -264,6 +264,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .vital .v-value { font-family: var(--serif); font-size: 21px; font-weight: 600; line-height: 1.12; }
 .vital .v-sub { font-size: 9.5px; color: var(--ink-soft); font-family: var(--mono); line-height: 1.35; }
 .play-line { font-size: 13px; padding: 3px 0; }
+.power-from { font-weight: 600; margin-top: 6px; }
+.power summary { cursor: pointer; }
 .play-switch { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; cursor: pointer; }
 .form-field { font: inherit; background: var(--paper); color: var(--ink); border: 1px solid var(--line);
   border-radius: 5px; padding: 2px 5px; }

@@ -16,7 +16,8 @@
    no wrong numbers; three text fixes).
 2. ~~Daily uses that can be ticked off.~~ Done 2027-01-01, deployed. Archetype
    daily abilities and the mutagen have no counter.
-3. **Powers by level,** with uses per day and save DC: Druid domains, Sorcerer bloodline.
+3. ~~Powers by level: Druid domains, Sorcerer bloodline.~~ Done 2027-01-01, deployed. Draconic
+   natural armor and Dreamspun initiative are noted but not added to AC or initiative.
 
 ## Then: gaps by class
 | Class (players) | Missing |

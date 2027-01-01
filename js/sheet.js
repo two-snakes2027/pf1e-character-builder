@@ -145,6 +145,22 @@
     return p.max <= 40 ? '<span class="sh-ticks">' + new Array(p.used + 1).join('☒') + new Array(p.left + 1).join('☐') + '</span>' : '';
   }
 
+  const perDay = function (p) { return p.uses + ' ' + (p.uses === 1 ? p.unit.replace(/s$/, '') : p.unit) + ' a day'; };
+
+  /* A domain's or bloodline's own text names every power it ever gives. The powers the character
+     has are printed on their own, so the pick keeps only what is not a power. */
+  const pickText = function (s) {
+    const text = (s.option && s.option.text) || '';
+    if (s.list === 'bloodline') {
+      return text.split('\n').filter(function (l) { return /^(Class skill:|Bonus spells:|Bonus feats:|\*)/.test(l); }).join('\n');
+    }
+    if (s.list === 'domain' || (s.list === 'natureBond' && s.value !== 'Animal companion')) {
+      return text.split('\n').filter(function (l, i) { return i === 0 || /^Domain spells:/i.test(l); }).join('\n');
+    }
+    /* the companion's option text is about this app's screen, and it has its own section */
+    return s.value === 'Animal companion' ? '' : text;
+  };
+
   /* Class resources: a row of boxes to tick off for anything with a count per day. */
   function resources(ch, d) {
     const u = d.uses, out = [], pools = E.pools(ch, d);
@@ -170,8 +186,8 @@
     if (u.stunningFist) {
       add('Stunning Fist ' + u.stunningFist.perDay + ' a day · Fortitude DC ' + u.stunningFist.dc, 'stunningFist');
     }
-    pools.forEach(function (p) {
-      if (p.group === 'power') add(p.name + ' (' + p.from + '): ' + p.max + ' ' + (p.max === 1 ? p.unit.replace(/s$/, '') : p.unit) + ' a day', p.key);
+    (u.powers || []).forEach(function (p) {
+      if (p.uses > 0) add(p.name + ' (' + p.from + '): ' + perDay(p) + (p.note ? ' · ' + p.note : ''), p.key);
     });
     (u.wildEmpathy || []).forEach(function (w) { add('Wild empathy ' + sign(w.total) + ' (' + w.cls + ')'); });
     if (d.form) add('In wild shape: these numbers are for the form now taken.');
@@ -222,7 +238,7 @@
     return section('Traits', traits) + section('Languages', tongues.length ? '<div>' + esc(tongues.join(', ')) + '</div>' : '');
   }
 
-  function classAbilities(ch) {
+  function classAbilities(ch, d) {
     const features = (ch.levels || []).map(function (l) {
       const c = E.classDef(ch, l.cls);
       const got = ((c && c.features) || []).filter(function (f) { return f.lvl <= l.n; });
@@ -232,14 +248,17 @@
       }).join('');
     }).join('');
     const choices = E.choiceSlots(ch).filter(function (s) { return s.value; }).map(function (s) {
-      /* the companion's option text is about this app's screen, and it has its own section */
-      return entry(s.label + ': ' + s.value, s.cls + ' ' + s.level,
-        s.value === 'Animal companion' ? '' : s.option && s.option.text);
+      return entry(s.label + ': ' + s.value, s.cls + ' ' + s.level, pickText(s));
+    }).join('');
+    const powers = E.powers(ch, d).map(function (p) {
+      return entry(p.name, [p.from, 'level ' + p.level, p.uses === null ? '' : perDay(p), p.note]
+        .filter(Boolean).join(' · '), p.text);
     }).join('');
     const a = ch.arduin;
     const arduin = a ? entry(a.title, (a.chartKey ? a.chartKey + ' chart' : '') + (a.roll ? ' · rolled ' + a.roll : ''), a.text) : '';
     const specials = (ch.specials || []).map(function (s) { return entry(s.name, '', s.text); }).join('');
-    return section('Class features', features) + section('Class choices', choices)
+    return section('Class features', features) + section('Domain and bloodline powers', powers)
+      + section('Class choices', choices)
       + section('Arduin special ability', arduin) + section('Other special abilities', specials);
   }
 
@@ -384,7 +403,7 @@
       + combat(ch, d, c.claimed)
       + '<div class="sh-cols">' + skills(d) + '<div class="sh-side">'
       + resources(ch, d) + traitsAndLanguages(ch) + '</div></div>'
-      + '<div class="sh-flow">' + feats(ch) + classAbilities(ch) + '</div>'
+      + '<div class="sh-flow">' + feats(ch) + classAbilities(ch, d) + '</div>'
       + companion(d)
       + spells(ch, d)
       + possessions(ch, d, c)

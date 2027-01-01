@@ -6,12 +6,9 @@ below disagrees with it (build stamp, git head, test counts), this section is ri
 > **HANDOFF 2027-01-01: build for the Riddle of Steel party. Start here.**
 > - **The list:** `STILL_TO_DO.md`, ordered for the party (Barbarian, Fighter, Alchemist, Bard, Sorcerer,
 >   two Druids, Monk or Bard, Barbarian or Ranger). Other classes are deferred.
-> - **Next:** item 3 there (powers by level). Items 1 and 2 are done, committed
->   and deployed (item 2, daily-use counters, is the top entry of `CHANGES.md`).
-> - **For item 3:** `engine.js` has `DOMAIN_POWERS` / `BLOODLINE_POWERS` (powers with a daily limit only)
->   and `E.pools`; extend those rather than listing the powers again.
-> - **State:** live build `829b10668ecb`. Do not deploy or commit without being asked. Counters not tried
->   signed in.
+> - **Next:** the gaps by class in that list. Items 1, 2 and 3 are done, committed and deployed.
+> - **State:** live build `bde1061a365f`. Do not deploy or commit without being asked. Counters and the
+>   powers list not tried signed in.
 > - **Deploy:** not the `rsync` written below; see "Deploying" further down (back up, then tar over ssh,
 >   restart `pf1cb` only if `server.js` changed).
 > - **Open for the owner:** the ban on Identify, Invisibility and Fly clashes with some bloodline bonus

@@ -4,6 +4,36 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2027-01-01 — Domain and bloodline powers by level. DEPLOYED `bde1061a365f`
+
+Item 3 of `STILL_TO_DO.md`.
+
+- "In Play" lists the powers the character has now under each domain and bloodline: uses a day, save DC or
+  other worked number, and the book text (closed until clicked). The tick boxes sit under their power.
+- The PDF sheet has a "Domain and bloodline powers" section. The "Class choices" entry for a domain or
+  bloodline now keeps only the intro, class skill, bonus spells and bonus feats, so powers not yet reached
+  are not printed. The choice card on screen still shows the whole text, for picking.
+- `DOMAIN_POWERS` / `BLOODLINE_POWERS` in `engine.js` now hold every power up to level 7, passive ones and
+  bloodline arcana included; `E.powers` reads them. Tick-box keys are unchanged.
+- DCs: Minute Meteors and Serpent's Fang from their texts; Lullaby 10 + CHA (spell-like ability, 0-level
+  spell) and Protoplasm Reflex 15 (tanglefoot bag), both checked on aonprd.com.
+- Listed with a note but **not added to the totals**: Draconic +1 natural armor (3rd) and Dreamspun
+  initiative (3rd).
+- `text_tests.js`: one check now expects each power as its own printed entry.
+
+New `powers_tests.js` (25 checks, mutations `early`, `dc`, `silent`); it checks every domain and bloodline
+at every level against the power texts. 20 of them fail against the old code. All suites pass. Seen in a
+local browser, desktop and phone width, not signed in. The print dialog was not opened.
+
+Deployed 2027-01-01: `js/engine.js`, `js/sheet.js`, `js/ui.js`, `css/styles.css`, no restart. Served files
+match the repo; `E.powers` was run on the live page, signed out.
+
+Undo: copy the files in `backups/pre-powers_20270101/` back over the originals and delete
+`powers_tests.js`; on the server `/opt/pf1cb/backups/pre-powers_20270101.tar.gz` (data:
+`backups/pf1cb_data_pre-powers_20270101.json`).
+
+---
+
 ## 2027-01-01 — Daily uses can be ticked off and reset. DEPLOYED `829b10668ecb`
 
 Item 2 of `STILL_TO_DO.md`.

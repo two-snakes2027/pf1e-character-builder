@@ -84,7 +84,7 @@ D.CHOICES.domain.forEach(function (o) {
 const sorc = E.blankCharacter();
 Object.assign(sorc, { levels: [{ cls: 'Sorcerer', n: 7 }], choices: { 'Sorcerer|bloodline|1|0': 'Undead' } });
 const html = SH.html(sorc, E.derive(sorc));
-ok('the sheet puts each power in its own paragraph', /<div><b>Grave Touch:<\/b> [^<]+<\/div>/.test(html)
+ok('the sheet puts each power in its own entry', /<b>Grave Touch<\/b> <i>[^<]*<\/i><div class="sh-text"><div>[^<]+<\/div><\/div>/.test(html)
   && /<div><b>Bonus feats:<\/b> [^<]+<\/div>/.test(html));
 ok('a long entry may break across pages', /class="sh-entry sh-long"><b>Bloodline: Undead/.test(html));
 

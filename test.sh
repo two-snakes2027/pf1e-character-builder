@@ -10,6 +10,7 @@ echo "=== level up ==="; node levelup_tests.js
 echo "=== sheet ==="; node sheet_tests.js
 echo "=== rules text ==="; node text_tests.js
 echo "=== daily uses ==="; node uses_tests.js
+echo "=== powers by level ==="; node powers_tests.js
 echo
 echo "=== mutation checks (each MUST fail) ==="
 for m in bab save mod crit skillrank hp ac bonusspells pointbuy nooverride noarchetype; do
@@ -51,6 +52,11 @@ for m in cut flat; do
   if node text_tests.js --mutate="$m" >/dev/null 2>&1; then
     echo "  !! text --mutate=$m PASSED — shortened or run-together text is not noticed"; exit 1
   else echo "  ok text --mutate=$m fails as it should"; fi
+done
+for m in early dc silent; do
+  if node powers_tests.js --mutate="$m" >/dev/null 2>&1; then
+    echo "  !! powers --mutate=$m PASSED — that rule is not covered"; exit 1
+  else echo "  ok powers --mutate=$m fails as it should"; fi
 done
 echo
 echo "All suites pass and every mutation is caught."

@@ -1105,6 +1105,29 @@
     host.appendChild(again);
   }
 
+  /* Domain and bloodline powers the character has now, each opening to its text. Which ones are
+     open outlasts a redraw, so ticking a box does not close them. */
+  const openPowers = {};
+  function renderPowers(host, powers, line, ticks) {
+    let from = '';
+    powers.forEach(function (p) {
+      const head = p.from + ' — ' + p.cls + ' ' + p.classLevel;
+      if (head !== from) { from = head; host.appendChild(el('div', 'play-line power-from', head)); }
+      const box = el('details', 'play-line power'), top = el('summary');
+      top.appendChild(el('strong', '', p.name));
+      top.appendChild(el('span', '', (p.uses === null ? '' : ' · ' + p.uses + ' '
+        + unitWord({ max: p.uses, unit: p.unit }) + ' a day') + (p.note ? ' · ' + p.note : '')));
+      top.dataset.fk = 'power:' + p.key;
+      box.appendChild(top);
+      box.appendChild(el('div', 'tiny dim', 'From level ' + p.level));
+      if (p.text) box.appendChild(bookText('choice-text', p.text));
+      box.open = !!openPowers[p.key];
+      box.ontoggle = function () { openPowers[p.key] = box.open; };
+      host.appendChild(box);
+      ticks(p.key);
+    });
+  }
+
   /* Switches for what is on right now, and what each class has so many of a day. */
   function renderPlay() {
     const host = $('playBody');
@@ -1180,11 +1203,7 @@
         + (st.fatigue ? ' · may fatigue instead of stun' : ''));
       ticks('stunningFist');
     }
-    pools.forEach(function (p) {
-      if (p.group !== 'power') return;
-      line(p.name + ' (' + p.from + ') · ' + p.max + ' ' + unitWord(p) + ' a day');
-      useRow(host, p);
-    });
+    renderPowers(host, uses.powers, line, ticks);
     uses.wildEmpathy.forEach(function (w) {
       line('Wild empathy ' + sign(w.total) + ' (' + w.cls + ')');
     });
