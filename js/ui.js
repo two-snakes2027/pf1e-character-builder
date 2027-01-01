@@ -796,7 +796,12 @@
       sel.dataset.fk = 'choice:' + slot.key;
       sel.appendChild(new Option(slot.list === 'revelation:' ? 'Choose a mystery first' : '— choose —', ''));
       slot.options.forEach(function (o) {
-        sel.appendChild(new Option(o.name + (o.lvl ? '  (level ' + o.lvl + '+)' : '') + (o.src ? '  · ' + o.src : ''), o.name));
+        /* what is already chosen stays choosable: nothing on a sheet is taken away */
+        const why = o.name === slot.value ? '' : E.choiceProblem(CH, slot, o.name, slots);
+        const opt = new Option(o.name + (o.lvl ? '  (level ' + o.lvl + '+)' : '') + (o.src ? '  · ' + o.src : '')
+          + (why ? '  — ' + (isDM() ? 'DM only: ' : '') + why : ''), o.name);
+        opt.disabled = !!why && !isDM();
+        sel.appendChild(opt);
       });
       sel.value = slot.value;
       sel.onchange = function () {
@@ -829,7 +834,7 @@
     }
     h.appendChild(el('span', 'spacer'));
     if (!warnsCollapsed) {
-      h.appendChild(el('span', 'hint', 'nothing here is enforced — the DM decides'));
+      h.appendChild(el('span', 'hint', 'flags for you and the DM to settle'));
     }
 
     const list = el('div', 'warnlist');
@@ -1222,8 +1227,14 @@
     };
 
     const top = row();
-    choose(top, 'type', [['', 'no companion']].concat(D.COMPANIONS.map(function (c) { return [c.name, c.name]; })),
+    const animals = choose(top, 'type', [['', 'no companion']].concat(D.COMPANIONS.map(function (c) { return [c.name, c.name]; })),
       pick.type, 'Animal', function (v) { pick.type = v; });
+    Array.prototype.forEach.call(animals.options, function (opt) {
+      const why = opt.value === pick.type ? '' : E.companionProblem(CH, opt.value);
+      if (!why) return;
+      opt.text += isDM() ? '  — DM only: not on the list' : '  — not on the list';
+      opt.disabled = !isDM();
+    });
     field(top, 'name', 'text', pick.name, 'Name', function (v) { pick.name = v; });
     line('Effective druid level ' + E.companionLevel(CH) + ' (' + sources.map(function (s) {
       return s.cls + ' ' + s.what + ' ' + s.level;
@@ -2836,11 +2847,13 @@
       const problems = all.filter(function (p) { return p.indexOf('check by hand') < 0; });
       const hand = all.filter(function (p) { return p.indexOf('check by hand') === 0; });
       const taken = !f.multi && !f.stacks && (CH.feats || []).some(function (x) { return x.name === f.name; });
+      const why = E.featBlock(CH, DER, f.name);
       return {
         value: f.name, search: (f.name + ' ' + f.type + ' ' + f.src + ' ' + f.benefit).toLowerCase(),
-        label: f.name, blocked: problems.length > 0, taken: taken,
+        label: f.name, blocked: problems.length > 0, taken: taken, locked: !!why && !isDM(),
         meta: f.src + ' · ' + f.type + (taken ? ' · already taken' : '')
-          + (problems.length ? ' · ' + problems[0] : hand.length ? ' · ? ' + hand[0] : ''),
+          + (problems.length ? ' · ' + problems[0] : hand.length ? ' · ? ' + hand[0] : '')
+          + (why && isDM() ? ' · DM may add it anyway' : ''),
         byHand: !problems.length && hand.length > 0,
         desc: f.benefit
       };
@@ -2849,6 +2862,9 @@
     const many = items.filter(qualifies).length;
     const unsure = items.filter(function (it) { return qualifies(it) && it.byHand; }).length;
     buildPicker('featPicker', items, function (name) {
+      /* the sheet may have changed while the list was open */
+      const why = !isDM() && E.featBlock(CH, DER, name);
+      if (why) { toast(name + ': ' + why, 'warn', 4000); return; }
       CH.feats.push({ name: name, choice: '' });
       recompute();
     }, {
@@ -2880,6 +2896,7 @@
     const items = (D.TRAITS || []).filter(function (t) { return held.indexOf(t) < 0; }).map(function (t) {
       const same = held.filter(function (h) { return h.type === t.type; })[0];
       return {
+        locked: !!same && !isDM(),
         value: t.name, search: (t.name + ' ' + t.type + ' ' + t.text).toLowerCase(), label: t.name,
         meta: t.type + (t.from ? ' · raised in ' + t.from : '')
           + (same ? ' · you already have a ' + t.type.toLowerCase() + ' trait (' + same.name + ')' : ''),
@@ -2888,6 +2905,8 @@
     }).sort(function (a, b) { return a._taken - b._taken; });
     buildPicker('traitPicker', items, function (name) {
       if (traitsFull()) return;                 /* a custom row may have filled it while open */
+      const why = !isDM() && E.traitBlock(CH, name);
+      if (why) { toast(why, 'warn', 4000); return; }
       CH.traits = CH.traits || [];
       CH.traits.push(name);
       recompute();

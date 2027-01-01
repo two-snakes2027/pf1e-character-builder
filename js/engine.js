@@ -1190,8 +1190,17 @@
       'Spirit Steed': 'Ferocious Mount',
       'Spirit Totem': 'Spirit Totem, Lesser', 'Spirit Totem, Greater': 'Spirit Totem',
       'Terrifying Howl': 'Intimidating Glare', 'Witch Hunter': 'Superstition'
-    }
+    },
+    rogueTalent: { 'Major Magic': 'Minor Magic' },
+    discovery: {
+      'Eternal potion': 'Extend potion', 'Grand mutagen': 'Greater mutagen', 'Inferno bomb': 'Smoke bomb',
+      'Poison bomb': 'Smoke bomb', 'Stink bomb': 'Smoke bomb'
+    },
+    mercy: { Exhausted: 'Fatigued', Frightened: 'Shaken', Nauseated: 'Sickened' }
   };
+  const NEEDS_ABILITY = { rogueTalent: { 'Minor Magic': ['int', 10], 'Major Magic': ['int', 11] } };
+  /* A cleric or inquisitor takes an alignment domain only when their own alignment has that part. */
+  const DOMAIN_ALIGNMENT = { Good: 'Good', Evil: 'Evil', Law: 'Lawful', Chaos: 'Chaotic' };
   E.CHOICE_NEEDS = NEEDS;
   E.CHOICE_REPEATABLE = REPEATABLE;
 
@@ -1257,6 +1266,96 @@
       });
     });
     return out;
+  };
+
+  /* ------------------------------------------------------------------ what may be picked */
+  /* Rules a pick breaks against the rest of the sheet, apart from repeats, level and prior picks. */
+  const clashes = function (ch, slot, name, others) {
+    const out = [];
+    const need = (NEEDS_ABILITY[slot.list] || {})[name];
+    if (need && (E.abilityScores(ch)[need[0]] || 0) < need[1]) {
+      out.push(name + ' needs ' + need[0].toUpperCase() + ' ' + need[1] + '.');
+    }
+    if (slot.list === 'ragePower') {
+      const totem = /(\w+) Totem/.exec(name);
+      const other = totem && others.filter(function (o) {
+        const t = o.list === 'ragePower' && /(\w+) Totem/.exec(o.value);
+        return t && t[1] !== totem[1];
+      })[0];
+      if (other) out.push('Only one kind of totem: ' + name + ' cannot go with ' + other.value + '.');
+    }
+    if (slot.list === 'domain' && DOMAIN_ALIGNMENT[name]
+        && String(ch.alignment || '').indexOf(DOMAIN_ALIGNMENT[name]) < 0) {
+      out.push('The ' + name + ' domain needs a ' + DOMAIN_ALIGNMENT[name].toLowerCase() + ' alignment.');
+    }
+    const has = function (list, value) {
+      return others.some(function (o) { return o.list === list && o.value === value; });
+    };
+    if ((slot.list === 'opposition' && has('school', name)) || (slot.list === 'school' && has('opposition', name))) {
+      out.push(name + ' cannot be both your school and an opposition school.');
+    }
+    if ((slot.list === 'curse' && name === 'Lame' && others.some(function (o) { return o.value === 'Cinder Dance'; }))
+        || (name === 'Cinder Dance' && has('curse', 'Lame'))) {
+      out.push('Cinder Dance and the lame curse cannot be taken together.');
+    }
+    return out;
+  };
+
+  /* The earlier pick a choice still lacks, or ''. A feat's extra pick has no level of its own. */
+  const lacks = function (slot, name, others) {
+    const needs = (NEEDS[slot.list] || {})[name];
+    if (!needs) return '';
+    const fromFeat = function (o) { return o.key.indexOf('|feat|') >= 0; };
+    return others.some(function (o) {
+      return o.list === slot.list && o.value === needs && (fromFeat(o) || o.level <= slot.level);
+    }) ? '' : needs;
+  };
+
+  /* Why `name` may not go in `slot`, as the rest of the sheet stands; '' when it may. */
+  E.choiceProblem = function (ch, slot, name, slots) {
+    if (!name) return '';
+    const others = (slots || E.choiceSlots(ch)).filter(function (o) { return o.key !== slot.key; });
+    const option = slot.options.filter(function (o) { return o.name === name; })[0];
+    if (!option) return name + ' is not on the list for this character.';
+    const same = others.filter(function (o) {
+      return o.cls === slot.cls && o.list === slot.list && o.value === name;
+    }).length;
+    const limit = (REPEATABLE[slot.list] || {})[name];
+    if (limit === undefined && same) return 'Already chosen.';
+    if (limit && same >= limit) return name + ' can be taken ' + limit + ' times at most.';
+    if (option.lvl && slot.level < option.lvl) {
+      return 'Needs ' + slot.cls + ' level ' + option.lvl + '; this is the level ' + slot.level + ' pick.';
+    }
+    const needs = lacks(slot, name, others);
+    if (needs) return 'Needs ' + needs + ' first.';
+    return clashes(ch, slot, name, others)[0] || '';
+  };
+
+  /* Why a feat may not be added: already held, or a prerequisite the sheet can prove unmet. One it
+     cannot judge does not block. */
+  E.featBlock = function (ch, d, name) {
+    const def = D.FEAT_BY_NAME[name] || {};
+    if (!def.multi && !def.stacks && (ch.feats || []).some(function (f) { return f.name === name; })) {
+      return 'Already taken.';
+    }
+    return E.featPrereqProblems(ch, d, { name: name, choice: '' })
+      .filter(function (p) { return p.indexOf('check by hand') !== 0; })[0] || '';
+  };
+
+  /* Why a trait may not be added: the book allows one from each list. */
+  E.traitBlock = function (ch, name) {
+    const t = E.traitByName(name);
+    const held = t && (ch.traits || []).map(E.traitByName).filter(function (h) {
+      return h && h.type === t.type;
+    })[0];
+    return held ? 'You already have a ' + t.type.toLowerCase() + ' trait (' + held.name + ').' : '';
+  };
+
+  /* Why an animal may not be the companion: not on the one granting class's list. */
+  E.companionProblem = function (ch, name) {
+    const sources = E.companionSources(ch);
+    const list = sources.length === 1 && D.COMPANION_LISTS[sources[0].cls];
+    return name && list && list.indexOf(name) < 0 ? name + ' is not on the ' + sources[0].cls + '\u2019s list.' : '';
   };
 
   /* ------------------------------------------------------------------ weapons */
@@ -2300,7 +2399,7 @@
       ' level(s) have none yet. Choose it under Class Choices.');
 
     /* class choices */
-    const slots = E.choiceSlots(ch), taken = {};
+    const slots = E.choiceSlots(ch), taken = {}, said = {};
     const open = slots.filter(function (s) { return !s.value; }).length;
     if (open && (D.CHOICES)) warn('info', 'Class', open + ' class choice(s) still to make.');
     E.classSkillGrants(ch).forEach(function (g) {
@@ -2316,14 +2415,19 @@
       } else if (limit && taken[k] === limit + 1) {
         warn('warn', 'Class', s.label + ': ' + s.value + ' can be taken ' + limit + ' times at most.');
       }
-      const needs = (NEEDS[s.list] || {})[s.value];
-      if (needs && !slots.some(function (o) { return o.list === s.list && o.value === needs; })) {
-        warn('warn', 'Class', s.value + ' needs ' + needs + ' first.');
-      }
+      const others = slots.filter(function (o) { return o.key !== s.key; });
+      const needs = lacks(s, s.value, others);
+      if (needs) warn('warn', 'Class', s.value + ' needs ' + needs + ' first.');
       if (!s.option) warn('warn', 'Class', s.label + ': ' + s.value + ' is not on the list for this character.');
-      else if (s.option.lvl && s.classLevel < s.option.lvl) {
-        warn('warn', 'Class', s.value + ' needs ' + s.cls + ' level ' + s.option.lvl + '.');
+      else if (s.option.lvl && s.level < s.option.lvl) {
+        warn('warn', 'Class', s.value + ' needs ' + s.cls + ' level ' + s.option.lvl
+          + ', and it is in the level ' + s.level + ' pick.');
       }
+      /* both halves of a clash see it, so say it once */
+      clashes(ch, s, s.value, others).forEach(function (m) {
+        const flipped = /^Only one kind of totem/.test(m) ? 'Only one kind of totem' : m;
+        if (!said[flipped]) { said[flipped] = true; warn('warn', 'Class', m); }
+      });
     });
 
     /* archetypes */
@@ -2549,16 +2653,79 @@
     return n;
   };
 
-  /* What is missing for a feat, taken or being considered. A Monk bonus feat is missing nothing. */
+  /* What is missing for a feat, taken or being considered. A Monk bonus feat, a Ranger combat
+     style feat and a feat a class ability hands over without prerequisites are missing nothing. */
   E.featPrereqProblems = function (ch, d, f) {
     const problems = E.rawPrereqProblems(ch, d, f);
-    if (!problems.length || !E.monkSlots(ch).first || E.grantedBy(ch, f.name)) return problems;
+    if (!problems.length || E.grantedBy(ch, f.name)) return problems;
     let i = (ch.feats || []).indexOf(f), from = ch;
     if (i < 0) {                                        /* would it get a slot if taken now? */
       i = (ch.feats || []).length;
       from = Object.assign({}, ch, { feats: (ch.feats || []).concat([f]) });
     }
-    return E.monkBonusFeats(from, d)[i] ? [] : problems;
+    if (E.monkSlots(ch).first && E.monkBonusFeats(from, d)[i]) return [];
+    if (E.styleBonusFeats(from, d)[i]) return [];
+    const first = (from.feats || []).map(function (x) { return x.name; }).indexOf(f.name);
+    return first === i && abilityGrants(ch, f.name) ? [] : problems;
+  };
+
+  /* CRB and APG combat styles: the feats open at 2nd level, then those added at 6th. */
+  const STYLE_FEATS = {
+    'Archery': [['Far Shot', 'Point-Blank Shot', 'Precise Shot', 'Rapid Shot'], ['Improved Precise Shot', 'Manyshot']],
+    'Two-Weapon': [['Double Slice', 'Improved Shield Bash', 'Quick Draw', 'Two-Weapon Fighting'],
+      ['Improved Two-Weapon Fighting', 'Two-Weapon Defense']],
+    'Crossbow': [['Deadly Aim', 'Focused Shot', 'Precise Shot', 'Rapid Reload'], ['Crossbow Mastery', 'Improved Precise Shot']],
+    'Mounted Combat': [['Mounted Combat', 'Mounted Archery', 'Ride-By Attack', 'Trick Riding'], ['Mounted Shield', 'Spirited Charge']],
+    'Natural Weapon': [['Aspect of the Beast', 'Improved Natural Weapon', 'Rending Claws', 'Weapon Focus'],
+      ['Eldritch Fangs', 'Vital Strike']],
+    'Two-Handed Weapon': [['Cleave', 'Power Attack', 'Pushing Assault', 'Shield of Swings'], ['Furious Focus', 'Great Cleave']],
+    'Weapon and Shield': [['Improved Shield Bash', 'Shield Focus', 'Shield Slam', 'Two-Weapon Fighting'],
+      ['Saving Shield', 'Shield Master']]
+  };
+  E.STYLE_FEATS = STYLE_FEATS;
+
+  /* Which taken feats (by position) sit in the Ranger's style slots, as monkBonusFeats does. */
+  E.styleBonusFeats = function (ch, d) {
+    const r = E.classLevel(ch, 'Ranger'), out = {};
+    const style = STYLE_FEATS[(ch.choices || {})['Ranger|combatStyle|2|0']];
+    if (r < 2 || !style) return out;
+    const def = E.classDef(ch, 'Ranger');
+    if (!(def.features || []).some(function (x) { return /^Combat Style/.test(x.name); })) return out;
+    const found = [];
+    (ch.feats || []).forEach(function (f, i) {
+      if (E.grantedBy(ch, f.name)) return;
+      const early = style[0].indexOf(f.name) >= 0;
+      if (!early && !(r >= 6 && style[1].indexOf(f.name) >= 0)) return;
+      found.push({ i: i, early: early, unmet: E.rawPrereqProblems(ch, d, f).length > 0 });
+    });
+    found.sort(function (a, b) { return (b.unmet - a.unmet) || (a.early - b.early) || (a.i - b.i); });
+    let first = 1, wide = r >= 6 ? 1 : 0;
+    found.forEach(function (x) {
+      if (x.early && first > 0) { first--; out[x.i] = true; }
+      else if (wide > 0) { wide--; out[x.i] = true; }
+    });
+    return out;
+  };
+
+  /* Revelations, an order and two monk archetypes whose text gives a feat and waives its
+     prerequisites. The player still adds the feat; this only stops it being refused. */
+  const abilityGrants = function (ch, name) {
+    const oracle = E.classLevel(ch, 'Oracle'), monk = E.classLevel(ch, 'Monk');
+    const picked = E.choiceSlots(ch).map(function (s) { return s.value; });
+    const has = function (v) { return picked.indexOf(v) >= 0; };
+    if (has('Weapon Mastery') && name === 'Weapon Focus') return true;
+    if (has('Resiliency') && oracle >= 7 && name === 'Diehard') return true;
+    if (has('Cinder Dance') && oracle >= 5 && name === 'Nimble Moves') return true;
+    if (has('Stone Stability') && oracle >= 5 && name === 'Improved Trip') return true;
+    if (has('Fluid Nature') && oracle >= 5 && name === 'Dodge') return true;
+    if (has('Maneuver Mastery') && oracle >= 7
+        && /^Improved (Bull Rush|Dirty Trick|Disarm|Drag|Grapple|Overrun|Reposition|Steal|Sunder|Trip)$/.test(name)) return true;
+    if (has('Cockatrice') && E.classLevel(ch, 'Cavalier') >= 2 && name === 'Dazzling Display') return true;
+    if (monk && E.archetypesOf(ch, 'Monk').some(function (a) { return /^(Weapon Adept|Zen Archer)$/.test(a.name); })) {
+      if (monk >= 2 && name === 'Weapon Focus') return true;
+      if (monk >= 6 && name === 'Weapon Specialization') return true;
+    }
+    return false;
   };
 
   E.rawPrereqProblems = function (ch, d, f) {

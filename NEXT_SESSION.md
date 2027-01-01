@@ -3,6 +3,10 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **Live build is `184a398194f7`, 2027-01-01:** illegal picks are blocked and the DM may override (top entry
+> of `CHANGES.md`). Deployed (no restart), committed and pushed. Seen on the live page signed out only; a
+> real DM sign-in was not tried. This replaces the build stamps below.
+
 > **Live build is `1181f07a4192`, 2027-01-01:** traits are limited to two (more from Additional Traits or
 > Arduin; the DM may go over), and "PDF sheet" prints a laid-out character sheet (top two entries of
 > `CHANGES.md`). Deployed (no restart), committed and pushed. Both seen on the live page signed out only; the

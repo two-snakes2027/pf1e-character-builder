@@ -4,6 +4,38 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2027-01-01 — Illegal picks are blocked, the DM may override. DEPLOYED `184a398194f7`
+
+Owner: "Block, DM overrides" (this ends "warn, never block" for picks; README reworded).
+
+- `E.choiceProblem`, `E.featBlock`, `E.traitBlock`, `E.companionProblem` (`js/engine.js`) say why a pick
+  is refused. The class-choice, feat, trait and companion pickers grey it out with the reason; the DM
+  can still pick it (`js/ui.js`).
+- Refused: a level-gated pick below its level (now judged by the level of the pick's own slot, not the
+  class's current level), repeats, a missing earlier pick (added: Major Magic, five discoveries, three
+  mercies), Minor/Major Magic without INT 10/11, two kinds of totem, alignment domains, a wizard's own
+  school as opposition, Cinder Dance with the lame curse, feats with unmet prerequisites or already
+  taken, two traits from one list, a companion off the class list. The totem, alignment-domain,
+  mercy, discovery and combat-style rules were written from Claude's knowledge, not checked in a book.
+- So that blocking does not refuse legal feats: Ranger combat style feats, and the feats given by six
+  revelations, the Cockatrice order and the Weapon Adept and Zen Archer monks, no longer need
+  prerequisites.
+- Held picks are never removed; Rules Check flags them.
+- Still warnings only: spells known over the limit and feats over the number earned (the sheet does
+  not yet add bonus spells and gets some bonus feats wrong), alignment against class. The server does
+  not check saved records.
+
+`./test.sh` passes with every mutation caught (new mutation `block`). The 18 new tests all fail on the
+old engine. Tried in a local copy as a player, and as DM by setting the role in the page; a real DM
+sign-in was not tried. Before deploying, compared the 3 characters saved on the server: same warnings
+as under the old rules, and no held pick would be refused. Live page checked signed out.
+Server backup: `/opt/pf1cb/backups/pre-blocking_20270101_211000.tar.gz` (with a copy of the data file).
+
+Undo: copy `backups/pre-blocking_20270101/engine.js` and `ui.js` to `js/`, its `README.md`,
+`levelup_tests.js` and `test.sh` to the root, and remove this entry.
+
+---
+
 ## 2027-01-01 — Traits are limited to two DEPLOYED `1181f07a4192`
 
 Owner: traits should be limited to two, unless a feat or Arduin grants additional.

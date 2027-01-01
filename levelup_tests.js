@@ -1,6 +1,6 @@
 /* Level order, level up / undo, pregame identity, and the generated feat and spell lists.
      node levelup_tests.js                      must pass
-     node levelup_tests.js --mutate=<order|undo|identity|dupes|choices|switches>   must fail */
+     node levelup_tests.js --mutate=<order|undo|identity|dupes|choices|switches|block>   must fail */
 global.window = {};
 ['core', 'classes', 'equipment', 'feats', 'feats_extra', 'spells', 'spells_extra', 'magic_import', 'choices', 'companions']
   .forEach(function (f) { require('./js/data/' + f + '.js'); });
@@ -988,6 +988,150 @@ eq('Dodge still counts', shielded('None', ['Dodge']), [bare[0] + 1, bare[1] + 1,
     return [/Throw Anything/.test(first[0].text), /Stunning Fist/.test(first[0].text),
       /-2/.test(f.filter(function (x) { return x.name === 'Flurry of Blows'; })[0].text)];
   }, [true, false, true]);
+})();
+
+/* ------------------------------------------------------------------ blocking illegal picks */
+['traits', 'archetypes'].forEach(function (f) { require('./js/data/' + f + '.js'); });
+if (MUT === 'block') {                                   /* nothing is ever refused */
+  E.choiceProblem = E.featBlock = E.traitBlock = E.companionProblem = function () { return ''; };
+  E.styleBonusFeats = function () { return {}; };
+}
+(function () {
+  const t = function (label, fn, want) {
+    let got;
+    try { got = fn(); } catch (e) { fails.push(label + '\n     threw ' + e.message); return; }
+    eq(label, got, want);
+  };
+  const who = function (cls, n, over) {
+    const c = fresh([{ cls: cls, n: n }]);
+    ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(function (k) { c.abilities.base[k] = 12; });
+    c.alignment = 'True Neutral';
+    Object.assign(c, over || {});
+    E.syncTrack(c);
+    return c;
+  };
+  /* the reason `name` is refused in the slot at `key`, '' when it is allowed */
+  const why = function (c, key, name) {
+    const slot = E.choiceSlots(c).filter(function (x) { return x.key === key; })[0];
+    return E.choiceProblem(c, slot, name);
+  };
+  const no = function (c, key, name) { return why(c, key, name) !== ''; };
+
+  const rage = function (picks) {
+    const ch2 = {};
+    Object.keys(picks).forEach(function (lv) { ch2['Barbarian|ragePower|' + lv + '|0'] = picks[lv]; });
+    return who('Barbarian', 6, { choices: ch2 });
+  };
+  const R = function (lv) { return 'Barbarian|ragePower|' + lv + '|0'; };
+  t('a level 4 rage power is refused in the 2nd level pick', function () {
+    return [no(rage({}), R(2), 'Renewed Vigor'), no(rage({}), R(4), 'Renewed Vigor')];
+  }, [true, false]);
+  t('a repeat is refused, a repeatable one is not', function () {
+    const c = rage({ 2: 'Animal Fury', 4: 'Energy Resistance' });
+    return [why(c, R(6), 'Animal Fury'), why(c, R(6), 'Energy Resistance'), why(c, R(2), 'Animal Fury')];
+  }, ['Already chosen.', '', '']);
+  t('one kind of totem', function () {
+    const c = rage({ 2: 'Beast Totem, Lesser' });
+    return [no(c, R(4), 'Chaos Totem, Lesser'), no(c, R(2), 'Chaos Totem, Lesser')];
+  }, [true, false]);
+
+  const rogue = function (int, picks) {
+    const c = who('Rogue', 6, { choices: picks || {} });
+    c.abilities.base.int = int;
+    return c;
+  };
+  const T = function (lv) { return 'Rogue|rogueTalent|' + lv + '|0'; };
+  t('Major Magic needs Minor Magic in an earlier pick', function () {
+    const early = {}; early[T(2)] = 'Minor Magic';
+    const late = {}; late[T(6)] = 'Minor Magic';
+    return [no(rogue(12), T(4), 'Major Magic'), no(rogue(12, early), T(4), 'Major Magic'), no(rogue(12, late), T(4), 'Major Magic')];
+  }, [true, false, true]);
+  t('Minor Magic needs INT 10', function () {
+    return [no(rogue(8), T(2), 'Minor Magic'), no(rogue(10), T(2), 'Minor Magic')];
+  }, [true, false]);
+  t('a stink bomb needs smoke bombs', function () {
+    const a = who('Alchemist', 4), b = who('Alchemist', 4, { choices: { 'Alchemist|discovery|2|0': 'Smoke bomb' } });
+    return [no(a, 'Alchemist|discovery|4|0', 'Stink bomb'), no(b, 'Alchemist|discovery|4|0', 'Stink bomb')];
+  }, [true, false]);
+
+  t('alignment domains need the alignment', function () {
+    const le = who('Cleric', 1, { alignment: 'Lawful Evil' }), none = who('Cleric', 1, { alignment: '' });
+    const inq = who('Inquisitor', 1, { alignment: 'Neutral Good' });
+    return [no(le, 'Cleric|domain|1|0', 'Good'), no(le, 'Cleric|domain|1|0', 'Evil'), no(le, 'Cleric|domain|1|0', 'Law'),
+      no(le, 'Cleric|domain|1|0', 'War'), no(none, 'Cleric|domain|1|0', 'Good'), no(inq, 'Inquisitor|domain|1|0', 'Chaos')];
+  }, [true, false, false, false, true, true]);
+  t('a school cannot oppose itself, either way round', function () {
+    const s = who('Wizard', 1, { choices: { 'Wizard|school|1|0': 'Evocation' } });
+    const o = who('Wizard', 1, { choices: { 'Wizard|opposition|1|0': 'Illusion' } });
+    return [no(s, 'Wizard|opposition|1|0', 'Evocation'), no(s, 'Wizard|opposition|1|0', 'Illusion'),
+      no(o, 'Wizard|school|1|0', 'Illusion')];
+  }, [true, false, true]);
+  t('Cinder Dance and the lame curse, either way round', function () {
+    const base = { 'Oracle|mystery|1|0': 'Flame' };
+    const lame = who('Oracle', 1, { choices: Object.assign({ 'Oracle|curse|1|0': 'Lame' }, base) });
+    const dance = who('Oracle', 1, { choices: Object.assign({ 'Oracle|revelation|1|0': 'Cinder Dance' }, base) });
+    return [no(lame, 'Oracle|revelation|1|0', 'Cinder Dance'), no(dance, 'Oracle|curse|1|0', 'Lame')];
+  }, [true, true]);
+
+  const said = function (c, re) {
+    return E.derive(c).warnings.filter(function (w) { return w.where === 'Class' && re.test(w.msg); }).length;
+  };
+  t('a held pick that breaks a rule is flagged once and kept', function () {
+    const wiz = who('Wizard', 1, { choices: { 'Wizard|school|1|0': 'Evocation', 'Wizard|opposition|1|0': 'Evocation' } });
+    const two = rage({ 2: 'Beast Totem, Lesser', 4: 'Chaos Totem, Lesser' });
+    const dom = who('Cleric', 1, { alignment: 'Lawful Evil', choices: { 'Cleric|domain|1|0': 'Good' } });
+    const high = rage({ 2: 'Renewed Vigor' });
+    return [said(wiz, /opposition school/), said(two, /one kind of totem/i), said(dom, /Good domain/),
+      said(high, /Renewed Vigor needs/), high.choices[R(2)]];
+  }, [1, 1, 1, 1, 'Renewed Vigor']);
+
+  const block = function (c, name) { return E.featBlock(c, E.derive(c), name) !== ''; };
+  const F = function (names) { return names.map(function (n) { return { name: n, choice: '' }; }); };
+  t('an unmet or repeated feat is refused, a repeatable one is not', function () {
+    const c = who('Fighter', 1, { feats: F(['Iron Will', 'Weapon Focus']) });
+    return [block(c, 'Great Cleave'), block(c, 'Iron Will'), block(c, 'Weapon Focus'), block(c, 'Toughness')];
+  }, [true, true, false, false]);
+  t('a prerequisite only a person can judge does not refuse', function () {
+    const c = who('Fighter', 7), d = E.derive(c);
+    const hand = D.FEATS.filter(function (f) {
+      const p = E.featPrereqProblems(c, d, { name: f.name, choice: '' });
+      return p.length && p.every(function (x) { return x.indexOf('check by hand') === 0; });
+    });
+    return [hand.length > 0, hand.filter(function (f) { return E.featBlock(c, d, f.name); }).length];
+  }, [true, 0]);
+  const ranger = function (n, style, names) {
+    const c = who('Ranger', n, { choices: style ? { 'Ranger|combatStyle|2|0': style } : {}, feats: F(names || []) });
+    c.abilities.base.dex = 10;
+    return c;
+  };
+  t('a ranger takes style feats without prerequisites', function () {
+    return [block(ranger(2, 'Archery'), 'Rapid Shot'), block(ranger(2, ''), 'Rapid Shot'),
+      block(ranger(2, 'Two-Weapon'), 'Rapid Shot'), block(ranger(2, 'Archery'), 'Manyshot'),
+      block(ranger(6, 'Archery'), 'Manyshot'), block(ranger(2, 'Archery', ['Rapid Shot']), 'Far Shot'),
+      block(ranger(6, 'Archery', ['Rapid Shot']), 'Manyshot')];
+  }, [false, true, true, true, false, true, false]);
+  t('and is not warned about the one taken', function () {
+    return E.derive(ranger(2, 'Archery', ['Rapid Shot'])).warnings.filter(function (w) { return /^Rapid Shot:/.test(w.msg); }).length;
+  }, 0);
+  t('a revelation hands over its feat', function () {
+    const c = who('Oracle', 7, { choices: { 'Oracle|mystery|1|0': 'Battle', 'Oracle|revelation|7|0': 'Resiliency' } });
+    return [block(c, 'Diehard'), block(who('Oracle', 7), 'Diehard')];
+  }, [false, true]);
+  t('so does a zen archer\u2019s 6th level', function () {
+    const c = who('Monk', 6, { archetypes: { Monk: ['Zen Archer'] } });
+    return [block(c, 'Weapon Specialization'), block(who('Monk', 6), 'Weapon Specialization')];
+  }, [false, true]);
+
+  t('one trait from each list', function () {
+    const list = D.TRAITS.filter(function (x) { return x.type === D.TRAITS[0].type; });
+    const other = D.TRAITS.filter(function (x) { return x.type !== D.TRAITS[0].type; })[0];
+    const c = who('Fighter', 1, { traits: [list[0].name] });
+    return [E.traitBlock(c, list[1].name) !== '', E.traitBlock(c, other.name)];
+  }, [true, '']);
+  t('a companion off the class list', function () {
+    const pal = who('Paladin', 5), dru = who('Druid', 1, { choices: { 'Druid|natureBond|1|0': 'Animal companion' } });
+    return [E.companionProblem(pal, 'Ape') !== '', E.companionProblem(pal, 'Horse'), E.companionProblem(dru, 'Ape')];
+  }, [true, '', '']);
 })();
 
 console.log('\nLevel-up tests' + (MUT ? '  [MUTATION: ' + MUT + ']' : ''));

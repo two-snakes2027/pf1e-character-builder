@@ -77,15 +77,25 @@ line, not an omission.
 - **Milestone advancement**, so an XP total below the medium-track threshold is a note, not a
   complaint.
 
-## Warn, never block
+## Illegal picks are blocked; the DM may override
 
-Nothing in the app prevents an illegal choice. Unmet feat prerequisites, over-budget point buy,
-skill ranks past the level cap, non-proficient weapons, alignment/class conflicts, over-guideline
-wealth — all appear in the **Rules Check** panel and none of them stop you. The DM decides.
+A player cannot pick what breaks the rules. The option is greyed out with the reason:
 
-Two consequences worth knowing:
+- class choices (rage powers, talents, hexes, domains and the rest): level, repeats, the pick that
+  must come first, one kind of totem, alignment domains, a wizard's own school as an opposition school
+- feats: unmet prerequisites the sheet can prove, and repeats
+- traits: one from each list, up to the number allowed
+- an animal companion not on the class's list
+- extra languages, skill ranks, and spells the character cannot cast
 
-- A feat you don't qualify for is *marked* in the picker, not hidden.
+The DM, signed in, may pick any of the class choices, feats, companions, traits and languages anyway.
+
+Everything else is flagged in **Rules Check** and stops nothing: spells known over the limit, feats
+over the number earned, point buy, alignment against class, proficiency, wealth. Spells known and
+feat counts stay warnings until bonus spells and bonus feats are worked out by the sheet.
+
+- A blocked pick already on a saved or imported character stays there and is flagged.
+- The block is in the pickers; the server does not check what is saved.
 - A non-proficient weapon's −4 is already inside the attack bonus shown.
 
 ## Importing from Two Snakes
