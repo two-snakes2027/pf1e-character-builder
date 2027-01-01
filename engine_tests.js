@@ -767,7 +767,7 @@ function mk(over) {
   }), []);
   const native = function (c) { return E.nativeLanguage ? E.nativeLanguage(c) : c.nativeLanguage; };
   const warned = function (c) {
-    return E.derive(c).warnings.some(function (w) { return w.where === 'Languages'; });
+    return E.derive(c).warnings.some(function (w) { return /native language/.test(w.msg); });
   };
   const born = mk({ name: 'Born', homeland: 'Cimmeria', languages: ['Cimmerian', 'Stygian'] });
   eq('born in Cimmeria: Cimmerian is native without choosing', [native(born), free(born)], ['Cimmerian', ['Nemedian']]);
@@ -781,6 +781,33 @@ function mk(over) {
   born.nativeLanguage = '';
   eq('and as the native one, not twice', [native(born), free(born)], ['Nemedian', []]);
   eq('no homeland and nothing chosen still asks', warned(mk({ name: 'Nowhere' })), true);
+
+  /* how many extra languages may be learned */
+  const scholar = function (int, over) {
+    const c = mk(Object.assign({ name: 'Scholar', homeland: 'Cimmeria' }, over || {}));
+    c.abilities.base.int = int;
+    return c;
+  };
+  const budget = function (c) {
+    const b = E.languageBudget ? E.languageBudget(c) : {};
+    return [b.total, b.used];
+  };
+  const over = function (c) {
+    return E.derive(c).warnings.filter(function (w) { return /extra languages/.test(w.msg); }).length;
+  };
+  eq('average INT and no Linguistics gives none', budget(scholar(10)), [0, 0]);
+  eq('a low INT takes none away', budget(scholar(7, { skills: { Linguistics: { ranks: 2 } } })), [2, 0]);
+  eq('INT and Linguistics add up', budget(scholar(14, { skills: { Linguistics: { ranks: 3 } } })), [5, 0]);
+  eq('Cosmopolitan gives two', budget(scholar(10, { feats: [{ name: 'Cosmopolitan' }] })), [2, 0]);
+  const rogue = function (ranks) {
+    return scholar(10, { levels: [{ cls: 'Rogue', n: 2 }], skills: { Linguistics: { ranks: ranks } },
+      choices: { 'Rogue|rogueTalent|2|0': 'Guileful Polyglot' } });
+  };
+  eq('Guileful Polyglot gives two, or four with Linguistics', [budget(rogue(0)), budget(rogue(1))], [[2, 0], [5, 0]]);
+  const full = scholar(12, { languages: ['Stygian', '', 'Cimmerian', 'Nemedian'] });
+  eq('blank, native and free ones are not counted', [budget(full), over(full)], [[1, 1], 0]);
+  full.languages.push('Pictish');
+  eq('one past the allowance is pointed out, not removed', [budget(full), over(full), full.languages.length], [[1, 2], 1, 5]);
 })();
 
 /* ============================================================ CLASS SKILLS */

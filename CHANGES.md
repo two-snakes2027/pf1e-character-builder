@@ -4,6 +4,46 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2027-01-01 — Extra languages are counted and limited DEPLOYED `930649bce877`
+
+Owner: the number of languages a character can select was not tracked or limited.
+
+- `E.languageBudget` (`js/engine.js`): INT modifier (if positive) + Linguistics ranks, +2 for the
+  Cosmopolitan feat, +2 for the rogue talent Guileful Polyglot (+4 with a rank in Linguistics). Native,
+  Nemedian, homeland and Druidic stay free.
+- The box shows "Extra languages: N of M chosen (...)". "+ Language" refuses past M; the DM may go over.
+- A character already over keeps them all; the count and Rules Check say it is over (`js/ui.js`).
+- One old test sample had a language its INT did not allow; that test now looks only for the
+  native-language warning.
+
+Engine 353, the other suites pass, all mutations caught. New tests against the old engine: 7 fail.
+Checked in a local browser with a level 3 Fighter, not signed in. Print not tried.
+
+Undo: copy the files in `backups/pre-langlimit_20270101/` back over the originals.
+
+Deployed 2027-01-01 with the entry below: no restart. Served files match the repo. Server backups:
+`backups/pre-skills-langlimit_20270101.tar.gz` and `backups/pf1cb_data_pre-skills-langlimit_20270101.json`.
+
+---
+
+## 2027-01-01 — Trained-only skills no longer look locked DEPLOYED `930649bce877`
+
+Owner asked why trained skills were not open for ranks. They were: `.muted-row` faded the whole row of a
+trained-only skill with no ranks, rank and misc boxes included, so the boxes looked disabled.
+
+- Now only the name and the total are greyed (`css/styles.css`), and the note under the table says so
+  (`character_builder.html`).
+
+All suites pass and every mutation is caught; no suite covers styling. Checked by eye and computed colour
+in a local browser, dark theme, not signed in. Light theme and print not looked at.
+
+Undo: copy the files in `backups/pre-mutedskills_20270101/` back over the originals.
+
+Deployed 2027-01-01 with the entry above: no restart. Served files match the repo. Server backups:
+`backups/pre-skills-langlimit_20270101.tar.gz` and `backups/pf1cb_data_pre-skills-langlimit_20270101.json`.
+
+---
+
 ## 2027-01-01 — Acheronian, Atlantean and Lemurian DEPLOYED `5ec6f12896c4`
 
 Owner: let players select Acheronian, Atlantean, Pictish and Lemurian, all but Pictish no longer spoken.

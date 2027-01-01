@@ -302,7 +302,9 @@ table.grid input[type="number"], table.grid input[type="text"] {
 table.grid input[type="number"] { width: 58px; text-align: right; font-family: var(--mono); }
 .rowmark { color: var(--gold); font-weight: 700; }
 .dim { color: var(--ink-faint); }
-.muted-row td { opacity: .5; }
+/* A trained-only skill with no ranks. Only its name and total are greyed: greying the whole row
+   made the rank boxes look locked when they are the way out of it. */
+table.grid tr.muted-row td:nth-child(2), table.grid tr.muted-row td.tot { color: var(--ink-faint); }
 
 /* ------------------------------------------------------------------ warnings */
 .warnbar { margin: 0 0 14px; }

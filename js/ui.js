@@ -1548,7 +1548,15 @@
       CH.traits = CH.traits || []; CH.traits.push(''); recompute();
     };
     $('btnAddLanguage').onclick = function () {
-      CH.languages = CH.languages || []; CH.languages.push(''); recompute();
+      CH.languages = CH.languages || [];
+      /* Blank rows count here, so a row cannot be added past the allowance. The DM may go over. */
+      const allowed = E.languageBudget(CH).total;
+      if (CH.languages.length >= allowed && !isDM()) {
+        toast(!allowed ? 'No extra languages to choose: they come from INT above 11 or ranks in Linguistics.'
+          : 'You have no more extra languages to choose (' + allowed + ' in all).', 'warn', 4000);
+        return;
+      }
+      CH.languages.push(''); recompute();
     };
     $('btnAddSpell').onclick = function () { toggleSpellPicker(); };
   }
@@ -2210,6 +2218,13 @@
     E.classLanguages(CH).forEach(function (l) {
       lh.appendChild(el('div', 'row', l.name + ' (' + l.from + ')'));
     });
+    const tongues = E.languageBudget(CH);
+    const from = tongues.from.map(function (f) { return f.label + ' ' + f.n; }).join(', ');
+    const count = el('div', 'tiny dim no-print', 'Extra languages: ' + tongues.used + ' of ' + tongues.total
+      + ' chosen' + (from ? ' (' + from + ')' : ' (from INT above 11 or ranks in Linguistics)')
+      + (tongues.left < 0 ? ' — ' + (-tongues.left) + ' over' : ''));
+    if (tongues.left < 0) count.style.color = 'var(--warn)';
+    lh.appendChild(count);
     const empty = $('traitEmpty');
     if (empty) empty.hidden = !!native || (free.length + CH.traits.length + CH.languages.length) > 0;
   }

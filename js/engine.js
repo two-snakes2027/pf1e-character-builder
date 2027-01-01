@@ -736,6 +736,22 @@
     });
   };
 
+  /* How many languages may be learned on top of the native, free and class ones: one per point of
+     INT modifier and per rank in Linguistics (CRB), two for Cosmopolitan, and two or four for the
+     rogue talent Guileful Polyglot (APG). `used` counts the rows that name a language. */
+  E.languageBudget = function (ch) {
+    const from = [], add = function (label, n) { if (n > 0) from.push({ label: label, n: n }); };
+    const ranks = Number(((ch.skills || {}).Linguistics || {}).ranks) || 0;
+    add('INT', E.abilityMods(ch).int);
+    add('Linguistics', ranks);
+    add('Cosmopolitan', E.hasFeat(ch, 'Cosmopolitan') ? 2 : 0);
+    const polyglot = E.choiceSlots(ch).some(function (s) { return s.value === 'Guileful Polyglot'; });
+    add('Guileful Polyglot', polyglot ? (ranks ? 4 : 2) : 0);
+    const total = from.reduce(function (s, f) { return s + f.n; }, 0);
+    const used = E.cleanLanguages(ch).filter(function (l) { return String(l || '').trim(); }).length;
+    return { total: total, used: used, left: total - used, from: from };
+  };
+
   /* Languages a class teaches, on top of the ones picked. */
   E.classLanguages = function (ch) {
     return E.classLevel(ch, 'Druid') ? [{ name: 'Druidic', from: 'Druid' }] : [];
@@ -2210,6 +2226,10 @@
 
     if (!ch.name) warn('info', 'Identity', 'The character has no name yet.');
     if (!E.nativeLanguage(ch)) warn('warn', 'Languages', 'No homeland or native language chosen yet.');
+    const tongues = E.languageBudget(ch);
+    if (tongues.left < 0) {
+      warn('warn', 'Languages', tongues.used + ' extra languages chosen, ' + tongues.total + ' allowed.');
+    }
     if (lvl === 0) { warn('warn', 'Class', 'No class levels taken — every derived number below is for a 0-level character.'); }
     if (lvl > 7) warn('warn', 'Class', 'Character level ' + lvl + ' is past the Riddle of Steel ceiling of 7. The tables here stop at 7.');
 

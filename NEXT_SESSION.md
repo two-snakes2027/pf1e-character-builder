@@ -3,6 +3,11 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **Live build is `930649bce877`, 2027-01-01:** extra languages are counted and limited (INT, Linguistics,
+> Cosmopolitan, Guileful Polyglot; the DM may go over), and a trained-only skill with no ranks greys only its
+> name and total (top two entries of `CHANGES.md`). Deployed (no restart), committed and pushed. Not tried
+> signed in or in print. This replaces the build stamps below.
+
 > **Live build is `5ec6f12896c4`, 2027-01-01:** Acheronian, Atlantean and Lemurian can be learned, marked "no
 > longer spoken" and not offered as native; Howard is the authority on spelling (top entry of `CHANGES.md`).
 > Deployed (no restart) and committed. Not tried signed in or in print. This replaces the build stamps below.
