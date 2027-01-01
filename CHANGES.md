@@ -16,8 +16,8 @@ Owner: traits should be limited to two, unless a feat or Arduin grants additiona
   it is over (`js/ui.js`).
 
 Engine 361, `./test.sh` passes with every mutation caught. The 8 new tests all fail on the old engine.
-Tried in a local copy, signed out; the DM's override was not tried. Live characters were not checked
-for how many are already over.
+Tried in a local copy, signed out; the DM's override was not tried. After deploying, checked the 3 saved
+characters on the server: none is over the limit.
 Server backup: `/opt/pf1cb/backups/pre-traitlimit_20270101_203211.tar.gz` (with a copy of the data file).
 
 Undo: copy the files in `backups/pre-traitlimit_20270101/` back over `js/engine.js`, `js/ui.js` and
