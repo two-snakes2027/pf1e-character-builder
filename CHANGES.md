@@ -4,7 +4,7 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
-## 2027-01-01 — Daily uses can be ticked off and reset. NOT DEPLOYED, NOT COMMITTED
+## 2027-01-01 — Daily uses can be ticked off and reset. DEPLOYED `829b10668ecb`
 
 Item 2 of `STILL_TO_DO.md`.
 
@@ -32,8 +32,12 @@ failed. `./test.sh` passes with every mutation caught. Seen in a browser served 
 reload, New day, the PDF sheet's boxes (as HTML, not the print dialog) and phone width. Not tried signed in,
 so Save to the server and a second device are untried.
 
+Deployed 2027-01-01 (commit `096fc60`): `styles.css`, `engine.js`, `sheet.js`, `storage.js`, `ui.js`, no
+restart. The server matched the previous commit first, and the served files match the repo after. On the
+live page, signed out, a test Bard got its counters from the served code; nothing was ticked there.
+
 Undo: copy `backups/*_pre-20270101_dailyuses` back over the originals (drop the suffix) and delete
-`uses_tests.js`.
+`uses_tests.js`, or revert `096fc60`. On the server: `/opt/pf1cb/backups/pre-dailyuses_20270101.tar.gz`.
 
 ---
 

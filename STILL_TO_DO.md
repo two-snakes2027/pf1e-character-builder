@@ -14,7 +14,7 @@
 ## First: things several party members share
 1. ~~Check the Barbarian, Fighter and Monk tables against a source.~~ Done 2027-01-01 (two sources,
    no wrong numbers; three text fixes).
-2. ~~Daily uses that can be ticked off.~~ Built 2027-01-01, **not yet committed or deployed**. Archetype
+2. ~~Daily uses that can be ticked off.~~ Done 2027-01-01, deployed. Archetype
    daily abilities and the mutagen have no counter.
 3. **Powers by level,** with uses per day and save DC: Druid domains, Sorcerer bloodline.
 
