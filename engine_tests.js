@@ -810,6 +810,32 @@ function mk(over) {
   eq('one past the allowance is pointed out, not removed', [budget(full), over(full), full.languages.length], [[1, 2], 1, 5]);
 })();
 
+/* ============================================================ TRAIT LIMIT */
+(function () {
+  const who = function (over) { return mk(Object.assign({ name: 'Picker' }, over || {})); };
+  const budget = function (c) {
+    const b = E.traitBudget ? E.traitBudget(c) : {};
+    return [b.total, b.used];
+  };
+  const over = function (c) {
+    return E.derive(c).warnings.filter(function (w) { return /traits chosen/.test(w.msg); }).length;
+  };
+  const extra = { feats: [{ name: 'Additional Traits' }] };
+  const paranoid = { title: 'Paranoid', text: 'You can no longer be suprised and gain the Alert combat trait. -2 Cha' };
+  const granting = function (a) { return budget(who({ arduin: a }))[0]; };
+  eq('two to begin with', budget(who()), [2, 0]);
+  eq('Additional Traits gives two more', budget(who(extra)), [4, 0]);
+  eq('an Arduin result that says it gains a trait gives one', granting(paranoid), 3);
+  eq('a number typed for it wins over the text',
+    [granting(Object.assign({ traits: 0 }, paranoid)), granting({ title: 'Gifted', text: 'Odd.', traits: 2 })], [2, 4]);
+  eq('a result that only mentions a trait gives none', granting({ title: 'X', text: 'Your worst trait shows.' }), 2);
+  eq('feat and Arduin add up', budget(who(Object.assign({ arduin: paranoid }, extra)))[0], 5);
+  const full = who({ traits: ['Reactionary', 'Friend of Ghost', ''] });
+  eq('a blank row is not counted, a typed one is', [budget(full), over(full)], [[2, 2], 0]);
+  full.traits.push('Highlander');
+  eq('one past the allowance is pointed out, not removed', [budget(full), over(full), full.traits.length], [[2, 3], 1, 4]);
+})();
+
 /* ============================================================ CLASS SKILLS */
 (function () {
   const make = function (cls, over) {

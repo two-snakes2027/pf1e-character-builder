@@ -752,6 +752,25 @@
     return { total: total, used: used, left: total - used, from: from };
   };
 
+  /* Extra traits the Arduin result hands out. The number typed in its dialog wins; where none was
+     ever set, a result whose text says a trait is gained counts one (the Mage chart's Paranoid). */
+  E.arduinTraits = function (a) {
+    if (!a) return 0;
+    if (typeof a.traits === 'number') return Math.max(0, Math.floor(a.traits) || 0);
+    return /\bgains?\b[^.]*\btraits?\b/i.test(a.text || '') ? 1 : 0;
+  };
+
+  /* How many traits a character may have: two, two more for the Additional Traits feat, and
+     whatever Arduin grants. `used` counts the rows that name a trait, the DM's own included. */
+  E.traitBudget = function (ch) {
+    const from = [], add = function (label, n) { if (n > 0) from.push({ label: label, n: n }); };
+    add('Additional Traits', E.hasFeat(ch, 'Additional Traits') ? 2 : 0);
+    add('Arduin', E.arduinTraits(ch.arduin));
+    const total = from.reduce(function (s, f) { return s + f.n; }, 2);
+    const used = (ch.traits || []).filter(function (t) { return String(t || '').trim(); }).length;
+    return { total: total, used: used, left: total - used, from: from };
+  };
+
   /* Languages a class teaches, on top of the ones picked. */
   E.classLanguages = function (ch) {
     return E.classLevel(ch, 'Druid') ? [{ name: 'Druidic', from: 'Druid' }] : [];
@@ -2435,6 +2454,11 @@
     }
 
     ((d.companion && d.companion.warnings) || []).forEach(function (w) { warn('warn', 'Companion', w); });
+
+    const picks = E.traitBudget(ch);
+    if (picks.left < 0) {
+      warn('warn', 'Traits', picks.used + ' traits chosen, ' + picks.total + ' allowed.');
+    }
 
     /* Traits: the book allows one from each list. */
     const byList = {};

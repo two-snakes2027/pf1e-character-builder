@@ -3,6 +3,11 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **Live build is `1181f07a4192`, 2027-01-01:** traits are limited to two (more from Additional Traits or
+> Arduin; the DM may go over), and "PDF sheet" prints a laid-out character sheet (top two entries of
+> `CHANGES.md`). Deployed (no restart), committed and pushed. Both seen on the live page signed out only; the
+> DM override and the live print dialog were not tried. This replaces the build stamps below.
+
 > **Live build is `930649bce877`, 2027-01-01:** extra languages are counted and limited (INT, Linguistics,
 > Cosmopolitan, Guileful Polyglot; the DM may go over), and a trained-only skill with no ranks greys only its
 > name and total (top two entries of `CHANGES.md`). Deployed (no restart), committed and pushed. Not tried

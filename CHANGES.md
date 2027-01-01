@@ -4,6 +4,51 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2027-01-01 — Traits are limited to two DEPLOYED `1181f07a4192`
+
+Owner: traits should be limited to two, unless a feat or Arduin grants additional.
+
+- `E.traitBudget` (`js/engine.js`): 2, +2 for the Additional Traits feat, + whatever Arduin grants.
+- "Set / roll" (Arduin) has a new "Extra traits" box. Left empty, a result whose text says a trait is
+  gained counts one (the Mage chart's Paranoid); a typed number, 0 included, wins.
+- The box shows "Traits: N of M chosen". "+ Trait" and "+ Custom trait" refuse past M; the DM may go
+  over. Custom traits count. A character already over keeps them all; the count and Rules Check say
+  it is over (`js/ui.js`).
+
+Engine 361, `./test.sh` passes with every mutation caught. The 8 new tests all fail on the old engine.
+Tried in a local copy, signed out; the DM's override was not tried. Live characters were not checked
+for how many are already over.
+Server backup: `/opt/pf1cb/backups/pre-traitlimit_20270101_203211.tar.gz` (with a copy of the data file).
+
+Undo: copy the files in `backups/pre-traitlimit_20270101/` back over `js/engine.js`, `js/ui.js` and
+`engine_tests.js` (this keeps the PDF sheet work), and remove this entry.
+
+---
+
+## 2027-01-01 — A printable character sheet, saved as a PDF DEPLOYED `94ecb4a4e97d`
+
+Owner: save or export the character as a PDF character sheet.
+
+- "Print" is now "PDF sheet". It opens the print dialog on a laid-out sheet (`js/sheet.js`,
+  `css/sheet.css`) instead of the app's own screen; choosing "Save as PDF" there makes the file, named
+  "<name> - character sheet". The browser's own Print command gives the same sheet.
+- Page 1: numbers, attacks, skills, daily resources, traits, languages. Then feats, class features,
+  companion, spells (prepared slots with boxes to tick), coin, items and notes.
+- A mystery item prints only its look and discovered effects, never the DM's truth or hidden effects.
+- No library added. The old app print rules in `styles.css` are unused now and were left in place.
+
+New suite `sheet_tests.js` (26), in `test.sh` with a mutation that leaks the secrets and must fail.
+Deployed without the trait limit above. Server backup:
+`/opt/pf1cb/backups/pre-pdfsheet_20270101_203058.tar.gz` (with a copy of the data file).
+
+All suites pass. A made-up Druid 4 / Fighter 1 printed to PDF from headless Chrome: 3 pages, checked by
+eye. Not tried: Safari, a phone, the real print dialog, A4 paper, a signed-in character.
+
+Undo: copy the files in `backups/pre-pdfsheet_20270101/` back over the originals, and delete
+`js/sheet.js`, `css/sheet.css` and `sheet_tests.js`.
+
+---
+
 ## 2027-01-01 — Extra languages are counted and limited DEPLOYED `930649bce877`
 
 Owner: the number of languages a character can select was not tracked or limited.

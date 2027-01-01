@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="icon" href="riddle-banner.png">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/sheet.css">
 </head>
 <body>
 
@@ -33,7 +34,7 @@
     <button class="btn" id="btnPick" hidden>☆ Riddle character</button>
     <button class="btn" id="btnExport">Export</button>
     <button class="btn" id="btnLoad">Load file</button>
-    <button class="btn" id="btnPrint">Print</button>
+    <button class="btn" id="btnPrint" title="Print the character sheet, or save it as a PDF">PDF sheet</button>
     <button class="btn" id="btnTheme" title="Toggle light/dark">◐</button>
     <button class="btn danger" id="btnDelete">Delete</button>
   </div>
@@ -368,6 +369,7 @@
 <p class="tiny no-print" style="text-align:center">Some rules text is Open Game Content. <a href="js/data/ogl.html" target="_blank" rel="noopener">Open Game License</a></p>
 
 <div id="modalHost"></div>
+<div id="sheet"></div>
 
 <script src="js/data/core.js"></script>
 <script src="js/data/classes.js"></script>
@@ -387,6 +389,7 @@
 <script src="js/staleguard.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/import_twosnakes.js"></script>
+<script src="js/sheet.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

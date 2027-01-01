@@ -7,6 +7,7 @@ echo "=== server ==="; node server_tests.js
 echo "=== class tables ==="; node class_table_tests.js
 echo "=== local drafts ==="; node storage_tests.js
 echo "=== level up ==="; node levelup_tests.js
+echo "=== sheet ==="; node sheet_tests.js
 echo
 echo "=== mutation checks (each MUST fail) ==="
 for m in bab save mod crit skillrank hp ac bonusspells pointbuy nooverride noarchetype; do
@@ -33,6 +34,11 @@ for m in order undo identity dupes choices switches; do
   if node levelup_tests.js --mutate="$m" >/dev/null 2>&1; then
     echo "  !! level up --mutate=$m PASSED — that rule is not covered"; exit 1
   else echo "  ok level up --mutate=$m fails as it should"; fi
+done
+for m in leak; do
+  if node sheet_tests.js --mutate="$m" >/dev/null 2>&1; then
+    echo "  !! sheet --mutate=$m PASSED — that secrecy rule is not covered"; exit 1
+  else echo "  ok sheet --mutate=$m fails as it should"; fi
 done
 echo
 echo "All suites pass and every mutation is caught."

@@ -196,6 +196,19 @@
     };
     $('btnExport').onclick = function () { S.download(CH); };
     $('btnPrint').onclick = function () { window.print(); };
+    /* Hung on the print events, not the button, so the browser's own Print command gives the
+       same sheet. The title is the file name the print dialog offers. */
+    let appTitle = null;
+    window.addEventListener('beforeprint', function () {
+      $('sheet').innerHTML = PF.SHEET.html(CH, E.derive(CH),
+        { mysteries: myData() ? myData().items : [], claimed: claimedRows() });
+      if (appTitle === null) appTitle = document.title;
+      document.title = PF.SHEET.fileName(CH);
+    });
+    window.addEventListener('afterprint', function () {
+      if (appTitle !== null) document.title = appTitle;
+      appTitle = null;
+    });
     $('btnDelete').onclick = function () {
       confirmModal('Delete this character?',
         'This removes "' + (CH.name || 'the unnamed character') + '" from this browser. '
@@ -1543,8 +1556,12 @@
       CH.specials.push({ name: 'New ability', text: '' }); recompute();
     };
     $('btnArduin').onclick = openArduin;
-    $('btnAddTrait').onclick = function () { toggleTraitPicker(); };
+    $('btnAddTrait').onclick = function () {
+      if ($('traitPicker').hidden && traitsFull()) return;
+      toggleTraitPicker();
+    };
     $('btnCustomTrait').onclick = function () {
+      if (traitsFull()) return;
       CH.traits = CH.traits || []; CH.traits.push(''); recompute();
     };
     $('btnAddLanguage').onclick = function () {
@@ -1559,6 +1576,15 @@
       CH.languages.push(''); recompute();
     };
     $('btnAddSpell').onclick = function () { toggleSpellPicker(); };
+  }
+
+  /* True, and says why, when no more traits may be added. Blank rows count, so a row cannot be
+     added past the allowance. The DM may go over. */
+  function traitsFull() {
+    const allowed = E.traitBudget(CH).total;
+    if ((CH.traits || []).length < allowed || isDM()) return false;
+    toast('You have no more traits to choose (' + allowed + ' in all).', 'warn', 4000);
+    return true;
   }
 
   /* At the top of the Spells card: per class and spell level, what can be chosen and what is open. */
@@ -2160,12 +2186,22 @@
     const th = $('traitList'), lh = $('languageList');
     if (!th || !lh) return;
     th.innerHTML = ''; lh.innerHTML = '';
+    /* Redrawn in place while a trait of one's own is typed, which does not redraw the box. */
+    const tally = el('div', 'tiny dim no-print');
+    const retally = function () {
+      const picks = E.traitBudget(CH);
+      const more = picks.from.map(function (f) { return f.label + ' +' + f.n; }).join(', ');
+      tally.textContent = 'Traits: ' + picks.used + ' of ' + picks.total + ' chosen'
+        + (more ? ' (2, ' + more + ')' : '')
+        + (picks.left < 0 ? ' — ' + (-picks.left) + ' over' : '');
+      tally.style.color = picks.left < 0 ? 'var(--warn)' : '';
+    };
     const rowFor = function (arr, i, host, placeholder) {
       const row = el('div', 'row');
       const inp = document.createElement('input');
       inp.type = 'text'; inp.value = arr[i]; inp.placeholder = placeholder;
       inp.style.flex = '1';
-      inp.oninput = function () { arr[i] = inp.value; persist(); };
+      inp.oninput = function () { arr[i] = inp.value; persist(); if (arr === CH.traits) retally(); };
       const x = el('button', 'btn sm no-print', '×');
       x.onclick = function () { arr.splice(i, 1); recompute(); };
       row.appendChild(inp); row.appendChild(x);
@@ -2187,6 +2223,8 @@
       item.appendChild(el('div', 'tiny dim', def.text));
       th.appendChild(item);
     });
+    retally();
+    th.appendChild(tally);
     /* With nothing chosen in the box, it says what the homeland gives. */
     const native = E.nativeLanguage(CH), home = E.homelandLanguage(CH);
     $('fNative').options[0].text = home ? home + ' (homeland)' : '— choose —';
@@ -2849,6 +2887,7 @@
       };
     }).sort(function (a, b) { return a._taken - b._taken; });
     buildPicker('traitPicker', items, function (name) {
+      if (traitsFull()) return;                 /* a custom row may have filled it while open */
       CH.traits = CH.traits || [];
       CH.traits.push(name);
       recompute();
@@ -3210,16 +3249,27 @@
         'Only clean flat numbers go here (str, dex, con, int, wis, cha). Anything conditional '
         + 'stays in the text for the DM to adjudicate.'));
 
+      /* Left empty, the count is read from the text (E.arduinTraits), so nothing is stored. */
+      const nF = el('div', 'field'); nF.style.marginTop = '10px';
+      nF.appendChild(el('label', '', 'Extra traits'));
+      const n = document.createElement('input'); n.type = 'number'; n.min = 0;
+      n.value = typeof a.traits === 'number' ? a.traits : '';
+      const hint = function () { n.placeholder = String(E.arduinTraits({ text: x.value })); };
+      x.oninput = hint; hint();
+      nF.appendChild(n); body.appendChild(nF);
+
       body._collect = function () {
         const mods = {};
         m.value.split(',').forEach(function (part) {
           const mm = /^\s*(str|dex|con|int|wis|cha)\s*([+-]?\d+)\s*$/i.exec(part);
           if (mm) mods[mm[1].toLowerCase()] = Number(mm[2]);
         });
-        return {
+        const out = {
           title: t.value.trim(), text: x.value.trim(),
           roll: r.value ? Number(r.value) : null, chartKey: c.value, mods: mods
         };
+        if (n.value !== '') out.traits = Number(n.value);
+        return out;
       };
       body._clear = function () { CH.arduin = null; };
     }, [
