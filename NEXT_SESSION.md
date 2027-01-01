@@ -3,6 +3,22 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **HANDOFF 2027-01-01: build for the Riddle of Steel party. Start here.**
+> - **The list:** `STILL_TO_DO.md`, ordered for the party (Barbarian, Fighter, Alchemist, Bard, Sorcerer,
+>   two Druids, Monk or Bard, Barbarian or Ranger). Other classes are deferred.
+> - **Next:** item 1 there. Check the Barbarian, Fighter and Monk tables in `js/data/classes.js`
+>   (levels 1-7: BAB, saves, hit die, skill ranks, proficiencies, class skills, features by level)
+>   against a published source, fix, pin in `class_table_tests.js`, run `./test.sh`. Then daily-use
+>   counters that can be ticked off, then powers by level.
+> - **State:** live build `8fd2e1895611` (commit `8b69371`); 27 app files compared with the server, all
+>   matched. The list and this handoff are committed (docs only). Do not deploy or commit without being asked.
+> - **Deploy:** not the `rsync` written below; see "Deploying" further down (back up, then tar over ssh,
+>   restart `pf1cb` only if `server.js` changed).
+> - **Open for the owner:** the ban on Identify, Invisibility and Fly clashes with some bloodline bonus
+>   spells (ruling needed before bonus spells). Which of Bill, Jeff and Stef plays which class is not
+>   recorded. The new power text and the DM override have not been tried signed in.
+> - Ask before downloading the PSRD-Data rules databases again.
+
 > **Live build is `8fd2e1895611`, 2027-01-01:** class powers and bloodlines read in full (top entry of
 > `CHANGES.md`). Deployed (no restart) and committed. Checked on the live page signed out only; signed-in use
 > was not tried. This replaces the build stamps below.
