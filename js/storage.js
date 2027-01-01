@@ -189,6 +189,7 @@
     });
     if (!out.skills || typeof out.skills !== 'object') out.skills = {};
     if (!out.choices || typeof out.choices !== 'object') out.choices = {};
+    if (!out.used || typeof out.used !== 'object' || Array.isArray(out.used)) out.used = {};
     if (!out.classSkillPicks || typeof out.classSkillPicks !== 'object') out.classSkillPicks = {};
     if (!out.archetypes || typeof out.archetypes !== 'object') out.archetypes = {};
     if (!out.archetypePicks || typeof out.archetypePicks !== 'object') out.archetypePicks = {};

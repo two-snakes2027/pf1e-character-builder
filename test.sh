@@ -9,6 +9,7 @@ echo "=== local drafts ==="; node storage_tests.js
 echo "=== level up ==="; node levelup_tests.js
 echo "=== sheet ==="; node sheet_tests.js
 echo "=== rules text ==="; node text_tests.js
+echo "=== daily uses ==="; node uses_tests.js
 echo
 echo "=== mutation checks (each MUST fail) ==="
 for m in bab save mod crit skillrank hp ac bonusspells pointbuy nooverride noarchetype; do
@@ -40,6 +41,11 @@ for m in leak; do
   if node sheet_tests.js --mutate="$m" >/dev/null 2>&1; then
     echo "  !! sheet --mutate=$m PASSED — that secrecy rule is not covered"; exit 1
   else echo "  ok sheet --mutate=$m fails as it should"; fi
+done
+for m in keep over nopowers; do
+  if node uses_tests.js --mutate="$m" >/dev/null 2>&1; then
+    echo "  !! uses --mutate=$m PASSED — that daily-use rule is not covered"; exit 1
+  else echo "  ok uses --mutate=$m fails as it should"; fi
 done
 for m in cut flat; do
   if node text_tests.js --mutate="$m" >/dev/null 2>&1; then

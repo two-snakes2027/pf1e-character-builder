@@ -4,6 +4,39 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2027-01-01 — Daily uses can be ticked off and reset. NOT DEPLOYED, NOT COMMITTED
+
+Item 2 of `STILL_TO_DO.md`.
+
+- "In Play" has a row of boxes under each of: rage rounds, bardic performance, bombs, wild shape, ki,
+  Stunning Fist, and each domain or bloodline power with a daily limit up to level 7. Each row shows how
+  many are left and has a Reset.
+- A spontaneous caster (Bard, Sorcerer) has a row for each spell level in the Casting card.
+- "New day" restores everything, the prepared-spell cast ticks included. It replaces "New day: clear the
+  cast ticks".
+- Bardic performance now has a total: 4 + CHA modifier, +2 per level after 1st, +6 per Extra Performance.
+- The PDF sheet lists performance and the powers, and prints used boxes crossed (☒).
+- What is spent is `ch.used` on the character, so the local draft keeps it through a reload. Like any
+  edit it reaches the server only on Save.
+- The power list is a table in `engine.js` (`DOMAIN_POWERS`, `BLOODLINE_POWERS`), taken from the texts in
+  `choices.js`. `uses_tests.js` checks every bloodline and domain with a daily power has one (Sun's comes
+  at 8th).
+- Rage, performance, wild shape, bomb, ki and Stunning Fist formulas were checked on aonprd.com.
+
+No counter: daily abilities that come from an archetype (ranger tricks and shapeshifting, shaman totem
+transformation, drunken ki and the like), and the mutagen. Arcane Bond shows for every Arcane sorcerer,
+although a familiar has no such use: the sheet does not yet ask which bond.
+
+New `uses_tests.js` (39 checks, mutations `keep`, `over`, `nopowers`); before the change 34 of them
+failed. `./test.sh` passes with every mutation caught. Seen in a browser served as static files: ticking,
+reload, New day, the PDF sheet's boxes (as HTML, not the print dialog) and phone width. Not tried signed in,
+so Save to the server and a second device are untried.
+
+Undo: copy `backups/*_pre-20270101_dailyuses` back over the originals (drop the suffix) and delete
+`uses_tests.js`.
+
+---
+
 ## 2027-01-01 — Barbarian, Fighter and Monk tables checked and pinned. DEPLOYED `e09fe1a0df4c`
 
 Item 1 of `STILL_TO_DO.md`. A 2026-12-23 session had already compared these with aonprd.com (entry of

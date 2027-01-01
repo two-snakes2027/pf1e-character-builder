@@ -40,6 +40,7 @@
       specials: [],                     /* [{name, text}] free-form class/other abilities */
       active: {},                       /* what is switched on: {rage, mutagen:'str'|'dex'|'con', powerAttack, form} */
       forms: {},                        /* wild shape: by form key, {speed, other, attacks:[{name,dmg,count,secondary}]} */
+      used: {},                         /* daily uses spent since the last new day, by pool key (E.pools) */
       companion: null,                  /* {type, name, abil, alt, feats:[], ranks:{}, acMisc, hpMax, hp, tricks} */
       arduin: null,                     /* {title, text, roll, chartKey, mods:{}} */
       traits: [],
@@ -350,12 +351,67 @@
     return (ch.feats || []).filter(function (f) { return f.name === name; }).length;
   };
 
+  /* Domain and bloodline powers with a daily limit, up to level 7, read from their texts in
+     js/data/choices.js: [name, count, unit, level it starts]. A count of 'mod' is 3 + the ability
+     modifier (Wisdom for a domain, Charisma for a bloodline), 'lv' the class level, 'lv3' 3 + the
+     class level; a number or a function of the level is itself. */
+  const one = function (name) { return [name, 'mod', 'uses']; };
+  const DOMAIN_POWERS = {
+    Air: [one('Lightning Arc')], Animal: [['Speak with Animals', 'lv3', 'rounds']],
+    Artifice: [one('Artificer\'s Touch')], Chaos: [one('Touch of Chaos')], Charm: [one('Dazing Touch')],
+    Community: [one('Calming Touch')], Darkness: [one('Touch of Darkness')], Death: [one('Bleeding Touch')],
+    Destruction: [one('Destructive Smite')], Earth: [one('Acid Dart')], Evil: [one('Touch of Evil')],
+    Fire: [one('Fire Bolt')], Glory: [one('Touch of Glory')], Good: [one('Touch of Good')],
+    Healing: [one('Rebuke Death')], Knowledge: [['Remote Viewing', 'lv', 'rounds', 6]],
+    Law: [one('Touch of Law')], Liberation: [['Liberation', 'lv', 'rounds']],
+    Luck: [one('Bit of Luck'), ['Good Fortune', 1, 'uses', 6]], Madness: [one('Vision of Madness')],
+    Magic: [one('Hand of the Acolyte')], Nobility: [one('Inspiring Word')],
+    Plant: [['Wooden Fist', 'mod', 'rounds'], ['Bramble Armor', 'lv', 'rounds', 6]],
+    Protection: [one('Resistant Touch')], Repose: [one('Gentle Rest')], Rune: [one('Blast Rune')],
+    Strength: [one('Strength Surge')], Travel: [one('Agile Feet')], Trickery: [one('Copycat')],
+    War: [one('Battle Rage')], Water: [one('Icicle')], Weather: [one('Storm Burst')]
+  };
+  const BLOODLINE_POWERS = {
+    Aberrant: [one('Acidic Ray')], Abyssal: [['Claws', 'mod', 'rounds']], Aquatic: [one('Dehydrating Touch')],
+    Arcane: [['Arcane Bond', 1, 'uses'],
+      ['Metamagic Adept', function (lv) { return 1 + Math.floor((lv - 3) / 4); }, 'uses', 3]],
+    Boreal: [one('Cold Steel')], Celestial: [one('Heavenly Fire')], 'Deep Earth': [one('Tremor')],
+    Destined: [one('Touch of Destiny')], Draconic: [['Claws', 'mod', 'rounds']], Dreamspun: [one('Lullaby')],
+    Elemental: [one('Elemental Ray')], Fey: [one('Laughing Touch')], Infernal: [one('Corrupting Touch')],
+    Protean: [one('Protoplasm')], Serpentine: [['Serpent\'s Fang', 'mod', 'rounds']],
+    Shadow: [one('Shadowstrike')], Starsoul: [one('Minute Meteors')], Stormborn: [one('Thunderstaff')],
+    Undead: [one('Grave Touch')], Verdant: [one('Tanglevine')]
+  };
+  const dailyPowers = function (ch) {
+    const mods = E.abilityMods(ch), out = [];
+    E.choiceSlots(ch).forEach(function (s) {
+      const blood = s.list === 'bloodline';
+      const list = (blood ? BLOODLINE_POWERS
+        : (s.list === 'domain' || s.list === 'natureBond' ? DOMAIN_POWERS : {}))[s.value] || [];
+      const lv = E.classLevel(ch, s.cls), mod = blood ? mods.cha : mods.wis;
+      list.forEach(function (x) {
+        if (lv < (x[3] || 1)) return;
+        const n = x[1] === 'mod' ? 3 + mod : x[1] === 'lv' ? lv : x[1] === 'lv3' ? 3 + lv
+          : typeof x[1] === 'function' ? x[1](lv) : x[1];
+        if (n > 0) out.push({ key: 'power|' + s.cls + '|' + x[0], name: x[0], max: n, unit: x[2],
+          cls: s.cls, from: s.value + (blood ? ' bloodline' : ' domain') });
+      });
+    });
+    return out;
+  };
+
   /* What a character has so many of a day, or a number of its own, by class. */
   E.classUses = function (ch, d) {
     const out = {};
     const base = E.abilityMods(ch);
     const barb = E.classLevel(ch, 'Barbarian');
     if (barb) out.rageRounds = Math.max(0, 4 + base.con) + 2 * (barb - 1) + 6 * featCount(ch, 'Extra Rage');
+
+    const bard = E.classLevel(ch, 'Bard');
+    if (bard) {
+      out.performanceRounds = Math.max(0, 4 + base.cha) + 2 * (bard - 1) + 6 * featCount(ch, 'Extra Performance');
+    }
+    out.powers = dailyPowers(ch);
 
     const alch = E.classLevel(ch, 'Alchemist');
     if (alch) {
@@ -401,6 +457,41 @@
     out.wildEmpathy = ['Druid', 'Ranger'].filter(function (c) { return classHas(ch, c, /^Wild Empathy$/); })
       .map(function (c) { return { cls: c, total: E.classLevel(ch, c) + d.mods.cha }; });
     return out;
+  };
+
+  /* Everything counted by the day, as one list for the sheet and the printout: the class numbers
+     above, domain and bloodline powers, and a spontaneous caster's slots at each level. `used` is
+     never more than `max`, so a total that has dropped does not show as overspent. */
+  E.pools = function (ch, d) {
+    const u = d.uses, out = [], used = ch.used || {};
+    const add = function (p) {
+      if (!(p.max > 0)) return;
+      p.used = Math.min(p.max, Math.max(0, Math.floor(Number(used[p.key]) || 0)));
+      p.left = p.max - p.used;
+      out.push(p);
+    };
+    const own = function (key, name, max, unit) { add({ key: key, name: name, max: max, unit: unit, group: 'class' }); };
+    own('rage', 'Rage', u.rageRounds, 'rounds');
+    own('performance', 'Bardic performance', u.performanceRounds, 'rounds');
+    own('bombs', 'Bombs', u.bombs && u.bombs.perDay, 'bombs');
+    own('wildShape', 'Wild shape', u.wildShape && u.wildShape.perDay, 'uses');
+    own('ki', 'Ki pool', u.ki && u.ki.points, 'points');
+    own('stunningFist', 'Stunning Fist', u.stunningFist && u.stunningFist.perDay, 'uses');
+    (u.powers || []).forEach(function (p) {
+      add({ key: p.key, name: p.name, max: p.max, unit: p.unit, group: 'power', cls: p.cls, from: p.from });
+    });
+    (d.casting || []).forEach(function (c) {
+      if (c.type !== 'spontaneous') return;
+      Object.keys(c.slots).map(Number).sort(function (a, b) { return a - b; }).forEach(function (L) {
+        if (L > 0) add({ key: 'slot|' + c.cls + '|' + L, name: c.cls + ' level ' + L + ' slots', max: c.slots[L],
+          unit: 'slots', group: 'slot', cls: c.cls, level: L });
+      });
+    });
+    return out;
+  };
+  E.setUsed = function (ch, key, n) {
+    ch.used = ch.used || {};
+    if (n > 0) ch.used[key] = n; else delete ch.used[key];
   };
 
   /* Bonuses that count against some things only, so they are written beside the totals. */
@@ -2070,7 +2161,9 @@
     if (spell) ch.spells.prepared[key] = { spell: spell, cast: false };
     else delete ch.spells.prepared[key];
   };
+  /* After a night's rest: the cast ticks and every daily use come back. */
   E.newDay = function (ch) {
+    ch.used = {};
     const p = (ch.spells && ch.spells.prepared) || {};
     Object.keys(p).forEach(function (k) { p[k].cast = false; });
   };

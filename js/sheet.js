@@ -140,30 +140,39 @@
       + gear);
   }
 
+  /* Used ones print crossed, so the printout carries on from where the screen was. */
+  function ticks(p) {
+    return p.max <= 40 ? '<span class="sh-ticks">' + new Array(p.used + 1).join('☒') + new Array(p.left + 1).join('☐') + '</span>' : '';
+  }
+
   /* Class resources: a row of boxes to tick off for anything with a count per day. */
   function resources(ch, d) {
-    const u = d.uses, out = [];
-    const ticks = function (n) {
-      return n > 0 && n <= 40 ? '<span class="sh-ticks">' + new Array(n + 1).join('☐') + '</span>' : '';
+    const u = d.uses, out = [], pools = E.pools(ch, d);
+    const add = function (text, key) {
+      const p = pools.filter(function (x) { return x.key === key; })[0];
+      out.push('<div class="sh-entry">' + esc(text) + ' ' + (p ? ticks(p) : '') + '</div>');
     };
-    const add = function (text, n) { out.push('<div class="sh-entry">' + esc(text) + ' ' + (n ? ticks(n) : '') + '</div>'); };
-    if (u.rageRounds !== undefined) add('Rage: ' + u.rageRounds + ' rounds a day', u.rageRounds);
+    if (u.rageRounds !== undefined) add('Rage: ' + u.rageRounds + ' rounds a day', 'rage');
+    if (u.performanceRounds !== undefined) add('Bardic performance: ' + u.performanceRounds + ' rounds a day', 'performance');
     if (u.bombs) {
       const b = u.bombs;
       add('Bombs ' + b.perDay + ' a day · ranged touch ' + sign(b.attack) + ' · ' + b.damage + ' fire · splash ' + b.splash
-        + ' · Reflex DC ' + b.dc + ' · ' + b.range + ' ft.', b.perDay);
+        + ' · Reflex DC ' + b.dc + ' · ' + b.range + ' ft.', 'bombs');
     }
     if (u.mutagenMinutes) add('Mutagen: ' + u.mutagenMinutes + ' minutes');
-    if (u.wildShape) add('Wild shape ' + u.wildShape.perDay + ' a day, ' + u.wildShape.hours + ' hours each', u.wildShape.perDay);
+    if (u.wildShape) add('Wild shape ' + u.wildShape.perDay + ' a day, ' + u.wildShape.hours + ' hours each', 'wildShape');
     if (d.unarmed) {
       const un = d.unarmed;
       add('Unarmed strike ' + un.attackSeq.map(sign).join('/') + ' · ' + un.damage
         + (un.flurry ? ' · flurry of blows ' + un.flurry.seq.map(sign).join('/') + ' · ' + un.flurry.damage : ''));
     }
-    if (u.ki) add('Ki pool ' + u.ki.points + ' points' + (u.ki.strike ? ' · ki strike: ' + u.ki.strike : ''), u.ki.points);
+    if (u.ki) add('Ki pool ' + u.ki.points + ' points' + (u.ki.strike ? ' · ki strike: ' + u.ki.strike : ''), 'ki');
     if (u.stunningFist) {
-      add('Stunning Fist ' + u.stunningFist.perDay + ' a day · Fortitude DC ' + u.stunningFist.dc, u.stunningFist.perDay);
+      add('Stunning Fist ' + u.stunningFist.perDay + ' a day · Fortitude DC ' + u.stunningFist.dc, 'stunningFist');
     }
+    pools.forEach(function (p) {
+      if (p.group === 'power') add(p.name + ' (' + p.from + '): ' + p.max + ' ' + (p.max === 1 ? p.unit.replace(/s$/, '') : p.unit) + ' a day', p.key);
+    });
     (u.wildEmpathy || []).forEach(function (w) { add('Wild empathy ' + sign(w.total) + ' (' + w.cls + ')'); });
     if (d.form) add('In wild shape: these numbers are for the form now taken.');
     return section('Daily resources', out.join(''));
@@ -263,6 +272,7 @@
     const known = (ch.spells && ch.spells.known) || [];
     if (!cs.length && !known.length) return '';
 
+    const slotPools = E.pools(ch, d).filter(function (p) { return p.group === 'slot'; });
     const casters = cs.map(function (c) {
       const slots = Object.keys(c.slots).map(Number).sort(function (a, b) { return a - b; }).map(function (L) {
         if (L === 0) return (c.zeroLabel || 'cantrips') + (c.cantripsAtWill ? ' at will' : ' ' + c.slots[L]);
@@ -271,6 +281,9 @@
       return '<div class="sh-entry"><b>' + esc(c.cls) + '</b> <i>' + esc(c.type + ' · ' + c.ability.toUpperCase() + ' '
         + sign(c.abilityMod) + ' · caster level ' + c.casterLevel + ' · concentration ' + sign(c.concentration)) + '</i>'
         + line('Per day', slots)
+        + slotPools.filter(function (p) { return p.cls === c.cls; }).map(function (p) {
+          return '<div class="sh-slots">' + ordinal(p.level) + '-level slots ' + ticks(p) + '</div>';
+        }).join('')
         + (c.school ? line('School', c.school) : '')
         + (c.domain ? line(c.domain.name + ' domain', c.domain.spells.map(function (x) {
           return ordinal(x.level) + ' ' + x.name;

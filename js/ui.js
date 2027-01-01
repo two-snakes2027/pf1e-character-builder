@@ -1073,12 +1073,48 @@
     host.appendChild(v);
   }
 
+  function unitWord(p) { return p.max === 1 ? p.unit.replace(/s$/, '') : p.unit; }
+
+  /* One box for each use of a pool, ticked from the left: ticking a box marks it and all before it
+     as used, clearing one gives it and all after it back. */
+  function useRow(host, p) {
+    const row = el('div', 'use-row');
+    const spend = function (n) { E.setUsed(CH, p.key, n); recompute(); };
+    const boxes = el('span', 'use-boxes');
+    for (let i = 0; i < p.max; i++) {
+      const box = document.createElement('input');
+      box.type = 'checkbox'; box.checked = i < p.used; box.dataset.fk = 'use:' + p.key + ':' + i;
+      box.setAttribute('aria-label', p.name + ' ' + (i + 1) + ' of ' + p.max + ' used');
+      box.onchange = function () { spend(box.checked ? i + 1 : i); };
+      boxes.appendChild(box);
+    }
+    row.appendChild(boxes);
+    row.appendChild(el('span', 'tiny dim', p.left + ' of ' + p.max + ' ' + unitWord(p) + ' left'));
+    const reset = el('button', 'btn sm no-print', 'Reset');
+    reset.dataset.fk = 'use:' + p.key + ':reset';
+    reset.setAttribute('aria-label', 'Reset ' + p.name);
+    reset.disabled = !p.used;
+    reset.onclick = function () { spend(0); };
+    row.appendChild(reset);
+    host.appendChild(row);
+  }
+
+  function newDayButton(host) {
+    const again = el('button', 'btn sm no-print', 'New day: restore all uses, slots and cast ticks');
+    again.onclick = function () { E.newDay(CH); recompute(); };
+    host.appendChild(again);
+  }
+
   /* Switches for what is on right now, and what each class has so many of a day. */
   function renderPlay() {
     const host = $('playBody');
     host.innerHTML = '';
     const uses = DER.uses, on = DER.on;
+    const pools = E.pools(CH, DER);
     const line = function (text) { host.appendChild(el('div', 'play-line', text)); };
+    const ticks = function (key) {
+      pools.forEach(function (p) { if (p.key === key) useRow(host, p); });
+    };
     const flip = function (key, value) {
       CH.active = CH.active || {};
       if (value) CH.active[key] = value; else delete CH.active[key];
@@ -1096,6 +1132,11 @@
 
     if (uses.rageRounds !== undefined) {
       check('rage', 'Raging — ' + uses.rageRounds + ' rounds a day');
+      ticks('rage');
+    }
+    if (uses.performanceRounds !== undefined) {
+      line('Bardic performance ' + uses.performanceRounds + ' rounds a day');
+      ticks('performance');
     }
     if (E.classLevel(CH, 'Alchemist')) {
       const row = el('label', 'play-line play-switch');
@@ -1116,9 +1157,11 @@
       const b = uses.bombs;
       line('Bombs ' + b.perDay + ' a day · ranged touch ' + sign(b.attack) + ' · ' + b.damage + ' fire · splash '
         + b.splash + ' · Reflex DC ' + b.dc + ' · ' + b.range + ' ft.');
+      ticks('bombs');
     }
     if (uses.wildShape) {
       line('Wild shape ' + uses.wildShape.perDay + ' a day, ' + uses.wildShape.hours + ' hours each');
+      ticks('wildShape');
       renderForm(host, flip, line);
     }
     if (DER.unarmed) {
@@ -1127,15 +1170,25 @@
         + (u.flurry ? ' · flurry of blows ' + u.flurry.seq.map(sign).join('/') + ' · ' + u.flurry.damage
           : ' · no flurry in armor, with a shield or over a light load'));
     }
-    if (uses.ki) line('Ki pool ' + uses.ki.points + ' points' + (uses.ki.strike ? ' · ki strike: ' + uses.ki.strike : ''));
+    if (uses.ki) {
+      line('Ki pool ' + uses.ki.points + ' points' + (uses.ki.strike ? ' · ki strike: ' + uses.ki.strike : ''));
+      ticks('ki');
+    }
     if (uses.stunningFist) {
       const st = uses.stunningFist;
       line('Stunning Fist ' + st.perDay + ' a day · Fortitude DC ' + st.dc
         + (st.fatigue ? ' · may fatigue instead of stun' : ''));
+      ticks('stunningFist');
     }
+    pools.forEach(function (p) {
+      if (p.group !== 'power') return;
+      line(p.name + ' (' + p.from + ') · ' + p.max + ' ' + unitWord(p) + ' a day');
+      useRow(host, p);
+    });
     uses.wildEmpathy.forEach(function (w) {
       line('Wild empathy ' + sign(w.total) + ' (' + w.cls + ')');
     });
+    if (pools.some(function (p) { return p.group !== 'slot'; })) newDayButton(host);
     $('playCard').hidden = !host.childNodes.length;
   }
 
@@ -1477,6 +1530,7 @@
     card.hidden = cs.length === 0 && known.length === 0;
     if (card.hidden) return;
     body.innerHTML = '';
+    const slotPools = E.pools(CH, DER).filter(function (p) { return p.group === 'slot'; });
 
     cs.forEach(function (c) {
       const box = el('div', 'entry');
@@ -1508,10 +1562,15 @@
           .map(function (L) { return (L ? ordinal(L) : (c.zeroLabel || 'cantrips')) + ' ' + c.known[L]; }).join('  ·  ');
         box.appendChild(el('div', 'tiny dim', 'spells known — ' + kn));
       }
+      slotPools.filter(function (p) { return p.cls === c.cls; }).forEach(function (p) {
+        box.appendChild(el('div', 'play-line', ordinal(p.level) + '-level slots used today'));
+        useRow(box, p);
+      });
       body.appendChild(box);
     });
 
     renderPreparation(body);
+    if (slotPools.length || body.querySelector('.prep-row')) newDayButton(body);
   }
 
   /* What is in each slot today, and which have been cast. */
@@ -1562,9 +1621,6 @@
       });
       body.appendChild(box);
     });
-    const again = el('button', 'btn sm no-print', 'New day: clear the cast ticks');
-    again.onclick = function () { E.newDay(CH); recompute(); };
-    body.appendChild(again);
     body.appendChild(el('div', 'tiny dim', 'A wizard, witch or alchemist is offered what is recorded under Spells '
       + '(and every cantrip); a cleric, druid, paladin or ranger the whole class list.'));
   }

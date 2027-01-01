@@ -14,8 +14,8 @@
 ## First: things several party members share
 1. ~~Check the Barbarian, Fighter and Monk tables against a source.~~ Done 2027-01-01 (two sources,
    no wrong numbers; three text fixes).
-2. **Daily uses that can be ticked off:** rage rounds, bardic performance (no count at all now), wild shape,
-   bombs, ki, Stunning Fist, domain and bloodline powers, spontaneous spell slots.
+2. ~~Daily uses that can be ticked off.~~ Built 2027-01-01, **not yet committed or deployed**. Archetype
+   daily abilities and the mutagen have no counter.
 3. **Powers by level,** with uses per day and save DC: Druid domains, Sorcerer bloodline.
 
 ## Then: gaps by class
@@ -31,7 +31,7 @@
 ## Only if chosen
 | Class | Missing |
 |---|---|
-| Monk (Roy) | Nothing beyond use counters |
+| Monk (Roy) | Nothing significant |
 | Ranger (James) | Hunter's bond; which favored enemy gets the extra +2; Endurance is not added |
 
 ## Deferred: nobody in the party plays these
