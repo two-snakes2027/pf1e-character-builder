@@ -355,10 +355,11 @@
      [name, level it starts, uses a day, unit, note]. No count means no daily limit. A count of
      'mod' is 3 + the ability modifier (Wisdom for a domain, Charisma for a bloodline), 'lv' the
      class level, 'lv3' 3 + the class level; a number or a function of the level is itself. A note
-     carries what has to be worked out: a save DC, a maneuver total, the energy type, or a bonus
-     that the totals on the sheet leave out. Powers from 8th level up are not listed. */
+     carries what has to be worked out: a save DC, a maneuver total, the energy type, or a bonus.
+     A sixth entry is an always-on bonus that derive() adds to the totals: `natural` armor or
+     `init`, each a function of the class level. Powers from 8th level up are not listed. */
   const use = function (name, unit) { return [name, 1, 'mod', unit || 'uses']; };
-  const has = function (name, level, note) { return [name, level || 1, undefined, undefined, note]; };
+  const has = function (name, level, note, adds) { return [name, level || 1, undefined, undefined, note, adds]; };
   const DOMAIN_POWERS = {
     Air: [use('Lightning Arc'), has('Electricity Resistance', 6)],
     Animal: [['Speak with Animals', 1, 'lv3', 'rounds'], has('Animal Companion', 4)],
@@ -382,6 +383,7 @@
   const energyNote = function (what, make) {
     return function (o) { return o.energy ? make(o.energy) : 'choose ' + what; };
   };
+  const precognition = function (lv) { return lv >= 7 ? 2 : 1; };
   const BLOODLINE_POWERS = {
     Aberrant: [use('Acidic Ray'), has('Long Limbs', 3)],
     Abyssal: [use('Claws', 'rounds'), has('Demon Resistances', 3)],
@@ -395,13 +397,13 @@
     Destined: [use('Touch of Destiny'), has('Fated', 3, function (o) {
       return '+' + (o.lv >= 7 ? 2 : 1) + ' on saves and AC when surprised';
     })],
-    Draconic: [use('Claws', 'rounds'), has('Dragon Resistances', 3, energyNote('a dragon type', function (e) {
-      return 'resist ' + e + ' 5 · +1 natural armor, not in the AC shown';
-    }))],
+    Draconic: [use('Claws', 'rounds'), has('Dragon Resistances', 3, function (o) {
+      return (o.energy ? 'resist ' + o.energy + ' 5' : 'choose a dragon type') + ' · +1 natural armor, counted in AC';
+    }, { natural: function () { return 1; } })],
     Dreamspun: [['Lullaby', 1, 'mod', 'uses', function (o) { return 'Will DC ' + (10 + o.mod); }],
       has('Combat Precognition', 3, function (o) {
-        return '+' + (o.lv >= 7 ? 2 : 1) + ' initiative, not in the initiative shown';
-      })],
+        return '+' + precognition(o.lv) + ' initiative, counted';
+      }, { init: precognition })],
     Elemental: [['Elemental Ray', 1, 'mod', 'uses', energyNote('an element', function (e) { return e + ' damage'; })],
       has('Elemental Resistance', 3, energyNote('an element', function (e) { return 'resist ' + e + ' 10'; }))],
     Fey: [use('Laughing Touch'), has('Woodland Stride', 3)],
@@ -447,7 +449,8 @@
         const text = lines.filter(function (l) { return l.indexOf(x[0] + ':') === 0; })[0] || '';
         out.push({ key: 'power|' + s.cls + '|' + x[0], name: x[0], level: x[1], cls: s.cls, classLevel: lv,
           uses: n === null ? null : Math.max(0, n), unit: x[3] || '', note: x[4] ? x[4](o) : '',
-          text: text.slice(x[0].length + 1).trim(), from: s.value + (blood ? ' bloodline' : ' domain') });
+          text: text.slice(x[0].length + 1).trim(), from: s.value + (blood ? ' bloodline' : ' domain'),
+          adds: Object.keys(x[5] || {}).reduce(function (a, k) { a[k] = x[5][k](lv); return a; }, {}) });
       });
     });
     return out;
@@ -684,9 +687,18 @@
       const def = D.FEAT_BY_NAME[f.name];
       if (def && def.eff && def.eff.shieldAc) shieldBonus += def.eff.shieldAc;
     });
-    /* The form's natural armor and a mutagen's are the same kind of bonus: the higher one. */
+    /* What the bloodline powers add to the totals. */
+    const blood = E.powers(ch).reduce(function (sum, p) {
+      Object.keys(p.adds || {}).forEach(function (k) { sum[k] = (sum[k] || 0) + p.adds[k]; });
+      return sum;
+    }, {});
+    /* The natural armor of a form, a mutagen and a bloodline are the same kind of bonus: the
+       highest one. */
+    const otherNatural = Math.max(on.mutagen ? 2 : 0, form ? form.natural : 0);
+    d.bloodNatural = (blood.natural || 0) > otherNatural ? blood.natural : 0;
+    d.bloodInit = blood.init || 0;
     const natural = (ch.acMisc.natural || 0) + E.magicEffectTotal(ch, 'natural') +
-      Math.max(on.mutagen ? 2 : 0, form ? form.natural : 0) + archetypeSum(ch, 'natural', d.loadLevel);
+      Math.max(otherNatural, d.bloodNatural) + archetypeSum(ch, 'natural', d.loadLevel);
     const rageAc = on.rage ? -2 : 0;                  /* a penalty to AC is a penalty to CMD too */
     const deflect = (ch.acMisc.deflection || 0) + E.magicEffectTotal(ch, 'deflect');
     let dodge = (ch.acMisc.dodge || 0) + archetypeSum(ch, 'dodge', d.loadLevel);
@@ -732,7 +744,7 @@
       if (def && def.eff && def.eff.init) init += def.eff.init;
     });
     if (E.classLevel(ch, 'Inquisitor') >= 2) init += mods.wis;   /* Cunning Initiative */
-    d.init = init + archetypeSum(ch, 'init');
+    d.init = init + archetypeSum(ch, 'init') + d.bloodInit;
 
     /* --- speed --- */
     let speed = 30;

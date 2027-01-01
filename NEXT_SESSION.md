@@ -6,9 +6,12 @@ below disagrees with it (build stamp, git head, test counts), this section is ri
 > **HANDOFF 2027-01-01: build for the Riddle of Steel party. Start here.**
 > - **The list:** `STILL_TO_DO.md`, ordered for the party (Barbarian, Fighter, Alchemist, Bard, Sorcerer,
 >   two Druids, Monk or Bard, Barbarian or Ranger). Other classes are deferred.
-> - **Next:** the gaps by class in that list. Items 1, 2 and 3 are done, committed and deployed.
-> - **State:** live build `bde1061a365f`. Do not deploy or commit without being asked. Counters and the
->   powers list not tried signed in.
+> - **Next:** the "gaps by class" table in that list (skip Sorcerer bonus spells until the owner rules).
+>   Items 1, 2 and 3 and the two bloodline bonuses are done, committed and deployed.
+> - **State:** live build `6832c266919e`. Commits since `7d1b2b7` are not pushed. Do not deploy, commit or
+>   push without being asked. Nothing new this day has been tried signed in.
+> - **Local check:** the preview server cannot read `~/Documents`; copy `character_builder.html`, `js`,
+>   `css` to the scratchpad and serve that.
 > - **Deploy:** not the `rsync` written below; see "Deploying" further down (back up, then tar over ssh,
 >   restart `pf1cb` only if `server.js` changed).
 > - **Open for the owner:** the ban on Identify, Invisibility and Fly clashes with some bloodline bonus

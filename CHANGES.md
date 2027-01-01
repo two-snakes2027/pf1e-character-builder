@@ -4,6 +4,29 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2027-01-01 — Draconic natural armor and Dreamspun initiative count. DEPLOYED `6832c266919e`
+
+Owner: "Add them" (the two bonuses the powers entry below only noted).
+
+- Draconic Dragon Resistances (Sorcerer 3) adds +1 natural armor: AC and flat-footed, not touch or CMD.
+  It does not stack with a mutagen's or wild shape form's natural armor; the highest counts. A number
+  typed in the Natural armor box still adds on top, so **anyone who typed this +1 by hand has it twice**.
+- Dreamspun Combat Precognition adds +1 initiative at Sorcerer 3, +2 at 7.
+- The power table in `engine.js` carries the bonus (`adds` from `E.powers`). The AC table hint and the
+  Initiative box say "bloodline".
+
+`powers_tests.js` is now 33 checks with a `nototals` mutation; 8 fail against the previous code. All suites
+pass. Seen in a local browser, not signed in.
+
+Deployed 2027-01-01: `js/engine.js`, `js/ui.js`, no restart. Served files match the repo; the totals were
+worked on the live page, signed out.
+
+Undo: copy the files in `backups/pre-bloodtotals_20270101/` back over the originals; on the server
+`/opt/pf1cb/backups/pre-bloodtotals_20270101.tar.gz` (data:
+`backups/pf1cb_data_pre-bloodtotals_20270101.json`).
+
+---
+
 ## 2027-01-01 — Domain and bloodline powers by level. DEPLOYED `bde1061a365f`
 
 Item 3 of `STILL_TO_DO.md`.

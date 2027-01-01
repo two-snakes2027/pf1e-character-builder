@@ -1,6 +1,6 @@
 /* Pathfinder 1E Character Builder — domain and bloodline powers by level.  Run:  node powers_tests.js
    Which powers arrive at which level is checked against the power texts themselves, and the
-   save DCs are worked by hand. --mutate=early|dc|silent each break one rule and must fail. */
+   save DCs are worked by hand. --mutate=early|dc|silent|nototals each break one rule and must fail. */
 'use strict';
 global.window = {};
 ['core', 'classes', 'choices', 'equipment', 'feats', 'feats_extra', 'spells', 'magic_import', 'traits', 'companions', 'archetypes'].forEach(function (f) { require('./js/data/' + f + '.js'); });
@@ -15,6 +15,7 @@ if (MUT === 'early') E.powers = function (ch, d) {
 if (MUT === 'dc') E.powers = function (ch, d) {
   return real(ch, d).map(function (p) { p.note = p.note.replace(/DC (\d+)/, function (m, n) { return 'DC ' + (Number(n) + 1); }); return p; });
 };
+if (MUT === 'nototals') E.powers = function (ch, d) { return real(ch, d).map(function (p) { p.adds = {}; return p; }); };
 if (MUT === 'silent') E.powers = function (ch, d) { return real(ch, d).filter(function (p) { return p.uses !== null; }); };
 
 let pass = 0; const fails = [];
@@ -82,10 +83,36 @@ eq('Lore Keeper: 15 + level + WIS', one(who('Cleric', 6, { wis: 16 }, { 'Cleric|
 eq('initiative bonus grows at 7th', [3, 7].map(function (n) { return String(one(sorc(n, 'Dreamspun'), 'Combat Precognition').note || '').slice(0, 2); }), ['+1', '+2']);
 eq('a red dragon resists fire',
   one(sorc(3, 'Draconic', null, { 'Sorcerer|dragonType|1|0': 'Red' }), 'Dragon Resistances').note,
-  'resist fire 5 · +1 natural armor, not in the AC shown');
-eq('with no dragon type it asks for one', one(sorc(3, 'Draconic'), 'Dragon Resistances').note, 'choose a dragon type');
+  'resist fire 5 · +1 natural armor, counted in AC');
+eq('with no dragon type it asks for one', one(sorc(3, 'Draconic'), 'Dragon Resistances').note,
+  'choose a dragon type · +1 natural armor, counted in AC');
 eq('an air sorcerer\'s ray is electricity',
   one(sorc(3, 'Elemental', null, { 'Sorcerer|element|1|0': 'Air' }), 'Elemental Ray').note, 'electricity damage');
+
+/* ------------------------------------------------ bonuses counted in the totals */
+const sheetOf = function (ch) { return E.derive(ch); };
+/* what a bloodline adds, against the same sorcerer with a bloodline that adds nothing */
+const gain = function (n, line, more) {
+  const a = sheetOf(sorc(n, line, null, more)), b = sheetOf(sorc(n, 'Fey'));
+  return { ac: a.ac.total - b.ac.total, flat: a.ac.flatFooted - b.ac.flatFooted, touch: a.ac.touch - b.ac.touch,
+    cmd: a.cmd - b.cmd, init: a.init - b.init };
+};
+const none = { ac: 0, flat: 0, touch: 0, cmd: 0, init: 0 };
+eq('draconic adds nothing at 2nd', gain(2, 'Draconic'), none);
+eq('draconic natural armor from 3rd: AC and flat-footed, not touch or CMD',
+  gain(3, 'Draconic'), { ac: 1, flat: 1, touch: 0, cmd: 0, init: 0 });
+eq('dreamspun initiative: none, then +1, then +2', [2, 3, 6, 7].map(function (n) { return gain(n, 'Dreamspun').init; }), [0, 1, 1, 2]);
+eq('and nothing else', gain(3, 'Dreamspun'), { ac: 0, flat: 0, touch: 0, cmd: 0, init: 1 });
+const typed = sorc(3, 'Draconic'); typed.acMisc.natural = 2;
+eq('natural armor typed by hand still adds', sheetOf(typed).ac.natural, 3);
+const mixed = who('Alchemist', 1, { cha: 14 }, { 'Sorcerer|bloodline|1|0': 'Draconic' });
+mixed.levels.push({ cls: 'Sorcerer', n: 3 }); E.syncTrack(mixed);
+eq('without the mutagen the bloodline counts', [sheetOf(mixed).ac.natural, sheetOf(mixed).bloodNatural], [1, 1]);
+mixed.active = { mutagen: 'str' };
+eq('with it, the higher of the two, not both', [sheetOf(mixed).ac.natural, sheetOf(mixed).bloodNatural], [2, 0]);
+const low = who('Druid', 5, {}, { 'Sorcerer|bloodline|1|0': 'Draconic' });
+low.levels.push({ cls: 'Sorcerer', n: 2 }); E.syncTrack(low);
+eq('it goes by sorcerer level, not character level', sheetOf(low).ac.natural, 0);
 
 /* ------------------------------------------------ printed sheet */
 const page = function (ch) { return SH.html(ch, E.derive(ch)); };

@@ -1041,7 +1041,8 @@
       + (hp.toughness ? ' · tough +' + hp.toughness : '')
       + (hp.favored ? ' · fav +' + hp.favored : ''), true, 'hpMax');
     add('Armor Class', DER.ac.total, 'touch ' + DER.ac.touch + ' · flat ' + DER.ac.flatFooted, true, 'ac');
-    add('Initiative', sign(DER.init), 'DEX ' + sign(DER.mods.dex), false, 'init');
+    add('Initiative', sign(DER.init), 'DEX ' + sign(DER.mods.dex)
+      + (DER.bloodInit ? ' · bloodline ' + sign(DER.bloodInit) : ''), false, 'init');
     add('Speed', DER.speed + ' ft.', 'run ' + DER.speedRun + ' ft.'
       + (DER.form && (CH.forms || {})[DER.form.key] && CH.forms[DER.form.key].other
         ? ' · ' + CH.forms[DER.form.key].other : ''), false, 'speed');
@@ -1428,6 +1429,7 @@
         tr.appendChild(el('td', 'tiny dim',
           r[1] !== (CH.acMisc[r[2]] || 0)
             ? 'with feats, items' + (DER.on.mutagen ? ' & mutagen' : '') + (DER.on.form ? ' & form' : '')
+              + (r[2] === 'natural' && DER.bloodNatural ? ' & bloodline' : '')
               + ': ' + sign(r[1]) : ''));
       } else {
         tr.appendChild(el('td', 'num', sign(r[1])));

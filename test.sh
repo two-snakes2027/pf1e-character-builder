@@ -53,7 +53,7 @@ for m in cut flat; do
     echo "  !! text --mutate=$m PASSED — shortened or run-together text is not noticed"; exit 1
   else echo "  ok text --mutate=$m fails as it should"; fi
 done
-for m in early dc silent; do
+for m in early dc silent nototals; do
   if node powers_tests.js --mutate="$m" >/dev/null 2>&1; then
     echo "  !! powers --mutate=$m PASSED — that rule is not covered"; exit 1
   else echo "  ok powers --mutate=$m fails as it should"; fi
