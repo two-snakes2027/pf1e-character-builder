@@ -14,8 +14,9 @@
    d20pfsrd.com and aonprd.com, which agreed throughout — spells/day, spells known, per-level
    BAB and saves, hit die, skill ranks, proficiencies and class skills. 29 cells were wrong and
    were corrected. `class_table_tests.js` pins the result; if you change a number here, that
-   suite must be changed too, and only with a source in hand. The five non-casting classes
-   (Barbarian, Fighter, Monk, Rogue, Cavalier) have NOT been checked against a source. */
+   suite must be changed too, and only with a source in hand. Barbarian, Fighter and Monk were
+   checked against BOTH sites on 2027-01-01, and Rogue and Cavalier against aonprd.com only on
+   2026-12-23. */
 (function () {
   const PF = (window.PF = window.PF || {});
   const D = (PF.DATA = PF.DATA || {});
@@ -34,7 +35,7 @@
       align: 'Any nonlawful.',
       classSkills: ['Acrobatics', 'Climb', 'Craft', 'Handle Animal', 'Intimidate', 'Knowledge (nature)',
         'Perception', 'Ride', 'Survival', 'Swim'],
-      prof: { armor: ['light', 'medium', 'shields'], weapons: ['simple', 'martial'] },
+      prof: { armor: ['light', 'medium', 'shields (excl. tower)'], weapons: ['simple', 'martial'] },
       casting: null,
       features: [
         { lvl: 1, name: 'Fast Movement', text: '+10 ft. land speed in no/light/medium armor and no heavy load.' },
@@ -143,12 +144,12 @@
         { lvl: 1, name: 'Bonus Feat', text: 'A bonus combat feat, and another at every even level.' },
         { lvl: 2, name: 'Bonus Feat', text: 'Second bonus combat feat.' },
         { lvl: 2, name: 'Bravery +1', text: '+1 on Will saves vs. fear; +1 more every four levels.' },
-        { lvl: 3, name: 'Armor Training 1', text: 'Armor check penalty reduced by 1, max DEX bonus increased by 1.' },
+        { lvl: 3, name: 'Armor Training 1', text: 'Armor check penalty reduced by 1, max DEX bonus increased by 1. Normal speed in medium armor.' },
         { lvl: 4, name: 'Bonus Feat', text: 'Third bonus combat feat.' },
         { lvl: 5, name: 'Weapon Training 1', text: '+1 attack and damage with one weapon group.' },
         { lvl: 6, name: 'Bonus Feat', text: 'Fourth bonus combat feat.' },
         { lvl: 6, name: 'Bravery +2', text: 'Bravery improves to +2.' },
-        { lvl: 7, name: 'Armor Training 2', text: 'Armor check penalty reduced by 2, max DEX increased by 2.' }
+        { lvl: 7, name: 'Armor Training 2', text: 'Armor check penalty reduced by 2, max DEX bonus increased by 2. Normal speed in heavy armor too.' }
       ]
     },
 
@@ -170,6 +171,7 @@
       grants: [['Improved Unarmed Strike', 1], ['Stunning Fist', 1,
         'Once per monk level per day, stun a struck foe for 1 round (DC 10 + 1/2 level + WIS); from 4th, may fatigue instead.']],
       features: [
+        { lvl: 1, name: 'AC Bonus', text: 'With no armor or shield and no more than a light load, add WIS bonus to AC and CMD; +1 more at 4th.' },
         { lvl: 1, name: 'Bonus Feat', text: 'Catch Off-Guard, Combat Reflexes, Deflect Arrows, Dodge, Improved Grapple, Scorpion Style or Throw Anything; no prerequisites.' },
         { lvl: 1, name: 'Flurry of Blows', text: 'Full attack with one more attack at -2 on all of them, with monk level as base attack; unarmored, unarmed or with a monk weapon, full STR to damage.' },
         { lvl: 1, name: 'Stunning Fist', text: 'Free feat. Once per level per day, stun a struck foe (DC 10 + 1/2 level + WIS mod); from 4th, may fatigue instead.' },

@@ -26,7 +26,7 @@ for m in nohusk noscope; do
     echo "  !! storage --mutate=$m PASSED — that draft rule is not covered"; exit 1
   else echo "  ok storage --mutate=$m fails as it should"; fi
 done
-for m in spd known prof skills; do
+for m in spd known prof skills saves feature; do
   if node class_table_tests.js --mutate="$m" >/dev/null 2>&1; then
     echo "  !! class table --mutate=$m PASSED — that table is not covered"; exit 1
   else echo "  ok class table --mutate=$m fails as it should"; fi

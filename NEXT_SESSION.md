@@ -6,12 +6,9 @@ below disagrees with it (build stamp, git head, test counts), this section is ri
 > **HANDOFF 2027-01-01: build for the Riddle of Steel party. Start here.**
 > - **The list:** `STILL_TO_DO.md`, ordered for the party (Barbarian, Fighter, Alchemist, Bard, Sorcerer,
 >   two Druids, Monk or Bard, Barbarian or Ranger). Other classes are deferred.
-> - **Next:** item 1 there. Check the Barbarian, Fighter and Monk tables in `js/data/classes.js`
->   (levels 1-7: BAB, saves, hit die, skill ranks, proficiencies, class skills, features by level)
->   against a published source, fix, pin in `class_table_tests.js`, run `./test.sh`. Then daily-use
->   counters that can be ticked off, then powers by level.
-> - **State:** live build `8fd2e1895611` (commit `8b69371`); 27 app files compared with the server, all
->   matched. The list and this handoff are committed (docs only). Do not deploy or commit without being asked.
+> - **Next:** item 2 there (daily-use counters that can be ticked off), then powers by level. Item 1 is
+>   done, committed and deployed (top entry of `CHANGES.md`).
+> - **State:** live build `e09fe1a0df4c`. Do not deploy or commit without being asked.
 > - **Deploy:** not the `rsync` written below; see "Deploying" further down (back up, then tar over ssh,
 >   restart `pf1cb` only if `server.js` changed).
 > - **Open for the owner:** the ban on Identify, Invisibility and Fly clashes with some bloodline bonus

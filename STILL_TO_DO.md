@@ -12,8 +12,8 @@
 | James | Barbarian or Ranger (likely) |
 
 ## First: things several party members share
-1. **Check the Barbarian, Fighter and Monk tables against a source.** `js/data/classes.js` says they never
-   were. The 2026-09-09 check of the casting classes found 29 wrong cells in seven classes.
+1. ~~Check the Barbarian, Fighter and Monk tables against a source.~~ Done 2027-01-01 (two sources,
+   no wrong numbers; three text fixes).
 2. **Daily uses that can be ticked off:** rage rounds, bardic performance (no count at all now), wild shape,
    bombs, ki, Stunning Fist, domain and bloodline powers, spontaneous spell slots.
 3. **Powers by level,** with uses per day and save DC: Druid domains, Sorcerer bloodline.
@@ -26,12 +26,12 @@
 | Sorcerer (Roger) | Bonus spells (needs a ruling: the ban on Identify, Invisibility and Fly clashes with some bloodlines); free Eschew Materials; bloodline feat list; arcane bond (Arcane only) |
 | Barbarian (one of Bill/Jeff/Stef, maybe James) | Energy type for some rage powers; Swift Foot adds no speed |
 | Alchemist (one of Bill/Jeff/Stef) | Bomb-changing discoveries are not applied; mutagen resistance text only; Craft (alchemy) class bonus not applied |
-| Fighter (one of Bill/Jeff/Stef) | Nothing significant beyond the table check |
+| Fighter (one of Bill/Jeff/Stef) | Nothing significant |
 
 ## Only if chosen
 | Class | Missing |
 |---|---|
-| Monk (Roy) | Nothing beyond the table check and use counters |
+| Monk (Roy) | Nothing beyond use counters |
 | Ranger (James) | Hunter's bond; which favored enemy gets the extra +2; Endurance is not added |
 
 ## Deferred: nobody in the party plays these

@@ -4,6 +4,34 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2027-01-01 — Barbarian, Fighter and Monk tables checked and pinned. DEPLOYED `e09fe1a0df4c`
+
+Item 1 of `STILL_TO_DO.md`. A 2026-12-23 session had already compared these with aonprd.com (entry of
+that date); the comment in `classes.js` still said they never were, and the tests pinned only hit die and
+skill ranks. Now checked against aonprd.com and d20pfsrd.com, levels 1-7. No number, class skill or
+feature level was wrong.
+
+- Barbarian shields now read "shields (excl. tower)". Display only; proficiency checks are unchanged.
+- Fighter Armor Training text now says medium (3rd) and heavy (7th) armor no longer slow. The engine
+  already did this.
+- Monk now lists an "AC Bonus" feature at 1st. The engine already added it to AC and CMD.
+- Sources differ in one place: d20pfsrd adds brass knuckles, cestus and temple sword to monk weapons.
+  The Core Rulebook list is kept.
+- `class_table_tests.js` pins hit die, ranks, BAB, saves, class skills, proficiencies, features by level
+  and the monk tables. New mutations `saves` and `feature`.
+
+154 class table checks and the other suites pass, all mutations caught. Against the old `classes.js`
+three checks fail (the three fixes).
+
+Deployed 2027-01-01: `js/data/classes.js` only, no restart. The served file matches the repo; the new
+text was read from the live page's data, signed out. Signed-in use was not tried.
+
+Undo: copy the files in `backups/pre-martialpins_20270101/` back over the originals; on the server
+`/opt/pf1cb/backups/pre-martialpins_20270101.tar.gz` (data:
+`backups/pf1cb_data_pre-martialpins_20270101.json`).
+
+---
+
 ## 2027-01-01 — Class powers read in full. DEPLOYED `8fd2e1895611`
 
 Owner: "now fix the cut-off bloodline and power descriptions". Both importers cut text at 90–900
