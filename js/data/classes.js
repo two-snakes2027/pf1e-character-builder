@@ -68,13 +68,13 @@
       features: [
         { lvl: 1, name: 'Bardic Knowledge', text: 'Add 1/2 bard level (min 1) to all Knowledge checks, and may make them untrained.' },
         { lvl: 1, name: 'Bardic Performance', text: '4 + CHA mod rounds/day, +2 per level after 1st. Known at 1st: countersong, distraction, fascinate, inspire courage +1.' },
-        { lvl: 2, name: 'Versatile Performance', text: 'Use a Perform skill in place of two associated skills.' },
+        { lvl: 2, name: 'Versatile Performance', text: 'Pick one kind of Perform: use your total bonus in it in place of the bonus in its two associated skills, with or without ranks in them. Choose it under Class Choices.' },
         { lvl: 2, name: 'Well-Versed', text: '+4 on saves vs. bardic performance, sonic and language-dependent effects.' },
         { lvl: 3, name: 'Inspire Competence +2', text: 'Performance grants an ally +2 on a skill check.' },
         { lvl: 5, name: 'Inspire Courage +2', text: 'Inspire courage bonus rises to +2.' },
         { lvl: 5, name: 'Lore Master', text: '1/day take 10 on any known Knowledge skill; 2/day at 11th.' },
         { lvl: 6, name: 'Suggestion', text: 'Performance can deliver a suggestion to a fascinated creature.' },
-        { lvl: 6, name: 'Versatile Performance', text: 'Second versatile performance choice.' }
+        { lvl: 6, name: 'Versatile Performance', text: 'A second kind of Perform, with its two skills.' }
       ]
     },
 
@@ -123,6 +123,7 @@
         { lvl: 1, name: 'Nature Sense', text: '+2 on Knowledge (nature) and Survival.' },
         { lvl: 1, name: 'Wild Empathy', text: 'Improve an animal’s attitude: 1d20 + druid level + CHA mod.' },
         { lvl: 1, name: 'Orisons', text: '0-level spells, prepared but not expended when cast.' },
+        { lvl: 1, name: 'Spontaneous Casting', text: 'Lose a prepared spell to cast any summon nature’s ally spell of the same level or lower, without having prepared it. Not an orison, and not the domain spell.' },
         { lvl: 2, name: 'Woodland Stride', text: 'Move through natural difficult terrain at normal speed.' },
         { lvl: 3, name: 'Trackless Step', text: 'Leave no trail in natural surroundings.' },
         { lvl: 4, name: 'Resist Nature’s Lure', text: '+4 on saves vs. the spell-like abilities of fey.' },
@@ -279,6 +280,7 @@
     /* ----------------------------------------------------------------- SORCERER */
     {
       name: 'Sorcerer', src: 'CRB', hd: 6, bab: 'half',
+      grants: [['Eschew Materials', 1]],
       saves: { fort: 'poor', ref: 'poor', will: 'good' }, skillRanks: 2,
       align: 'Any.',
       classSkills: ['Appraise', 'Bluff', 'Craft', 'Fly', 'Intimidate', 'Knowledge (arcana)',

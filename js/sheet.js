@@ -106,7 +106,8 @@
       + box('CMD', ov('cmd', d.cmd), 'flat ' + E.flatCmd(d))
       + '</div>';
     const notes = [acParts ? 'AC: 10, ' + acParts : '']
-      .concat(d.defense.dr ? ['DR ' + d.defense.dr + '/—'] : [], d.defense.ac, d.defense.saves)
+      .concat(d.defense.dr ? ['DR ' + d.defense.dr + '/—'] : [], d.defense.ac, d.defense.saves,
+        d.speedNote ? [d.speedNote] : [])
       .filter(Boolean);
     const starred = Object.keys(d.overridden || {}).length ? '<div class="sh-note">* set by hand</div>' : '';
     return abilities + vitals + defence
@@ -124,7 +125,7 @@
     });
     (d.natural || []).forEach(function (a) {
       rows.push({ cells: ['<b>' + esc((a.count > 1 ? a.count + ' × ' : '') + a.name) + '</b>', esc(sign(a.attack)),
-        esc(a.damage), '', '', '', '', 'natural attack'] });
+        esc(a.damage), esc(a.threat || ''), esc(a.crit || ''), esc(a.type || ''), '', '<small>' + esc(['natural attack', a.note].filter(Boolean).join(' · ')) + '</small>'] });
     });
     const a = E.armorDef(ch), s = E.shieldDef(ch);
     const worn = function (name, enh, mw) {
@@ -174,8 +175,12 @@
       const b = u.bombs;
       add('Bombs ' + b.perDay + ' a day · ranged touch ' + sign(b.attack) + ' · ' + b.damage + ' fire · splash ' + b.splash
         + ' · Reflex DC ' + b.dc + ' · ' + b.range + ' ft.', 'bombs');
+      b.kinds.forEach(function (k) { add(E.bombLine(k)); });
+      if (b.kinds.length > 1) add('A bomb takes only one of these changes.');
+      if (b.precise) add('Precise bombs: leave up to ' + b.precise + ' squares out of the splash.');
     }
     if (u.mutagenMinutes) add('Mutagen: ' + u.mutagenMinutes + ' minutes');
+    if (E.hasFeralMutagen(ch)) add(E.FERAL_HINT);
     if (u.wildShape) add('Wild shape ' + u.wildShape.perDay + ' a day, ' + u.wildShape.hours + ' hours each', 'wildShape');
     if (d.unarmed) {
       const un = d.unarmed;
@@ -199,7 +204,9 @@
       const other = s.feat + s.item + s.misc + s.acp + s.size;
       return { cls: s.usable ? '' : 'sh-off', cells: [
         s.isClass ? '★' : '',
-        esc(s.name + (s.spec ? ' (' + s.spec + ')' : '')) + (s.trainedOnly ? ' <small>trained</small>' : ''),
+        esc(s.name + (s.spec ? ' (' + s.spec + ')' : '')) + (s.trainedOnly ? ' <small>trained</small>' : '')
+          + (s.via ? ' <small>uses ' + esc(s.via) + '</small>' : '')
+          + (s.note ? ' <small>' + esc(s.note) + '</small>' : ''),
         esc(s.ab.toUpperCase()), '<b>' + esc(sign(s.total)) + '</b>', s.ranks ? esc(s.ranks) : '',
         esc(sign(s.ability)), s.classBonus ? '+' + esc(s.classBonus) : '', other ? esc(sign(other)) : ''] };
     });
@@ -248,7 +255,7 @@
       }).join('');
     }).join('');
     const choices = E.choiceSlots(ch).filter(function (s) { return s.value; }).map(function (s) {
-      return entry(s.label + ': ' + s.value, s.cls + ' ' + s.level, pickText(s));
+      return entry(s.label + ': ' + s.value + (s.detail ? ' (' + s.detail + ')' : ''), s.cls + ' ' + s.level, pickText(s));
     }).join('');
     const powers = E.powers(ch, d).map(function (p) {
       return entry(p.name, [p.from, 'level ' + p.level, p.uses === null ? '' : perDay(p), p.note]
@@ -307,6 +314,10 @@
         + (c.domain ? line(c.domain.name + ' domain', c.domain.spells.map(function (x) {
           return ordinal(x.level) + ' ' + x.name;
         }).join(' · ')) : '')
+        + (c.bonusSpells.length ? line('Bloodline spells, known free',
+          c.bonusSpells.map(E.bonusSpellText).join(' · ')) : '')
+        + (c.spontaneous.length ? line('Spontaneous casting', 'lose a prepared spell (not an orison or the domain spell) '
+          + 'to cast ' + c.spontaneous.join(' · ') + ', at its level or lower') : '')
         + '</div>';
     }).join('');
 
@@ -323,9 +334,16 @@
     E.preparation(ch, cs).forEach(function (p) {
       p.rows.forEach(function (r) { if (r.spell) names.push(r.spell); });
     });
+    cs.forEach(function (c) { names.push.apply(names, c.spontaneous); });
+    /* A bloodline spell sits at the level the bloodline gives it, on the sorcerer list or not. */
+    const bloodLevel = {};
+    cs.forEach(function (c) {
+      c.bonusSpells.forEach(function (b) { names.push(b.name); bloodLevel[b.name] = b.level; });
+    });
     const keys = cs.map(function (c) { return c.listKey; }).filter(Boolean);
     const levelOf = function (def) {
       if (!def) return 99;
+      if (bloodLevel[def.name] !== undefined) return bloodLevel[def.name];
       const mine = keys.filter(function (k) { return def.lv[k] !== undefined; });
       return Math.min.apply(null, (mine.length ? mine : Object.keys(def.lv)).map(function (k) { return def.lv[k]; }));
     };

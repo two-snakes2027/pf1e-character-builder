@@ -6,17 +6,27 @@ below disagrees with it (build stamp, git head, test counts), this section is ri
 > **HANDOFF 2027-01-01: build for the Riddle of Steel party. Start here.**
 > - **The list:** `STILL_TO_DO.md`, ordered for the party (Barbarian, Fighter, Alchemist, Bard, Sorcerer,
 >   two Druids, Monk or Bard, Barbarian or Ranger). Other classes are deferred.
-> - **Next:** the "gaps by class" table in that list (skip Sorcerer bonus spells until the owner rules).
->   Items 1, 2 and 3 and the two bloodline bonuses are done, committed and deployed.
-> - **State:** live build `6832c266919e`. Commits since `7d1b2b7` are not pushed. Do not deploy, commit or
->   push without being asked. Nothing new this day has been tried signed in.
+> - **Next:** the "gaps by class" table is finished. The owner picks what follows from `STILL_TO_DO.md`, and
+>   says when to deploy. Items 1, 2 and 3 and the two bloodline bonuses are done, committed and
+>   deployed.
+> - **All the "gaps by class" rows are done, and Bardic Knowledge now counts** (top five entries of
+>   `CHANGES.md`): **committed and pushed, NOT deployed.** The owner asked for the deploy on 2027-01-01, but
+>   auto mode blocked the upload to the server. It needs the owner's approval; see the next bullet.
+> - **To finish the deploy:** changed app files are `js/data/archetypes.js`, `js/data/classes.js`,
+>   `js/data/core.js`, `js/engine.js`, `js/sheet.js`, `js/ui.js`; no restart. Server backups already made:
+>   `/opt/pf1cb/backups/pre-classrows_20270101.tar.gz` and `pf1cb_data_pre-classrows_20270101.json`. The
+>   server's app files matched `5a1e092` that day. Afterwards `/api/build` must move off `6832c266919e`.
+> - **Not covered:** natural attacks from Animal Fury, Beast Totem, bloodline claws and Tentacle; Feral
+>   Mutagen claws in wild shape. The Sorcerer rules text under Class Choices still names the banned spells.
+> - **State:** live build `6832c266919e`. Nothing new that day has been tried signed in.
 > - **Local check:** the preview server cannot read `~/Documents`; copy `character_builder.html`, `js`,
->   `css` to the scratchpad and serve that.
+>   `css` to the scratchpad and serve that (a `python3 -I -c` server
+>   that does `os.chdir` to the copy first; `http.server --directory` fails from `~/Documents`).
 > - **Deploy:** not the `rsync` written below; see "Deploying" further down (back up, then tar over ssh,
 >   restart `pf1cb` only if `server.js` changed).
-> - **Open for the owner:** the ban on Identify, Invisibility and Fly clashes with some bloodline bonus
->   spells (ruling needed before bonus spells). Which of Bill, Jeff and Stef plays which class is not
->   recorded. The new power text and the DM override have not been tried signed in.
+> - **Ruled 2027-01-01:** a banned bloodline bonus spell gets a substitute (Identify: Comprehend Languages,
+>   Invisibility: Blur, Fly: Haste; Sorcerer picks made by the session, the owner may change them).
+> - **Open for the owner:** which of Bill, Jeff and Stef plays which class is not recorded. The new power text and the DM override have not been tried signed in.
 > - Ask before downloading the PSRD-Data rules databases again.
 
 > **Live build is `8fd2e1895611`, 2027-01-01:** class powers and bloodlines read in full (top entry of

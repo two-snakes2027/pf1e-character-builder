@@ -1458,7 +1458,8 @@ window.PF.DATA.ARCHETYPES = [
 "^Woodland Stride$",
 "^Trackless Step$",
 "Nature.s Lure$",
-"^Wild Shape"
+"^Wild Shape",
+"^Spontaneous Casting$"
 ],
 "wildShape": -4,
 "noCompanion": true,

@@ -444,7 +444,9 @@
         energy: blood ? energyOf(s.value === 'Draconic' ? 'dragonType' : 'element') : '' };
       list.forEach(function (x) {
         if (lv < x[1]) return;
-        const n = x[2] === undefined ? null : x[2] === 'mod' ? 3 + base[ab] : x[2] === 'lv' ? lv
+        /* a familiar has no once-a-day spell: that is the bonded object's */
+        const familiarBond = x[0] === 'Arcane Bond' && (ch.choices || {})['Sorcerer|arcaneBond|1|0'] === 'Familiar';
+        const n = familiarBond || x[2] === undefined ? null : x[2] === 'mod' ? 3 + base[ab] : x[2] === 'lv' ? lv
           : x[2] === 'lv3' ? 3 + lv : typeof x[2] === 'function' ? x[2](lv) : x[2];
         const text = lines.filter(function (l) { return l.indexOf(x[0] + ':') === 0; })[0] || '';
         out.push({ key: 'power|' + s.cls + '|' + x[0], name: x[0], level: x[1], cls: s.cls, classLevel: lv,
@@ -454,6 +456,33 @@
       });
     });
     return out;
+  };
+
+  const heldDiscovery = function (ch, name) {
+    return E.choiceSlots(ch).some(function (s) { return s.list === 'discovery' && s.value === name; });
+  };
+  /* The bomb each discovery can make instead of the plain one (APG, checked on aonprd.com): its
+     die and energy, or no damage at all, and what else it does. Only those open by 7th level. */
+  const BOMB_KINDS = [
+    ['Acid bomb', 6, 'acid', function () { return 'a direct hit takes 1d6 more acid 1 round later'; }],
+    ['Concussive bomb', 4, 'sonic', function (o) { return 'a direct hit is deafened 1 minute (Fortitude DC ' + o.dc + ')'; }],
+    ['Dispelling Bomb', 0, '', function (o) { return 'no damage; a direct hit suffers a targeted dispel magic, caster level ' + o.lv; }],
+    ['Explosive bomb', 6, 'fire', function (o) { return 'splash radius 10 ft.; a direct hit burns for 1d6 a round (Reflex DC ' + o.dc + ' to put out)'; }],
+    ['Frost bomb', 6, 'cold', function (o) { return 'a direct hit is staggered on its next turn (Fortitude DC ' + o.dc + ')'; }],
+    ['Shock bomb', 6, 'electricity', function () { return 'a direct hit is dazzled 1d4 rounds'; }],
+    ['Smoke bomb', 0, '', function (o) { return 'fog cloud, 10 ft. radius, ' + o.lv + ' round' + (o.lv === 1 ? '' : 's'); }],
+    ['Stink bomb', 0, '', function () { return 'the smoke bomb\u2019s cloud as stinking cloud, for 1 round'; }]
+  ];
+  const bombKinds = function (ch, lv, intMod, plain) {
+    const dice = Math.ceil(lv / 2), bonus = intMod ? ' ' + E.sign(intMod) : '';
+    return BOMB_KINDS.filter(function (k) { return heldDiscovery(ch, k[0]); }).map(function (k) {
+      return { name: k[0], damage: k[1] ? dice + 'd' + k[1] + bonus + ' ' + k[2] : '',
+        splash: k[1] ? plain.splash : 0, note: k[3]({ dc: plain.dc, lv: lv }) };
+    });
+  };
+  /* A bomb kind in one line, for the screen and the printed sheet. */
+  E.bombLine = function (k) {
+    return k.name + ': ' + (k.damage ? k.damage + ' · splash ' + k.splash + ' · ' : '') + k.note;
   };
 
   /* What a character has so many of a day, or a number of its own, by class. */
@@ -484,6 +513,8 @@
         dc: 10 + Math.floor(alch / 2) + intMod,
         range: 20
       };
+      out.bombs.kinds = bombKinds(ch, alch, intMod, out.bombs);
+      out.bombs.precise = heldDiscovery(ch, 'Precise bombs') ? Math.max(0, intMod) : 0;
       out.mutagenMinutes = 10 * alch;
     }
 
@@ -569,6 +600,9 @@
     }
     if (classHas(ch, 'Barbarian', /^Damage Reduction/)) out.dr += 1;
     out.dr += archetypeSum(ch, 'dr');
+    E.rageResistances(ch).forEach(function (r) {
+      out.saves.push('resist ' + r.type + ' ' + r.amount + (E.activeState(ch).rage ? '' : ' while raging'));
+    });
     if (E.activeState(ch).rage) {
       out.dr += Math.min(3, E.choiceSlots(ch).filter(function (s) { return s.value === 'Increased Damage Reduction'; }).length);
     }
@@ -763,6 +797,13 @@
       speed += def.eff.speed;
     });
     speed += E.magicEffectTotal(ch, 'speed') + (ch.speedMisc || 0);
+    /* Swift Foot is an enhancement bonus: it does not add to one an item already gives. */
+    const swift = Math.max(0, E.swiftFoot(ch) - E.magicEffectTotal(ch, 'speed'));
+    d.speedNote = '';
+    if (swift) {
+      if (E.activeState(ch).rage) speed += swift;
+      d.speedNote = 'Swift Foot +' + swift + ' ft.' + (E.activeState(ch).rage ? ' counted' : ' while raging');
+    }
     /* A form has its own speed, which the player types; left blank, the character's shows. */
     const formSpeed = form && ((ch.forms || {})[form.key] || {}).speed;
     if (formSpeed !== undefined && formSpeed !== null && formSpeed !== '') speed = Number(formSpeed) || 0;
@@ -790,7 +831,7 @@
 
     /* --- weapons --- */
     d.weapons = (ch.weapons || []).map(function (w) { return E.weaponLine(ch, w, d); });
-    d.natural = form ? E.naturalAttacks(ch, d) : [];
+    d.natural = form ? E.naturalAttacks(ch, d) : E.feralAttacks(ch, d);
     /* A monk's fist is always there, listed as a weapon or not. */
     d.unarmed = monkLv && !form ? E.weaponLine(ch, { name: 'Unarmed strike' }, d) : null;
 
@@ -970,6 +1011,7 @@
     if (!choice) return 'no weapon typed in its box, so it adds nothing.';
     if (/Weapon Focus$/.test(f.name) && /^(ray|grapple)s?$/i.test(choice)) return '';
     if (/Weapon Focus$/.test(f.name) && /^bombs?$/i.test(choice) && E.classLevel(ch, 'Alchemist')) return '';
+    if (E.hasFeralMutagen(ch) && /^(claw|bite)s?$/i.test(choice)) return '';
     const known = D.WEAPONS.concat(ch.weapons || []).some(function (w) { return E.sameWeapon(choice, w.name); }) ||
       Object.keys(ch.forms || {}).some(function (k) {
         return (ch.forms[k].attacks || []).some(function (a) { return E.sameNatural(choice, a.name); });
@@ -1257,7 +1299,7 @@
     const ranks = [];
     Object.keys(ch.skills || {}).forEach(function (k) {
       const lost = (Number(ch.skills[k].ranks) || 0) - (Number(((after.skills || {})[k] || {}).ranks) || 0);
-      if (lost > 0) ranks.push(k + ' ' + lost);
+      if (lost > 0) ranks.push(E.skillLabel(ch, k) + ' ' + lost);
     });
     if (ranks.length) out.push('Skill ranks: ' + ranks.join(', '));
     const spells = gone((ch.spells && ch.spells.known) || [], (after.spells && after.spells.known) || [], function (x) { return x; });
@@ -1274,6 +1316,7 @@
   const CHOICE_RULES = [
     ['Alchemist', 'discovery', 'Discovery', [2, 4, 6]],
     ['Barbarian', 'ragePower', 'Rage power', [2, 4, 6]],
+    ['Bard', 'versatilePerformance', 'Versatile performance', [2, 6]],
     ['Cavalier', 'order', 'Order', [1]],
     ['Cleric', 'domain', 'Domain', [1], 2],
     ['Druid', 'natureBond', 'Nature bond', [1]],
@@ -1290,6 +1333,7 @@
     ['Sorcerer', 'bloodline', 'Bloodline', [1]],
     ['Sorcerer', 'dragonType', 'Dragon type', [1]],
     ['Sorcerer', 'element', 'Element', [1]],
+    ['Sorcerer', 'arcaneBond', 'Arcane bond', [1]],
     ['Witch', 'patron', 'Patron', [1]],
     ['Witch', 'hex', 'Hex', [1, 2, 4, 6]],
     ['Wizard', 'school', 'Arcane school', [1]],
@@ -1318,7 +1362,8 @@
   /* The follow-up a bloodline asks for, and the bloodline that asks it. */
   const BLOODLINE_EXTRA = {
     dragonType: { bloodline: 'Draconic', options: DRAGON_TYPES },
-    element: { bloodline: 'Elemental', options: ELEMENTS }
+    element: { bloodline: 'Elemental', options: ELEMENTS },
+    arcaneBond: { bloodline: 'Arcane' }                /* the Wizard's two options */
   };
 
   /* Picks that may be taken more than once, by list: the most times, or 0 for no set number.
@@ -1372,6 +1417,7 @@
 
   /* Choices that go when an archetype replaces the feature that asks for them. */
   const CHOICE_FEATURE = {
+    versatilePerformance: ['Bard', /^Versatile Performance$/],
     favoredEnemy: ['Ranger', /^Favored Enemy$/], favoredTerrain: ['Ranger', /^Favored Terrain$/],
     mercy: ['Paladin', /^Mercy$/], weaponTraining: ['Fighter', /^Weapon Training \d+$/]
   };
@@ -1381,6 +1427,28 @@
     return !E.classDef(ch, need[0]).features.some(function (f) { return need[1].test(f.name); });
   };
 
+  /* Energy Resistance is taken for one energy type, kept beside the pick in ch.choiceDetails
+     (APG, checked on aonprd.com). */
+  E.ENERGY_TYPES = ['Acid', 'Cold', 'Electricity', 'Fire', 'Sonic'];
+  const energyDetail = function (ch, slot) {
+    if (slot.value !== 'Energy Resistance') return slot;
+    const held = (ch.choiceDetails || {})[slot.key];
+    slot.detailOptions = E.ENERGY_TYPES;
+    slot.detail = E.ENERGY_TYPES.indexOf(held) >= 0 ? held : '';
+    return slot;
+  };
+  /* What the rage powers resist while raging: each type once, however often it was picked. */
+  E.rageResistances = function (ch) {
+    const types = E.choiceSlots(ch).map(function (s) { return s.detail; })
+      .filter(function (t, i, all) { return t && all.indexOf(t) === i; });
+    const amount = Math.max(1, Math.floor(E.classLevel(ch, 'Barbarian') / 2));
+    return types.map(function (t) { return { type: t.toLowerCase(), amount: amount }; });
+  };
+  /* Swift Foot: 5 ft. a time it is taken, three times at most. */
+  E.swiftFoot = function (ch) {
+    return 5 * Math.min(3, E.choiceSlots(ch).filter(function (s) { return s.value === 'Swift Foot'; }).length);
+  };
+
   /* Every choice this character's class levels entitle them to, filled or not. */
   E.choiceSlots = function (ch) {
     const lists = D.CHOICES || {}, out = [], picked = ch.choices || {};
@@ -1388,7 +1456,8 @@
       const n = E.classLevel(ch, r[0]);
       if (replaced(ch, r[1])) return;
       if (r[1] === 'opposition' && picked['Wizard|school|1|0'] === 'Universalist') return;
-      const extra = BLOODLINE_EXTRA[r[1]];
+      /* by class: a Wizard's arcane bond asks no bloodline */
+      const extra = r[0] === 'Sorcerer' && BLOODLINE_EXTRA[r[1]];
       if (extra && picked['Sorcerer|bloodline|1|0'] !== extra.bloodline) return;
       r[3].forEach(function (lv) {
         if (lv > n) return;
@@ -1397,12 +1466,13 @@
           if (list === 'revelation') list = 'revelation:' + (picked['Oracle|mystery|1|0'] || '');
           const key = r[0] + '|' + r[1] + '|' + lv + '|' + i;
           const value = picked[key] || '';
-          const options = extra ? extra.options : lists[list] || [];
-          out.push({
+          const options = extra && extra.options ? extra.options
+            : list === 'versatilePerformance' ? D.PERFORM_TYPES : lists[list] || [];
+          out.push(energyDetail(ch, {
             key: key, cls: r[0], classLevel: n, level: lv, list: list, value: value,
             label: r[2], options: options,
             option: options.filter(function (o) { return o.name === value; })[0] || null
-          });
+          }));
         }
       });
     });
@@ -1414,11 +1484,11 @@
       (ch.feats || []).filter(function (f) { return f.name === r[0]; }).forEach(function (f, i) {
         const key = r[1] + '|' + r[2] + '|feat|' + i;
         const value = picked[key] || '';
-        out.push({
+        out.push(energyDetail(ch, {
           key: key, cls: r[1], classLevel: n, level: n, list: list, value: value,
           label: r[0], options: options,
           option: options.filter(function (o) { return o.name === value; })[0] || null
-        });
+        }));
       });
     });
     return out;
@@ -1639,8 +1709,9 @@
 
   /* A form's natural attacks, as the player typed them. Primary: full attack bonus and Strength;
      a sole one does half again. Secondary: -5 (-2 with Multiattack) and half Strength. */
-  E.naturalAttacks = function (ch, d) {
-    const list = (((ch.forms || {})[d.form.key]) || {}).attacks || [];
+  E.naturalAttacks = function (ch, d, given) {
+    const list = given || (((ch.forms || {})[d.form.key]) || {}).attacks || [];
+    const size = d.form ? d.form.size : 0;
     const count = function (a) { return Math.max(1, Math.floor(Number(a.count)) || 1); };
     const sole = list.length === 1 && count(list[0]) === 1 && !list[0].secondary;
     const str = d.mods.str;
@@ -1663,11 +1734,30 @@
       bonus += fists;
       return {
         name: name || '(unnamed)', count: count(a), secondary: !!a.secondary,
-        attack: d.babBase + (finesse ? d.mods.dex : str) + d.form.size + focus + fists - second - pa + d.attackPenalty,
+        attack: d.babBase + (finesse ? d.mods.dex : str) + size + focus + fists - second - pa + d.attackPenalty,
         damage: (String(a.dmg || '').trim() || '—') + (bonus ? ' ' + E.sign(bonus) : '')
       };
     });
   };
+  /* Feral mutagen (APG, checked on aonprd.com): two claws and a bite while a mutagen is in
+     effect, primary. Used with a weapon attack, every natural attack is secondary (CRB p.182), so
+     both figures are given. Every character here is Medium. In wild shape the form's own
+     attacks stand instead. */
+  const FERAL = [{ name: 'claw', count: 2, dmg: '1d6' }, { name: 'bite', count: 1, dmg: '1d8' }];
+  E.hasFeralMutagen = function (ch) { return heldDiscovery(ch, 'Feral mutagen'); };
+  E.feralAttacks = function (ch, d) {
+    if (d.form || !d.on.mutagen || !E.hasFeralMutagen(ch)) return [];
+    const withWeapons = E.naturalAttacks(ch, d, FERAL.map(function (a) {
+      return Object.assign({ secondary: true }, a);
+    }));
+    return E.naturalAttacks(ch, d, FERAL).map(function (a, i) {
+      const w = withWeapons[i];
+      return Object.assign(a, { threat: '20', crit: 'x2', type: a.name === 'claw' ? 'B/S' : 'B/P/S',
+        note: 'with a weapon attack: ' + E.sign(w.attack) + ' · ' + w.damage + ' (secondary)' });
+    });
+  };
+  E.FERAL_HINT = 'Feral mutagen: while a mutagen is in effect, two claws (1d6) and a bite (1d8), plus Strength. '
+    + 'A hand holding a weapon cannot claw.';
   /* "claw" in the feat's box is "Claws" in the form, and the other way round. */
   E.sameNatural = function (choice, name) {
     const one = function (s) { return String(s || '').toLowerCase().replace(/[^a-z]+/g, '').replace(/s$/, ''); };
@@ -1994,6 +2084,46 @@
     return hit ? hit.name : '';
   };
 
+  /* Each kind of Perform is a skill of its own: the first is stored as 'Perform', as it always
+     was, and the others as 'Perform 2', 'Perform 3' and so on. */
+  const PERFORM_KEY = /^Perform (\d+)$/;
+  E.performKeys = function (ch) {
+    const num = function (k) { return Number(PERFORM_KEY.exec(k)[1]); };
+    return ['Perform'].concat(Object.keys(ch.skills || {}).filter(function (k) { return PERFORM_KEY.test(k); })
+      .sort(function (a, b) { return num(a) - num(b); }));
+  };
+  E.addPerform = function (ch) {
+    const last = PERFORM_KEY.exec(E.performKeys(ch).pop());
+    const key = 'Perform ' + (last ? Number(last[1]) + 1 : 2);
+    if (!ch.skills) ch.skills = {};
+    ch.skills[key] = { ranks: 0, misc: 0, spec: '' };
+    return key;
+  };
+  /* The first Perform stays; another goes with its ranks, which are then free to spend. */
+  E.removePerform = function (ch, key) {
+    if (PERFORM_KEY.test(key)) delete ch.skills[key];
+  };
+  /* A stored skill in words: 'Perform 2' set to Sing is "Perform (Sing)". */
+  E.skillLabel = function (ch, key) {
+    const spec = ((ch.skills || {})[key] || {}).spec;
+    return (PERFORM_KEY.test(key) ? 'Perform' : key) + (spec ? ' (' + spec + ')' : '');
+  };
+  const sameText = function (a, b) {
+    return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+  };
+  /* Skill Focus in one kind of Perform goes to the Perform set to it, else to the first. */
+  const performFocus = function (ch, choice) {
+    const kind = String(choice || '').replace(/^\s*perform\b/i, '').replace(/[()]/g, '');
+    return E.performKeys(ch).filter(function (k) {
+      return sameText(((ch.skills || {})[k] || {}).spec, kind);
+    })[0] || 'Perform';
+  };
+  /* The kinds of Perform a bard has chosen for versatile performance. */
+  E.versatileChoices = function (ch) {
+    return E.choiceSlots(ch).filter(function (s) { return s.list === 'versatilePerformance' && s.option; })
+      .map(function (s) { return s.option; });
+  };
+
   E.skillTable = function (ch, d) {
     const cs = E.classSkillSet(ch);
     const mods = d.mods;
@@ -2008,7 +2138,8 @@
     });
     const featBonus = {};
     (ch.feats || []).forEach(function (f) {
-      const focused = f.name === 'Skill Focus' && E.skillNamed(f.choice);
+      let focused = f.name === 'Skill Focus' && E.skillNamed(f.choice);
+      if (focused === 'Perform') focused = performFocus(ch, f.choice);
       if (focused) featBonus[focused] = (featBonus[focused] || 0) + 3;
       const pairs = {
         Acrobatic: ['Acrobatics', 'Fly'], Alertness: ['Perception', 'Sense Motive'],
@@ -2028,6 +2159,27 @@
       addFeature('Knowledge (nature)', 2);
       addFeature('Survival', 2);
     }
+    /* Bardic knowledge: half the bard level on every Knowledge skill, each usable without ranks.
+       An archetype that replaces it takes the feature out of the class. */
+    const lore = classHas(ch, 'Bard', /^Bardic Knowledge$/)
+      ? E.stepped({ half: true }, E.classLevel(ch, 'Bard')) : 0;
+    if (lore) KNOWLEDGE.forEach(function (name) { addFeature(name, lore); });
+    /* Raging Climber and Swimmer: the barbarian level as an enhancement bonus while raging
+       (CRB). Feral mutagen: +2 competence on Intimidate while a mutagen is in effect (APG), so
+       it does not add to an item's competence bonus. */
+    const on = E.activeState(ch), powerNote = {};
+    const picked = E.choiceSlots(ch).map(function (s) { return s.value; });
+    [['Raging Climber', 'Climb'], ['Raging Swimmer', 'Swim']].forEach(function (r) {
+      const n = E.classLevel(ch, 'Barbarian');
+      if (!n || picked.indexOf(r[0]) < 0) return;
+      if (on.rage) addFeature(r[1], n);
+      powerNote[r[1]] = r[0] + ' +' + n + (on.rage ? ' counted' : ' while raging');
+    });
+    if (heldDiscovery(ch, 'Feral mutagen')) {
+      const more = Math.max(0, 2 - (itemBonus.Intimidate || 0));
+      if (on.mutagen && more) addFeature('Intimidate', more);
+      if (more) powerNote.Intimidate = 'Feral mutagen +' + more + (on.mutagen ? ' counted' : ' while a mutagen is in effect');
+    }
     const armorType = d.form ? 'none' : E.armorDef(ch).type;
     let acrobat = false;
     E.activeArchetypes(ch).forEach(function (x) {
@@ -2040,32 +2192,148 @@
         if (armorType === 'none') { addFeature('Acrobatics', 2); addFeature('Fly', 2); }
       }
     });
+    /* Alchemy: the alchemist level as a competence bonus on Craft (alchemy), only when making an
+       alchemical item, so it is written beside the total and not added to it. The sheet has one
+       Craft row; its ranks count where what is typed beside it says alchemy. */
+    const alchemist = E.classLevel(ch, 'Alchemist');
+    const alchemyNote = function (spec, total, int) {
+      return /alch/i.test(spec || '')
+        ? 'making alchemical items ' + E.sign(total + alchemist)
+        : 'making alchemical items ' + E.sign(int + alchemist) + ' (type alchemy here to count ranks)';
+    };
     const ACROBAT_SKILLS = ['Acrobatics', 'Climb', 'Fly', 'Sleight of Hand', 'Stealth'];
 
     /* Size in wild shape: four times the AC step to Stealth, twice to Fly; perfect flight +8. */
     const sizeBonus = d.form ? { Stealth: 4 * d.form.size, Fly: 2 * d.form.size + (d.form.fly || 0) } : {};
 
-    return D.SKILLS.map(function (sk) {
-      const rec = (ch.skills || {})[sk.name] || { ranks: 0, misc: 0 };
+    const row = function (sk, key) {
+      const rec = (ch.skills || {})[key] || { ranks: 0, misc: 0 };
+      /* Skill Focus in a Perform is held by its stored name; every other bonus by the skill's. */
+      const focus = featBonus[key] || 0;
       const ranks = Number(rec.ranks) || 0;
       const isClass = !!cs[sk.name];
+      const trainedOnly = sk.tr && !(lore && KNOWLEDGE.indexOf(sk.name) >= 0);
       /* The +3 for a trained class skill, plus anything a class feature adds to this skill. */
       const classBonus = ((isClass && ranks > 0) ? 3 : 0) + (featureBonus[sk.name] || 0);
       const noRage = !!(d.on && d.on.rage) && ['cha', 'dex', 'int'].indexOf(sk.ab) >= 0
         && RAGE_SKILLS.indexOf(sk.name) < 0;
       const acp = sk.acp ? (acrobat && ACROBAT_SKILLS.indexOf(sk.name) >= 0 ? d.acpNoArmor : d.acp) : 0;
-      const total = ranks + mods[sk.ab] + classBonus + (featBonus[sk.name] || 0) +
+      const total = ranks + mods[sk.ab] + classBonus + focus +
                     (itemBonus[sk.name] || 0) + (Number(rec.misc) || 0) + acp + (sizeBonus[sk.name] || 0);
       return {
-        name: sk.name, ab: sk.ab, trainedOnly: sk.tr, isClass: isClass, ranks: ranks, spec: rec.spec || '',
-        ability: mods[sk.ab], classBonus: classBonus, feat: featBonus[sk.name] || 0,
+        name: sk.name, key: key, extra: key !== sk.name, via: '',
+        note: sk.name === 'Craft' && alchemist ? alchemyNote(rec.spec, total, mods.int) : powerNote[sk.name] || '',
+        ab: sk.ab, trainedOnly: trainedOnly, isClass: isClass, ranks: ranks, spec: rec.spec || '',
+        ability: mods[sk.ab], classBonus: classBonus, feat: focus,
         item: itemBonus[sk.name] || 0, misc: Number(rec.misc) || 0, acp: acp, size: sizeBonus[sk.name] || 0,
-        total: total, usable: (!sk.tr || ranks > 0) && !noRage, noRage: noRage
+        total: total, usable: (!trainedOnly || ranks > 0) && !noRage, noRage: noRage
       };
+    };
+    const rows = [];
+    D.SKILLS.forEach(function (sk) {
+      (sk.name === 'Perform' ? E.performKeys(ch) : [sk.name]).forEach(function (key) { rows.push(row(sk, key)); });
     });
+
+    /* Versatile performance: the total Perform bonus in place of each of its two skills, where
+       that is higher, or where the skill could not otherwise be used. */
+    E.versatileChoices(ch).forEach(function (type) {
+      const best = rows.filter(function (r) { return r.name === 'Perform' && sameText(r.spec, type.name); })
+        .sort(function (a, b) { return b.total - a.total; })[0];
+      if (!best) return;
+      rows.forEach(function (r) {
+        if (type.skills.indexOf(r.name) < 0) return;
+        const untrained = r.trainedOnly && !r.ranks && !r.via;
+        if (untrained || best.total > r.total) { r.total = best.total; r.via = 'Perform (' + type.name + ')'; }
+        r.usable = !r.noRage;
+      });
+    });
+    return rows;
+  };
+
+  /* ------------------------------------------------------------------ sorcerer bloodline
+     Bonus spells and feats are read from the bloodline's rules text in the generated choices. */
+  const bloodline = function (ch) {
+    const slot = E.choiceSlots(ch).filter(function (s) { return s.cls === 'Sorcerer' && s.list === 'bloodline' && s.option; })[0];
+    return slot ? slot.option : null;
+  };
+  /* Where a bonus spell is banned for players, the one given instead (owner: "a reasonable
+     substitution"; the picks are the same spell level and on the sorcerer list). */
+  E.BONUS_SUBSTITUTES = { Identify: 'Comprehend Languages', Invisibility: 'Blur', Fly: 'Haste' };
+  /* One spell at sorcerer 3rd, 5th, 7th and so on: {name, level, gained, instead, note}. They are
+     known free and do not count against spells known. */
+  E.bonusSpells = function (ch) {
+    const n = E.classLevel(ch, 'Sorcerer'), blood = n ? bloodline(ch) : null;
+    if (!blood) return [];
+    const line = (/Bonus spells:([^\n]*)/.exec(blood.text) || [])[1] || '';
+    const element = E.choiceSlots(ch).filter(function (s) { return s.list === 'element' && s.option; })[0];
+    const energy = element ? ((/Energy type: (\w+)/.exec(element.option.text) || [])[1] || '').toLowerCase() : '';
+    const each = /([A-Za-z' ]+?)\s*(\*?)\s*(\([^)0-9]*\))?\s*\((\d+)(?:st|nd|rd|th)[^)]*\)/g;
+    const out = [];
+    let m;
+    while ((m = each.exec(line))) {
+      const gained = Number(m[4]);
+      let sp = E.findSpell(m[1].trim());
+      if (gained > n || !sp) continue;
+      let instead = '';
+      if (E.BONUS_SUBSTITUTES[sp.name]) { instead = sp.name; sp = E.findSpell(E.BONUS_SUBSTITUTES[sp.name]); }
+      /* the Elemental bloodline's starred spells take the element's energy */
+      const changed = blood.name === 'Elemental' && m[2] && energy && energy !== 'fire';
+      out.push({ name: sp.name, level: (gained - 1) / 2, gained: gained, instead: instead,
+        note: changed ? energy + ' in place of fire' : (m[3] || '').replace(/[()]/g, '') });
+    }
+    return out;
+  };
+  /* A bonus spell in words: "1st Comprehend Languages (in place of Identify)". */
+  E.bonusSpellText = function (b) {
+    const more = [b.note, b.instead ? 'in place of ' + b.instead : ''].filter(Boolean).join('; ');
+    return ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'][b.level] + ' ' + b.name
+      + (more ? ' (' + more + ')' : '');
+  };
+
+  /* The feats on the bloodline's list, as {name, skill}; skill is set for a Skill Focus. */
+  E.bloodlineFeats = function (ch) {
+    const blood = bloodline(ch);
+    const line = blood ? ((/Bonus feats:([^\n]*)/.exec(blood.text) || [])[1] || '') : '';
+    return line.split(',').map(function (t) {
+      const m = /^\s*([^(]+?)\s*(?:\((.*)\))?\s*\.?\s*$/.exec(t);
+      if (!m) return null;
+      /* by the builder's own name, which the picker searches: the text has "Point Blank Shot" */
+      const squash = function (x) { return x.toLowerCase().replace(/[^a-z]+/g, ''); };
+      const known = D.FEATS.filter(function (f) { return squash(f.name) === squash(m[1]); })[0];
+      return { name: known ? known.name : m[1], skill: (m[2] || '').replace(/\[/g, '(').replace(/\]/g, ')') };
+    }).filter(Boolean);
+  };
+  /* The bloodline bonus feat comes at sorcerer 7th (then every six levels, past this sheet). */
+  E.bloodlineSlots = function (ch) {
+    return E.classLevel(ch, 'Sorcerer') >= 7 && E.bloodlineFeats(ch).length ? 1 : 0;
+  };
+  /* Which taken feat sits in it (by position), or -1. One that is not a combat feat is seated
+     first, which leaves the combat ones for a Fighter's slots. */
+  E.bloodlineFeatAt = function (ch, taken) {
+    if (!E.bloodlineSlots(ch)) return -1;
+    const squash = function (s) { return String(s || '').toLowerCase().replace(/[^a-z]+/g, ''); };
+    const list = E.bloodlineFeats(ch);
+    const fits = (ch.feats || []).map(function (f, i) { return { f: f, i: i }; }).filter(function (x) {
+      return !(taken || {})[x.i] && !E.grantedBy(ch, x.f.name) && list.some(function (l) {
+        return squash(l.name) === squash(x.f.name)
+          && (!l.skill || E.skillNamed(x.f.choice) === E.skillNamed(l.skill));
+      });
+    });
+    const combat = function (x) { return (D.FEAT_BY_NAME[x.f.name] || {}).type === 'combat' ? 1 : 0; };
+    fits.sort(function (a, b) { return combat(a) - combat(b) || a.i - b.i; });
+    return fits.length ? fits[0].i : -1;
   };
 
   /* ------------------------------------------------------------------ spellcasting */
+  /* The summon nature's ally spells a druid may cast in place of a prepared spell. None where an
+     archetype has given the ability up (its own "Spontaneous Casting" is a different one). */
+  const summons = function (ch, maxLv) {
+    const has = E.classFeatures(ch, 'Druid', /^Spontaneous Casting$/).some(function (f) { return !f.archetype; });
+    if (!has) return [];
+    return ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'].slice(0, Math.max(0, maxLv))
+      .map(function (n) { return "Summon Nature's Ally " + n; })
+      .filter(function (n) { return !!D.SPELL_BY_NAME[n]; });
+  };
   /* A druid whose nature bond is a domain rather than an animal: the domain, with its spells
      read out of the generated rules text ("Domain spells: 1st— obscuring mist , 2nd— ..."). */
   const domainList = function (option) {
@@ -2332,6 +2600,8 @@
         listKey: D.CLASS_SPELL_KEY[c.name],
         saveDcBase: 10 + abilityMod,
         concentration: n + abilityMod,
+        spontaneous: c.name === 'Druid' ? summons(ch, maxLv) : [],
+        bonusSpells: c.name === 'Sorcerer' ? E.bonusSpells(ch) : [],
         unverified: !!c.verify,
         domain: domain && {
           name: domain.name,
@@ -2356,7 +2626,11 @@
     ((ch.spells && ch.spells.known) || []).forEach(function (name) {
       const sp = D.SPELL_BY_NAME[name];
       if (!sp) return;
-      const can = casting.filter(function (c) { return sp.lv[c.listKey] !== undefined; });
+      /* a bloodline bonus spell is known already: it takes none of the sorcerer's own */
+      const free = E.bonusSpells(ch).some(function (b) { return b.name === sp.name; });
+      const can = casting.filter(function (c) {
+        return sp.lv[c.listKey] !== undefined && !(free && c.cls === 'Sorcerer');
+      });
       if (!can.length || can.some(function (c) { return !c.known; })) return;
       if (can.length === 1) bump(can[0], sp.lv[can[0].listKey]);
       else shared.push({ sp: sp, can: can });
@@ -2560,6 +2834,14 @@
     const slots = E.choiceSlots(ch), taken = {}, said = {};
     const open = slots.filter(function (s) { return !s.value; }).length;
     if (open && (D.CHOICES)) warn('info', 'Class', open + ' class choice(s) still to make.');
+    const resisted = {};
+    slots.forEach(function (s) {
+      if (!s.detailOptions) return;
+      if (!s.detail) warn('info', 'Class', s.label + ' (' + s.cls + ' ' + s.level + '): choose the energy type.');
+      else if (resisted[s.detail]) warn('warn', 'Class', 'Energy Resistance is taken twice for '
+        + s.detail.toLowerCase() + '; it does not stack.');
+      resisted[s.detail] = true;
+    });
     E.classSkillGrants(ch).forEach(function (g) {
       if (g.options && !g.picked) warn('info', 'Skills', g.from + ': choose its class skill on the Skills card.');
     });
@@ -2608,8 +2890,14 @@
     const budget = d.skillRanks;
     if (budget.spent > budget.total) warn('warn', 'Skills', 'Spent ' + budget.spent + ' skill ranks of ' + budget.total + ' available — ' + (budget.spent - budget.total) + ' over.');
     d.skills.forEach(function (s) {
-      if (s.ranks > lvl) warn('warn', 'Skills', s.name + ' has ' + s.ranks + ' ranks; the cap is your character level (' + lvl + ').');
-      if (s.trainedOnly && s.ranks === 0 && s.misc > 0) warn('info', 'Skills', s.name + ' is trained-only and has no ranks, so it cannot be used.');
+      if (s.ranks > lvl) warn('warn', 'Skills', E.skillLabel(ch, s.key) + ' has ' + s.ranks + ' ranks; the cap is your character level (' + lvl + ').');
+      if (s.trainedOnly && s.ranks === 0 && s.misc > 0 && !s.via) warn('info', 'Skills', s.name + ' is trained-only and has no ranks, so it cannot be used.');
+    });
+
+    E.versatileChoices(ch).forEach(function (type) {
+      const set = d.skills.some(function (s) { return s.name === 'Perform' && sameText(s.spec, type.name); });
+      if (!set) warn('info', 'Skills', 'Versatile performance (' + type.name + '): no Perform skill is set to '
+        + type.name + ', so it changes nothing yet.');
     });
 
     /* feats */
@@ -2617,11 +2905,13 @@
     if (ch.feats.length > featsEarned) warn('warn', 'Feats', 'Has ' + ch.feats.length + ' feats but earned ' + featsEarned + '.');
     if (ch.feats.length < featsEarned) warn('info', 'Feats', (featsEarned - ch.feats.length) + ' feat slot(s) unspent.');
     const split = E.featSplit(ch, d);
-    if (split.unplaced > split.open && (split.bonusUsed < split.bonus || split.monkUsed < split.monk)) {
+    if (split.unplaced > split.open && (split.bonusUsed < split.bonus || split.monkUsed < split.monk
+        || split.bloodUsed < split.blood)) {
       const only = [];
       if (split.bonus) only.push('the ' + split.bonus + ' Fighter bonus slot(s) take combat feats only');
       if (split.monk) only.push('the ' + split.monk + ' Monk bonus slot(s) take the Monk list only');
-      warn('warn', 'Feats', split.unplaced + (split.monk ? ' feats need an ordinary slot' : ' feats are not combat feats') +
+      if (split.blood) only.push('the Sorcerer bloodline slot takes that bloodline’s list only');
+      warn('warn', 'Feats', split.unplaced + (split.monk || split.blood ? ' feats need an ordinary slot' : ' feats are not combat feats') +
         ', but only ' + split.open + ' slot(s) take them: ' + only.join(', and ') + '.');
     }
     ch.feats.forEach(function (f) {
@@ -2775,13 +3065,19 @@
 
   E.featSplit = function (ch, d) {
     const slots = E.monkSlots(ch), monk = slots.first + slots.wide;
-    const bonus = E.fighterFeats(ch), open = E.featsEarned(ch) - bonus - monk;
+    const blood = E.bloodlineSlots(ch);
+    const bonus = E.fighterFeats(ch), open = E.featsEarned(ch) - bonus - monk - blood;
     const combat = (ch.feats || []).filter(function (f) { return (D.FEAT_BY_NAME[f.name] || {}).type === 'combat'; }).length;
     const other = (ch.feats || []).length - combat;
-    const monkUsed = monk ? Object.keys(E.monkBonusFeats(ch, d || E.derive(ch))).length : 0;
-    const bonusUsed = Math.min(bonus, combat - monkUsed);
+    const monkSeated = monk ? E.monkBonusFeats(ch, d || E.derive(ch)) : {};
+    const monkUsed = Object.keys(monkSeated).length;
+    const bloodAt = blood ? E.bloodlineFeatAt(ch, monkSeated) : -1;
+    const bloodUsed = bloodAt >= 0 ? 1 : 0;
+    const bloodCombat = bloodUsed && (D.FEAT_BY_NAME[ch.feats[bloodAt].name] || {}).type === 'combat' ? 1 : 0;
+    const bonusUsed = Math.min(bonus, combat - monkUsed - bloodCombat);
     return { bonus: bonus, monk: monk, open: open, combat: combat, other: other, bonusUsed: bonusUsed,
-      monkUsed: monkUsed, unplaced: (ch.feats || []).length - monkUsed - bonusUsed };
+      monkUsed: monkUsed, blood: blood, bloodUsed: bloodUsed, bloodAt: bloodAt,
+      unplaced: (ch.feats || []).length - monkUsed - bonusUsed - bloodUsed };
   };
 
   /* One feat at 1st level and every odd level, +1 human bonus, + fighter bonus feats. */
@@ -3018,7 +3314,7 @@
     const slots = E.choiceSlots(ch);
     if (slots.some(function (s) { return /familiar/i.test(s.value); })) return '';
     const open = slots.some(function (s) {
-      return (s.list === 'arcaneBond' && !s.value) || (s.list === 'bloodline' && s.value === 'Arcane');
+      return s.list === 'arcaneBond' && !s.value;
     });
     const blight = E.archetypesOf(ch, 'Druid').some(function (a) { return a.name === 'Blight Druid'; });
     return open || (blight && E.classLevel(ch, 'Druid')) ? undefined : 'no';

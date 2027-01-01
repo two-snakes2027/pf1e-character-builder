@@ -4,6 +4,116 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2027-01-01 — Raging Climber and Swimmer, Feral Mutagen. Committed and pushed, NOT deployed
+
+The last two "gaps by class" rows. Feral Mutagen and the natural attack rule were checked on aonprd.com; the
+two rage powers are as the builder's CRB text has them (their aonprd page was not found).
+
+- **Raging Climber and Raging Swimmer** add the barbarian level to Climb or Swim while the rage switch is on.
+  The skill row says what it adds, on screen and on the sheet.
+- **Feral Mutagen:** while a mutagen is switched on, two claws (1d6) and a bite (1d8) join the Weapons card and
+  the sheet's Attacks table, with full Strength and the figures for using them beside a weapon (secondary).
+  Weapon Focus on claw or bite, Weapon Specialization, Weapon Finesse, Power Attack and the Amulet of Mighty
+  Fists count, as for wild shape. With no mutagen on, a line by the mutagen says what it would give.
+- **Also from Feral Mutagen:** +2 competence on Intimidate while a mutagen is on (an item's competence bonus
+  does not stack with it).
+- Not covered: wild shape (the form's own attacks stand), and other natural attacks (Animal Fury, Beast Totem
+  claws, bloodline claws, Tentacle). The attacks assume a Medium character, as every race here is.
+
+`barb_alch_tests.js` is now 56 checks with `noclimb` and `noferal` mutations; 8 fail against the previous
+code (one group stops at its first error). `./test.sh` passes. Seen in a local browser, signed out, on screen
+and with the print styles switched on; signed-in use and the print dialog were not tried.
+
+Undo: copy the `backups/*_pre-20270101_climb_feral` files back over the originals (this keeps the entries below).
+
+## 2027-01-01 — Sorcerer bloodline spells and feat, Eschew Materials, arcane bond. Committed and pushed, NOT deployed
+
+The Sorcerer row of "gaps by class". The prerequisite rule for the bloodline feat was checked on aonprd.com.
+
+- **Bonus spells** at sorcerer 3, 5 and 7, read from the bloodline's text. They are known free and do not
+  count against spells known, even when also recorded. The casting card and the PDF sheet name them; the
+  sheet prints their spell text. The picker will not add one again.
+- **Owner ruling:** a bonus spell on the banned list is replaced. Identify becomes Comprehend Languages,
+  Invisibility becomes Blur, Fly becomes Haste (`E.BONUS_SUBSTITUTES` in `engine.js`). The bloodline's rules
+  text under Class Choices still names the original spells.
+- **Elemental:** the starred spells say which energy replaces fire.
+- **Eschew Materials** is a free feat from sorcerer 1. A saved pick of it stays, with a note that it is free.
+- **Bloodline feat** at 7: one of the feat slots takes that bloodline's list only, and prerequisites still
+  apply. The Feats card names the list; the PDF has it in the bloodline's text.
+- **Arcane bond** is a new Class Choices pick for the Arcane bloodline (Familiar or Bonded object). With a
+  familiar the Arcane Bond power has no once-a-day count.
+
+New `sorcerer_tests.js` (55 checks, mutations `nosubs`, `nospells`, `noslot`, `nobond`, `noeschew`).
+Against the previous code it reports 18 failures and 9 passes (some groups stop at their first error).
+`./test.sh` passes. Seen in a local
+browser, signed out, on screen (desktop and phone width) and with the print styles switched on; signed-in use
+and the print dialog were not tried.
+
+Undo: copy the `backups/*_pre-20270101_sorcerer` files back over the originals (`classes.js` goes to
+`js/data/`) and remove `sorcerer_tests.js`.
+
+## 2027-01-01 — Barbarian rage powers and Alchemist bombs. Committed and pushed, NOT deployed
+
+The Barbarian and Alchemist rows of "gaps by class". Rules checked on aonprd.com.
+
+- **Energy Resistance** now has a second box under the pick for its energy type (kept in
+  `ch.choiceDetails`). The resistance (half barbarian level, minimum 1) shows under the saves and on the
+  sheet. A type already taken is blocked (the DM may override) and warned about.
+- **Swift Foot** adds 5 ft. a time while the rage switch is on. It is an enhancement bonus, so it does not
+  add to the Boots of Striding and Springing. The speed box and the sheet say what it adds.
+- **Bomb discoveries** (Acid, Concussive, Dispelling, Explosive, Frost, Shock, Smoke, Stink, Precise) get
+  their own line under the bomb numbers, on screen and on the sheet. Discoveries that open after level 7 are
+  not covered. The Smoke and Stink lines claim no damage, since their text states none.
+- **Craft (alchemy):** the alchemist level is shown beside the Craft row as the total "making alchemical
+  items", not added to it. The sheet has one Craft row, so its ranks count only when what is typed beside it
+  says alchemy.
+- Poison resistance and the mutagen, also on the list, were already applied; only a test was added.
+- Still text only: Raging Climber and Swimmer, and the Feral Mutagen claws and bite.
+
+New `barb_alch_tests.js` (37 checks, mutations `noswift`, `noresist`, `nobombs`, `nocraft`); 19 fail against
+the previous code. `./test.sh` passes. Seen in a local browser, signed out, on screen and in the print
+layout; signed-in use and the print dialog were not tried.
+
+Undo: copy the `backups/*_pre-20270101_barb_alch` files back over the originals and remove
+`barb_alch_tests.js`.
+
+## 2027-01-01 — Bardic Knowledge counts. Committed and pushed, NOT deployed
+
+It was listed as a feature but never added. Now every Knowledge skill gets half the bard level (minimum 1),
+shown in the Class column, and can be used with no ranks. Archetypes that replace it do not get it (Archivist
+and Savage Skald keep it). `bard_druid_tests.js` is now 56 checks with a `noknow` mutation; 7 fail against
+the engine before this change. `./test.sh` passes. Not looked at in a browser.
+
+Undo: copy the `backups/*_pre-20270101_bardknow` files back over the originals (this keeps the entry below).
+
+## 2027-01-01 — Druid summoning, bard versatile performance, more than one Perform. Committed and pushed, NOT deployed
+
+The Druid and Bard rows of "gaps by class" in `STILL_TO_DO.md`. Rules checked on aonprd.com.
+
+- **Druid:** "Spontaneous Casting" is now a 1st-level class feature. The Spellcasting card and the PDF sheet
+  name the summon nature's ally spells that can be cast that way (I at 1st up to IV at 7th), and the sheet
+  prints their spell text. Urban Druid gives the ability up (its `removes` changed in `archetypes.js` and in
+  `tools/import_psrd_archetypes.py`, by hand: the importer was not rerun).
+- **Perform:** the Skills card has "+ Perform" for another kind, each with its own ranks; ✕ removes an added
+  one and frees its ranks. The kind is picked from the nine in the rules. Saved ranks are untouched: the first
+  is still stored as `Perform`, the others as `Perform 2`, `Perform 3`. Something typed before (an import may
+  hold "lute, singing") stays as its own list entry until the player picks a kind.
+- **Versatile performance:** a Class Choices pick at bard 2 and again at 6. The two associated skills show the
+  Perform total where it is higher, marked "uses Perform (…)", and a trained-only one becomes usable. It needs
+  a Perform skill set to that kind; the rules check says so when none is. Archetypes that replace the feature
+  drop the pick.
+- The Perform total replaces the skill's whole bonus, so armor check penalty does not apply to Acrobatics or
+  Fly through Dance. That is a literal reading of the rule, not a ruling.
+- Skill Focus in "Perform (dance)" now goes to the Perform set to Dance, not to every Perform.
+- Craft and Profession are still one skill each.
+
+New `bard_druid_tests.js` (46 checks, mutations `urban`, `versatile`, `onlyone`); 29 fail against the previous
+code. `./test.sh` passes. Seen in a local browser, signed out, on screen and in the print layout; the print
+dialog itself and signed-in use were not tried.
+
+Undo: copy the `backups/*_pre-20270101_bard_druid` files back over the originals and remove
+`bard_druid_tests.js`. A saved `Perform 2` is then ignored on screen but still counts against skill ranks.
+
 ## 2027-01-01 — Draconic natural armor and Dreamspun initiative count. DEPLOYED `6832c266919e`
 
 Owner: "Add them" (the two bonuses the powers entry below only noted).

@@ -134,7 +134,7 @@ M = {
     ('Druid', 'Plains Druid'): shaped(),
     ('Druid', 'Swamp Druid'): shaped(),
     ('Druid', 'Urban Druid'): dict(
-        removes=[STRIDE, STEP, LURE, SHAPE], wildShape=-4, noCompanion=True,
+        removes=[STRIDE, STEP, LURE, SHAPE, r'^Spontaneous Casting$'], wildShape=-4, noCompanion=True,
         skillsAdd=['Diplomacy'] + KN('history', 'local', 'nobility'),
         bonus=[dict(at=2, skills=['Diplomacy'] + KN('history', 'local', 'nobility'), flat=2)],
         alters=['nature bond', 'spontaneous casting']),

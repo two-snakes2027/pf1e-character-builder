@@ -800,7 +800,8 @@
       const box = el('div', 'field');
       box.style.marginBottom = '12px';
       const at = slot.cls + ' ' + slot.level;
-      box.appendChild(el('label', '', slot.label + ' (' + at + ')' + (slot.value ? ': ' + slot.value : '')));
+      box.appendChild(el('label', '', slot.label + ' (' + at + ')' + (slot.value ? ': ' + slot.value : '')
+        + (slot.detail ? ' (' + slot.detail + ')' : '')));
       const sel = document.createElement('select');
       sel.className = 'btn no-print';
       sel.dataset.fk = 'choice:' + slot.key;
@@ -820,6 +821,26 @@
         recompute();
       };
       box.appendChild(sel);
+      if (slot.detailOptions) {
+        const kind = document.createElement('select');
+        kind.className = 'btn no-print';
+        kind.dataset.fk = 'detail:' + slot.key;
+        kind.setAttribute('aria-label', 'Energy type');
+        kind.appendChild(new Option('— energy type —', ''));
+        slot.detailOptions.forEach(function (t) {
+          const taken = t !== slot.detail && slots.some(function (o) { return o.detail === t; });
+          const opt = new Option(t + (taken ? '  — ' + (isDM() ? 'DM only: ' : '') + 'already taken' : ''), t);
+          opt.disabled = taken && !isDM();
+          kind.appendChild(opt);
+        });
+        kind.value = slot.detail;
+        kind.onchange = function () {
+          if (!CH.choiceDetails) CH.choiceDetails = {};
+          if (kind.value) CH.choiceDetails[slot.key] = kind.value; else delete CH.choiceDetails[slot.key];
+          recompute();
+        };
+        box.appendChild(kind);
+      }
       if (slot.option && slot.option.text) box.appendChild(bookText('choice-text', slot.option.text));
       host.appendChild(box);
     });
@@ -1043,7 +1064,7 @@
     add('Armor Class', DER.ac.total, 'touch ' + DER.ac.touch + ' · flat ' + DER.ac.flatFooted, true, 'ac');
     add('Initiative', sign(DER.init), 'DEX ' + sign(DER.mods.dex)
       + (DER.bloodInit ? ' · bloodline ' + sign(DER.bloodInit) : ''), false, 'init');
-    add('Speed', DER.speed + ' ft.', 'run ' + DER.speedRun + ' ft.'
+    add('Speed', DER.speed + ' ft.', 'run ' + DER.speedRun + ' ft.' + (DER.speedNote ? ' · ' + DER.speedNote : '')
       + (DER.form && (CH.forms || {})[DER.form.key] && CH.forms[DER.form.key].other
         ? ' · ' + CH.forms[DER.form.key].other : ''), false, 'speed');
     add('Base Attack', sign(DER.babBase), DER.attackSeq.map(sign).join(' / '), false, 'bab');
@@ -1171,6 +1192,7 @@
       sel.onchange = function () { flip('mutagen', sel.value); };
       row.appendChild(sel);
       host.appendChild(row);
+      if (E.hasFeralMutagen(CH)) line(E.FERAL_HINT);
     }
     if (E.hasFeat(CH, 'Power Attack')) {
       const step = 1 + Math.floor(Math.max(0, DER.babBase) / 4);
@@ -1181,6 +1203,9 @@
       const b = uses.bombs;
       line('Bombs ' + b.perDay + ' a day · ranged touch ' + sign(b.attack) + ' · ' + b.damage + ' fire · splash '
         + b.splash + ' · Reflex DC ' + b.dc + ' · ' + b.range + ' ft.');
+      b.kinds.forEach(function (k) { line(E.bombLine(k)); });
+      if (b.kinds.length > 1) line('A bomb takes only one of these changes.');
+      if (b.precise) line('Precise bombs: leave up to ' + b.precise + ' squares out of the splash.');
       ticks('bombs');
     }
     if (uses.wildShape) {
@@ -1486,9 +1511,10 @@
     const tb = $('weaponTable').querySelector('tbody');
     tb.innerHTML = '';
     const ws = DER.weapons || [];
+    const feral = DER.form ? [] : DER.natural || [];   /* a form's attacks are shown under In Play */
     const claimed = claimedRows().weapons, canMove = isDM() && !!myData();
-    $('weaponEmpty').hidden = ws.length > 0 || !!DER.form;
-    $('weaponTable').hidden = ws.length === 0 || !!DER.form;
+    $('weaponEmpty').hidden = ws.length > 0 || feral.length > 0 || !!DER.form;
+    $('weaponTable').hidden = (ws.length === 0 && feral.length === 0) || !!DER.form;
     $('weaponMelded').hidden = !DER.form;
 
     ws.forEach(function (w, i) {
@@ -1537,6 +1563,19 @@
       tr.appendChild(act);
       tb.appendChild(tr);
     });
+
+    /* Feral mutagen's claws and bite, while the mutagen is taken: nothing to equip or remove. */
+    feral.forEach(function (a) {
+      const tr = el('tr');
+      tr.appendChild(el('td'));
+      const nameTd = el('td', '', (a.count > 1 ? a.count + ' × ' : '') + a.name);
+      nameTd.appendChild(el('div', 'tiny dim', a.note));
+      tr.appendChild(nameTd);
+      [['num tot', sign(a.attack)], ['num', sign(a.attack)], ['', a.damage], ['num', a.threat], ['num', a.crit],
+        ['', a.type], ['num', '—'], ['tiny dim', 'natural, feral mutagen'],
+        ['no-print', '']].forEach(function (c) { tr.appendChild(el('td', c[0], c[1])); });
+      tb.appendChild(tr);
+    });
   }
 
   /* A spell the DM has ruled out: shown greyed, and only the DM may choose it (for an NPC). */
@@ -1582,6 +1621,14 @@
         const kn = Object.keys(c.known).map(Number).sort(function (a, b) { return a - b; })
           .map(function (L) { return (L ? ordinal(L) : (c.zeroLabel || 'cantrips')) + ' ' + c.known[L]; }).join('  ·  ');
         box.appendChild(el('div', 'tiny dim', 'spells known — ' + kn));
+      }
+      if (c.bonusSpells.length) {
+        box.appendChild(el('div', 'tiny dim', 'Bloodline spells, known free: '
+          + c.bonusSpells.map(E.bonusSpellText).join('  ·  ')));
+      }
+      if (c.spontaneous.length) {
+        box.appendChild(el('div', 'tiny dim', 'Spontaneous casting: lose a prepared spell (not an orison or the '
+          + 'domain spell) to cast ' + c.spontaneous.join('  ·  ') + ', at its level or lower.'));
       }
       slotPools.filter(function (p) { return p.cls === c.cls; }).forEach(function (p) {
         box.appendChild(el('div', 'play-line', ordinal(p.level) + '-level slots used today'));
@@ -1714,8 +1761,11 @@
         table('spells known', ['Can choose', 'Chosen'], b.known.map(function (r) {
           return { level: r.level, total: r.allowed, used: r.have, open: r.open, why: r.why };
         }));
-        if (b.cls === 'Sorcerer' || b.cls === 'Oracle') {
-          note('Bonus spells from a bloodline, mystery, cure or inflict do not use these up, but any you record here are counted.');
+        if (b.cls === 'Sorcerer') {
+          note('Bloodline bonus spells are known free and are not counted here.');
+        }
+        if (b.cls === 'Oracle') {
+          note('Bonus spells from a mystery, cure or inflict do not use these up, but any you record here are counted.');
         }
       }
       if (b.book) {
@@ -1776,8 +1826,14 @@
     meter.className = 'meter no-print' + (budget.left < 0 ? ' over' : '');
     meter.firstElementChild.style.width = pct + '%';
 
+    /* A stored record for one skill row, made when it is first written to. */
+    const skillRec = function (key) {
+      if (!CH.skills[key]) CH.skills[key] = { ranks: 0, misc: 0 };
+      return CH.skills[key];
+    };
     DER.skills.forEach(function (s) {
-      if (onlyRanked && !s.ranks) return;
+      /* an added Perform stays in view, or it would vanish as soon as it was added */
+      if (onlyRanked && !s.ranks && !s.extra && !s.via) return;
       const tr = el('tr');
       if (!s.usable) tr.className = 'muted-row';
       tr.appendChild(el('td', 'rowmark', s.isClass ? '★' : ''));
@@ -1785,26 +1841,47 @@
       if (s.trainedOnly) nm.appendChild(el('span', ' tiny dim', ' trained'));
       if (s.size) nm.appendChild(el('span', ' tiny dim', ' size ' + sign(s.size)));
       if (s.noRage) nm.appendChild(el('span', ' tiny dim', ' not while raging'));
-      if (/^(Craft|Perform|Profession)$/.test(s.name)) {
+      if (/^(Craft|Profession)$/.test(s.name)) {
         const sp = document.createElement('input');
-        sp.type = 'text'; sp.value = s.spec; sp.placeholder = 'which?'; sp.dataset.fk = 'sk:' + s.name + ':s';
+        sp.type = 'text'; sp.value = s.spec; sp.placeholder = 'which?'; sp.dataset.fk = 'sk:' + s.key + ':s';
         sp.style.cssText = 'width:96px;margin-left:6px;font-size:12px';
-        sp.oninput = function () {
-          if (!CH.skills[s.name]) CH.skills[s.name] = { ranks: 0, misc: 0 };
-          CH.skills[s.name].spec = sp.value;
-          persist();
-        };
+        sp.oninput = function () { skillRec(s.key).spec = sp.value; persist(); };
+        if (s.note) sp.onchange = recompute;
         nm.appendChild(sp);
       }
+      if (s.name === 'Perform') {
+        /* one of the nine kinds; something typed before this list existed stays as it is */
+        const kinds = D.PERFORM_TYPES.map(function (t) { return t.name; });
+        const opts = [['', 'which?']].concat(kinds.map(function (k) { return [k, k]; }));
+        if (s.spec && kinds.indexOf(s.spec) < 0) opts.push([s.spec, s.spec]);
+        const sel = selectOf(opts, s.spec);
+        sel.dataset.fk = 'sk:' + s.key + ':s';
+        sel.style.cssText = 'width:130px;margin-left:6px;font-size:12px';
+        sel.onchange = function () { skillRec(s.key).spec = sel.value; recompute(); };
+        nm.appendChild(sel);
+        const btn = el('button', 'btn sm no-print', s.extra ? '✕' : '+ Perform');
+        btn.type = 'button';
+        btn.title = s.extra ? 'Remove this Perform skill; its ranks are free again' : 'Add another kind of Perform';
+        btn.setAttribute('aria-label', btn.title);
+        btn.dataset.fk = 'sk:' + s.key + ':b';
+        btn.style.marginLeft = '6px';
+        btn.onclick = function () {
+          if (s.extra) E.removePerform(CH, s.key); else E.addPerform(CH);
+          recompute();
+        };
+        nm.appendChild(btn);
+      }
+      if (s.via) nm.appendChild(el('span', ' tiny dim', ' uses ' + s.via));
+      if (s.note) nm.appendChild(el('div', 'tiny dim', s.note));
       tr.appendChild(nm);
       tr.appendChild(el('td', 'tiny dim', s.ab.toUpperCase()));
 
       const rk = el('td', 'num');
       const inp = document.createElement('input');
-      inp.type = 'number'; inp.min = 0; inp.max = E.rankLimit(CH, s.name); inp.value = s.ranks; inp.dataset.fk = 'sk:' + s.name + ':r';
+      inp.type = 'number'; inp.min = 0; inp.max = E.rankLimit(CH, s.key); inp.value = s.ranks; inp.dataset.fk = 'sk:' + s.key + ':r';
       inp.oninput = function () {
-        if (!CH.skills[s.name]) CH.skills[s.name] = { ranks: 0, misc: 0 };
-        const ranks = E.cappedRanks(CH, s.name, inp.value), level = E.totalLevel(CH);
+        const rec = skillRec(s.key);
+        const ranks = E.cappedRanks(CH, s.key, inp.value), level = E.totalLevel(CH);
         if (Number(inp.value) > ranks) {
           inp.value = ranks;
           const total = E.skillRankBudget(CH).total;
@@ -1812,7 +1889,7 @@
             : ranks >= level ? 'A skill can hold no more ranks than your level (' + level + ').'
               : 'You have no more skill ranks to spend (' + total + ' in all).', 'warn', 4000);
         }
-        CH.skills[s.name].ranks = ranks;
+        rec.ranks = ranks;
         recompute();
       };
       rk.appendChild(inp); tr.appendChild(rk);
@@ -1824,10 +1901,9 @@
 
       const ms = el('td', 'num');
       const mi = document.createElement('input');
-      mi.type = 'number'; mi.value = s.misc; mi.dataset.fk = 'sk:' + s.name + ':m';
+      mi.type = 'number'; mi.value = s.misc; mi.dataset.fk = 'sk:' + s.key + ':m';
       mi.oninput = function () {
-        if (!CH.skills[s.name]) CH.skills[s.name] = { ranks: 0, misc: 0 };
-        CH.skills[s.name].misc = Number(mi.value) || 0;
+        skillRec(s.key).misc = Number(mi.value) || 0;
         recompute();
       };
       ms.appendChild(mi); tr.appendChild(ms);
@@ -1904,7 +1980,10 @@
     const split = E.featSplit(CH, DER);
     $('featHint').textContent = CH.feats.length + ' of ' + earned + ' slots used'
       + (split.bonus ? ' · Fighter bonus (combat only) ' + split.bonusUsed + ' of ' + split.bonus : '')
-      + (split.monk ? ' · Monk bonus (no prerequisites) ' + split.monkUsed + ' of ' + split.monk : '');
+      + (split.monk ? ' · Monk bonus (no prerequisites) ' + split.monkUsed + ' of ' + split.monk : '')
+      + (split.blood ? ' · Bloodline feat ' + split.bloodUsed + ' of ' + split.blood + ' (from: '
+        + E.bloodlineFeats(CH).map(function (l) { return l.name + (l.skill ? ' (' + l.skill + ')' : ''); }).join(', ')
+        + ')' : '');
 
     /* Feats a class hands out free: they take no slot and cannot be removed. */
     const free = [];
@@ -1933,6 +2012,7 @@
       const head = el('div', 'e-head');
       head.appendChild(el('span', 'e-name', f.name + (f.choice ? ' (' + f.choice + ')' : '')));
       if (def) head.appendChild(el('span', 'e-meta', def.src + ' · ' + def.type));
+      if (i === split.bloodAt) head.appendChild(el('span', 'e-meta', 'bloodline slot'));
       const problems = E.featPrereqProblems(CH, DER, f);
       if (problems.length) head.appendChild(el('span', ' badge warn', 'unmet'));
       const x = el('button', 'btn sm e-x no-print', '×');
@@ -3017,6 +3097,11 @@
         why = 'no open ' + (a.level ? ordinal(a.level) + '-level' : 'orison') + ' slot';
       }
       const banned = E.isBanned(s.name);
+      /* a bloodline spell is not picked again, unless another class could hold it */
+      const blood = casting.some(function (c) {
+        return c.bonusSpells.some(function (b) { return b.name === s.name; });
+      }) && !casting.some(function (c) { return c.cls !== 'Sorcerer' && s.lv[c.listKey] !== undefined; });
+      if (blood) why = 'already known from your bloodline';
       if (spellLocked(s.name)) why = 'not allowed for players in this adventure';
       return {
         value: s.name, search: (s.name + ' ' + s.school + ' ' + s.desc).toLowerCase(),

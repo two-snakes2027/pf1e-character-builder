@@ -61,6 +61,22 @@
     { name: 'Use Magic Device', ab: 'cha', tr: true,  acp: false }
   ];
 
+  /* The nine kinds of Perform, each with the two skills a bard's versatile performance puts it
+     in place of (CRB, checked on aonprd.com). */
+  D.PERFORM_TYPES = [
+    ['Act', 'Bluff', 'Disguise'],
+    ['Comedy', 'Bluff', 'Intimidate'],
+    ['Dance', 'Acrobatics', 'Fly'],
+    ['Keyboard instruments', 'Diplomacy', 'Intimidate'],
+    ['Oratory', 'Diplomacy', 'Sense Motive'],
+    ['Percussion instruments', 'Handle Animal', 'Intimidate'],
+    ['Sing', 'Bluff', 'Sense Motive'],
+    ['String instruments', 'Bluff', 'Diplomacy'],
+    ['Wind instruments', 'Diplomacy', 'Handle Animal']
+  ].map(function (t) {
+    return { name: t[0], skills: [t[1], t[2]], text: 'In place of ' + t[1] + ' and ' + t[2] + '.' };
+  });
+
   /* ---------------------------------------------------------------- RACES (CRB ch.2)
      HOUSE RULE (owner, locked): the Hyborian Age permits HUMANS ONLY. The other six Core races
      are deliberately absent, not hidden — there is no dropdown to unhide. What distinguishes one
