@@ -22,14 +22,14 @@
 ## Then: gaps by class
 | Class (players) | Missing |
 |---|---|
-| ~~Druid (Irwin, Jason)~~ | ~~Spontaneous summoning is not listed~~ Done 2027-01-01, not deployed |
-| ~~Bard (Scott, maybe Roy)~~ | ~~Versatile Performance; more than one Perform skill~~ Done 2027-01-01, not deployed |
-| ~~Bard (Scott, maybe Roy)~~ | ~~Bardic Knowledge is listed but not added~~ Done 2027-01-01, not deployed |
-| ~~Sorcerer (Roger)~~ | ~~Bloodline bonus spells; free Eschew Materials; bloodline feat list; arcane bond (Arcane only)~~ Done 2027-01-01, not deployed (banned bonus spells are replaced) |
-| ~~Barbarian (one of Bill/Jeff/Stef, maybe James)~~ | ~~Energy type for some rage powers; Swift Foot adds no speed~~ Done 2027-01-01, not deployed |
-| ~~Barbarian~~ | ~~Raging Climber and Swimmer are not added to Climb or Swim~~ Done 2027-01-01, not deployed |
-| ~~Alchemist (one of Bill/Jeff/Stef)~~ | ~~Bomb-changing discoveries; Craft (alchemy) class bonus~~ Done 2027-01-01, not deployed (mutagen and poison resistance were already applied) |
-| ~~Alchemist~~ | ~~Feral Mutagen claws and bite are not added to attacks~~ Done 2027-01-01, not deployed |
+| ~~Druid (Irwin, Jason)~~ | ~~Spontaneous summoning is not listed~~ Done 2027-01-01, deployed |
+| ~~Bard (Scott, maybe Roy)~~ | ~~Versatile Performance; more than one Perform skill~~ Done 2027-01-01, deployed |
+| ~~Bard (Scott, maybe Roy)~~ | ~~Bardic Knowledge is listed but not added~~ Done 2027-01-01, deployed |
+| ~~Sorcerer (Roger)~~ | ~~Bloodline bonus spells; free Eschew Materials; bloodline feat list; arcane bond (Arcane only)~~ Done 2027-01-01, deployed (banned bonus spells are replaced) |
+| ~~Barbarian (one of Bill/Jeff/Stef, maybe James)~~ | ~~Energy type for some rage powers; Swift Foot adds no speed~~ Done 2027-01-01, deployed |
+| ~~Barbarian~~ | ~~Raging Climber and Swimmer are not added to Climb or Swim~~ Done 2027-01-01, deployed |
+| ~~Alchemist (one of Bill/Jeff/Stef)~~ | ~~Bomb-changing discoveries; Craft (alchemy) class bonus~~ Done 2027-01-01, deployed (mutagen and poison resistance were already applied) |
+| ~~Alchemist~~ | ~~Feral Mutagen claws and bite are not added to attacks~~ Done 2027-01-01, deployed |
 | Fighter (one of Bill/Jeff/Stef) | Nothing significant |
 
 ## Only if chosen

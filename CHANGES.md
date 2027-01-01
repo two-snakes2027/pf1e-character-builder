@@ -4,7 +4,7 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
-## 2027-01-01 — Raging Climber and Swimmer, Feral Mutagen. Committed and pushed, NOT deployed
+## 2027-01-01 — Raging Climber and Swimmer, Feral Mutagen. DEPLOYED `f1045accf1e4` (no restart)
 
 The last two "gaps by class" rows. Feral Mutagen and the natural attack rule were checked on aonprd.com; the
 two rage powers are as the builder's CRB text has them (their aonprd page was not found).
@@ -26,7 +26,7 @@ and with the print styles switched on; signed-in use and the print dialog were n
 
 Undo: copy the `backups/*_pre-20270101_climb_feral` files back over the originals (this keeps the entries below).
 
-## 2027-01-01 — Sorcerer bloodline spells and feat, Eschew Materials, arcane bond. Committed and pushed, NOT deployed
+## 2027-01-01 — Sorcerer bloodline spells and feat, Eschew Materials, arcane bond. DEPLOYED `f1045accf1e4` (no restart)
 
 The Sorcerer row of "gaps by class". The prerequisite rule for the bloodline feat was checked on aonprd.com.
 
@@ -52,7 +52,7 @@ and the print dialog were not tried.
 Undo: copy the `backups/*_pre-20270101_sorcerer` files back over the originals (`classes.js` goes to
 `js/data/`) and remove `sorcerer_tests.js`.
 
-## 2027-01-01 — Barbarian rage powers and Alchemist bombs. Committed and pushed, NOT deployed
+## 2027-01-01 — Barbarian rage powers and Alchemist bombs. DEPLOYED `f1045accf1e4` (no restart)
 
 The Barbarian and Alchemist rows of "gaps by class". Rules checked on aonprd.com.
 
@@ -77,7 +77,7 @@ layout; signed-in use and the print dialog were not tried.
 Undo: copy the `backups/*_pre-20270101_barb_alch` files back over the originals and remove
 `barb_alch_tests.js`.
 
-## 2027-01-01 — Bardic Knowledge counts. Committed and pushed, NOT deployed
+## 2027-01-01 — Bardic Knowledge counts. DEPLOYED `f1045accf1e4` (no restart)
 
 It was listed as a feature but never added. Now every Knowledge skill gets half the bard level (minimum 1),
 shown in the Class column, and can be used with no ranks. Archetypes that replace it do not get it (Archivist
@@ -86,7 +86,7 @@ the engine before this change. `./test.sh` passes. Not looked at in a browser.
 
 Undo: copy the `backups/*_pre-20270101_bardknow` files back over the originals (this keeps the entry below).
 
-## 2027-01-01 — Druid summoning, bard versatile performance, more than one Perform. Committed and pushed, NOT deployed
+## 2027-01-01 — Druid summoning, bard versatile performance, more than one Perform. DEPLOYED `f1045accf1e4` (no restart)
 
 The Druid and Bard rows of "gaps by class" in `STILL_TO_DO.md`. Rules checked on aonprd.com.
 
