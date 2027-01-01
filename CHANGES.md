@@ -4,6 +4,33 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2027-01-01 — Class powers read in full. DEPLOYED `8fd2e1895611`
+
+Owner: "now fix the cut-off bloodline and power descriptions". Both importers cut text at 90–900
+characters and added "…".
+
+- `tools/import_psrd_choices.py` and `tools/import_psrd_archetypes.py` cut nothing, keep one line to a
+  paragraph, and print tables a row to a line (dragon types, elements, Quick Disguise times — that last
+  table was dropped before).
+- Added, having never been read: every bloodline's bonus feats and arcana, each order's edicts, and the
+  lists inside five archetype features (hunter's tricks, adaptations, shifter's forms, aspects).
+- Necromancy's Grave Touch was missing only because the school text was cut before reaching it.
+- Bloodline powers above 7th level are still left out. Only `text` fields changed in `choices.js` and
+  `archetypes.js` (compared field by field; nothing got shorter).
+- `js/ui.js` and `css/styles.css`: class choices, class features, archetypes and the level-up box show
+  paragraphs, with names in bold where there are several; class choice text is larger and darker.
+  `js/sheet.js` and `css/sheet.css`: the same on the PDF sheet, and a long entry may break across pages.
+- New `text_tests.js` (in `test.sh`, mutations `cut` and `flat`). 121 of its checks fail on the old data.
+
+`./test.sh` passes with every mutation caught. Tried in a local copy on screen and at phone width, and the
+sheet printed to PDF with headless Chrome. Not tried signed in. Deployed 2027-01-01 (no restart); server
+backup `/opt/pf1cb/backups/served_pre-fulltext_20270101_212236.tgz`.
+
+Undo: copy back `backups/*_pre-20270101_fulltext` (remove the suffix; `tools/`, `js/data/`, `js/`, `css/`,
+root) and delete `text_tests.js`.
+
+---
+
 ## 2027-01-01 — Illegal picks are blocked, the DM may override. DEPLOYED `184a398194f7`
 
 Owner: "Block, DM overrides" (this ends "warn, never block" for picks; README reworded).

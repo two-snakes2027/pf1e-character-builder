@@ -23,11 +23,11 @@ for r in rows:
 
 
 def text(r):
-    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', r[4] or r[5] or ''))).strip()
-
-
-def cut(s, n=900):
-    return s if len(s) <= n else s[:n].rsplit(' ', 1)[0] + ' …'
+    """A node's own words, one line to a paragraph."""
+    h = re.sub(r'</i>(?=s\b)', '', r[4] or r[5] or '')
+    parts = (re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', x))).strip()
+             for x in re.split(r'</(?:p|li)>|<br\s*/?>', h))
+    return '\n'.join(re.sub(r'(?<=[—(]) | (?=[,.;:)])', '', x) for x in parts if x)
 
 
 KN = lambda *k: ['Knowledge (%s)' % x for x in k]
@@ -285,7 +285,13 @@ def flat(node):
 
 def whole(c):
     """A feature's own words; where it is only a list, the list's."""
-    return text(c) or ' '.join('%s: %s' % (k[3], text(k)) for k in kids[c[0]] if k[3])
+    return text(c) or '\n'.join('%s: %s' % (k[3], text(k)) for k in kids[c[0]] if k[3])
+
+
+def shown(c):
+    """All of a feature: its own words and every part under it (hunter's tricks, shifter's forms).
+    What the feature does to the sheet is still read from whole(), its own words."""
+    return '\n'.join(filter(None, [text(c)] + ['%s: %s' % (k[3], shown(k)) for k in kids[c[0]] if k[3]]))
 
 
 def nodes():
@@ -313,11 +319,11 @@ for cls, name, node in nodes():
         clash.update(names)
         lvl = level_of(name, c[3], t)
         if lvl <= 7:
-            f = {'name': c[3], 'lvl': lvl, 'text': cut(t)}
+            f = {'name': c[3], 'lvl': lvl, 'text': shown(c)}
             if names:
                 f['replaces'] = ', '.join(names)
             features.append(f)
-    a = {'cls': cls, 'name': name, 'text': cut(text(node), 500), 'features': features,
+    a = {'cls': cls, 'name': name, 'text': text(node), 'features': features,
          'clash': sorted(clash)}
     a.update(mech)
     a.setdefault('removes', [])

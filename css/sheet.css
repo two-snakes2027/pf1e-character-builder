@@ -46,6 +46,9 @@
 
   #sheet .sh-entry { break-inside: avoid; margin-bottom: 3pt; }
   #sheet .sh-text { color: #222; }
+  #sheet .sh-long { break-inside: auto; }
+  #sheet .sh-text > div { margin-top: 1.5pt; break-inside: avoid; }
+  #sheet .sh-text > div:first-child { margin-top: 0; break-before: avoid; }
   #sheet .sh-pre { white-space: pre-wrap; }
   #sheet .sh-ticks { letter-spacing: 1.5pt; font-size: 10pt; }
   #sheet .sh-prep td:first-child { width: 20%; }

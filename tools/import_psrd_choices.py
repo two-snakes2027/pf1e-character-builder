@@ -22,6 +22,19 @@ def text(h):
     return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', h or ''))).strip()
 
 
+def paras(h):
+    """The same, one line to a paragraph, without the spaces that dropping a tag leaves behind."""
+    h = re.sub(r'</i>(?=s\b)', '', h or '')
+    parts = (text(x) for x in re.split(r'</(?:p|li)>|<br\s*/?>', h))
+    return '\n'.join(re.sub(r'(?<=[—(]) | (?=[,.;:)])', '', x) for x in parts if x)
+
+
+def table(h):
+    """A table, one line to a row."""
+    return '\n'.join(' — '.join(text(c) for c in re.findall(r'<t[hd]\b[^>]*>(.*?)</t[hd]>', row, re.S))
+                     for row in re.findall(r'<tr\b[^>]*>(.*?)</tr>', h or '', re.S))
+
+
 class Book:
     def __init__(self, name):
         db = sqlite3.connect('file:%s?mode=ro' % os.path.join(DIR, 'book-%s.db' % name), uri=True)
@@ -55,21 +68,19 @@ class Book:
         return None
 
     def full(self, r):
-        """A node's own text followed by everything under it."""
-        return ' '.join(filter(None, [text(r[4]) or text(r[5])] + [
-            ((c[3] + ': ') if c[3] else '') + self.full(c) for c in self.kids[r[0]] if c[2] != 'table']))
+        """A node's own text followed by everything under it, never shortened."""
+        if r[2] == 'table':
+            return table(r[4])
+        return '\n'.join(filter(None, [paras(r[4]) or paras(r[5])] + [
+            ((c[3] + ': ') if c[3] and c[2] != 'table' else '') + self.full(c) for c in self.kids[r[0]]]))
 
 
 cr, apg = Book('cr'), Book('apg')
 
 
-def cut(s, n=600):
-    return s if len(s) <= n else s[:n].rsplit(' ', 1)[0] + ' …'
-
-
 def option(name, body, **more):
     name = re.sub(r'\*+$', '', name).strip()
-    o = {'name': name, 'text': cut(body)}
+    o = {'name': name, 'text': body}
     m = re.search(r'(?:must|and) be at least (\d+)(?:st|nd|rd|th) level', body)
     if m:
         o['lvl'] = int(m.group(1))
@@ -127,27 +138,39 @@ for c in cr.children(cr.at(C + 'Cleric > Class Features > Domains')):
         continue
     granted, spells = cr.child(c, 'Granted Powers'), cr.child(c, 'Domain Spells')
     body = cr.full(granted) if granted else cr.full(c)
-    sp = text(spells[4]) if spells else ''
+    sp = paras(spells[4]) if spells else ''
     m = re.search(r'^(.*?), 5th', sp)
-    domains.append({'name': c[3][:-7], 'src': 'CRB', 'text': cut(body, 500) + (' Domain spells: ' + m.group(1) + '.' if m else '')})
+    # engine.js reads the spells from here to the end of the text: keep them last
+    domains.append({'name': c[3][:-7], 'src': 'CRB', 'text': body + ('\nDomain spells: ' + m.group(1) + '.' if m else '')})
 lists['domain'] = sorted(domains, key=lambda o: o['name'])
 
 bloodlines = []
 for book, path, src in ((cr, C + 'Sorcerer > Sorcerer Bloodlines', 'CRB'), (apg, A + 'Sorcerer > Bloodlines', 'APG')):
     for c in book.children(book.at(path)):
-        skill, spells, pw = (book.child(c, n) for n in ('Class Skill', 'Bonus Spells', 'Bloodline Powers'))
+        skill, spells, feats, arcana, pw = (book.child(c, n) for n in (
+            'Class Skill', 'Bonus Spells', 'Bonus Feats', 'Bloodline Arcana', 'Bloodline Powers'))
         if not pw:
             continue
         early = []
         for p in book.children(pw):
             body = book.full(p)
+            if p[2] == 'table':
+                # the introduction is what says what the table is for
+                early += [paras(pw[4]), body]
+                continue
             m = re.search(r'At (\d+)(?:st|nd|rd|th) level', body)
             if p[3] and (not m or int(m.group(1)) <= 7):
-                early.append(p[3] + ': ' + cut(body, 220))
-        st = book.full(skill) if skill else ''
+                early.append(p[3] + ': ' + body)
+        for part, name in ((skill, 'Class Skill'), (spells, 'Bonus Spells'), (feats, 'Bonus Feats'),
+                           (arcana, 'Bloodline Arcana')):
+            if not part:
+                raise SystemExit('%s bloodline has no %s' % (c[3], name))
+        st = book.full(skill)
         bloodlines.append({'name': c[3], 'src': src, 'classSkills': skills_in(st),
-                           'text': 'Class skill: ' + st + ' Bonus spells: ' + cut(book.full(spells) if spells else '', 90)
-                                   + ' Powers: ' + ' '.join(early)})
+                           'text': '\n'.join(['Class skill: ' + st,
+                                              'Bonus spells: ' + book.full(spells).lstrip(': '),
+                                              'Bonus feats: ' + book.full(feats),
+                                              'Arcana: ' + book.full(arcana)] + early)})
 lists['bloodline'] = sorted(bloodlines, key=lambda o: o['name'])
 
 schools = []
@@ -165,7 +188,7 @@ for c in apg.children(apg.at(C + 'Oracle > Mysteries')):
         continue
     st = apg.full(skill)
     mysteries.append({'name': c[3], 'src': 'APG', 'classSkills': skills_in(st),
-                      'text': st + ' Bonus spells: ' + cut(apg.full(spells), 120)})
+                      'text': st + '\nBonus spells: ' + apg.full(spells)})
     lists['revelation:' + c[3]] = sorted([option(p[3], apg.full(p), src='APG') for p in apg.children(rev) if p[3]],
                                          key=lambda o: o['name'])
 lists['mystery'] = sorted(mysteries, key=lambda o: o['name'])
@@ -178,8 +201,9 @@ for c in apg.children(apg.at(C + 'Cavalier > Cavalier Orders')):
     st = apg.full(parts['Skills'])
     listed = st.split('class skills')[0]
     orders.append({'name': c[3].replace('Order of the ', ''), 'src': 'APG', 'classSkills': skills_in(listed),
-                   'text': 'Challenge: ' + cut(apg.full(parts['Challenge']), 220) + ' Skills: ' + cut(st, 220)
-                           + ' Abilities: ' + cut(apg.full(parts['Order Abilities']), 300)})
+                   'text': '\n'.join('%s: %s' % (label, apg.full(parts[n])) for label, n in (
+                       ('Edicts', 'Edicts'), ('Challenge', 'Challenge'), ('Skills', 'Skills'),
+                       ('Abilities', 'Order Abilities')) if parts[n])})
 lists['order'] = sorted(orders, key=lambda o: o['name'])
 
 
@@ -204,7 +228,7 @@ lists['combatStyle'] = styles
 
 # Patrons: one child section per theme, holding its spells by witch level.
 patron = next(r for r in apg.rows if r[3] == 'Patron Spells')
-lists['patron'] = [{'name': c[3], 'src': 'APG', 'text': cut(text(c[4]).replace('*', ''), 130)}
+lists['patron'] = [{'name': c[3], 'src': 'APG', 'text': paras(c[4]).replace('*', '')}
                    for c in apg.children(patron) if c[3]]
 
 lists['arcaneBond'] = [{'name': 'Familiar', 'src': 'CRB', 'text': 'A magical animal companion that grants a bonus. Record the animal under Other abilities.'},

@@ -26,6 +26,18 @@
     if (txt !== undefined && txt !== null) n.textContent = txt;
     return n;
   };
+  /* Rules text from the books: one paragraph to a line, with the name it opens on in bold. */
+  const bookText = function (cls, text) {
+    const box = el('div', 'booktext ' + cls), lines = String(text || '').split('\n');
+    lines.forEach(function (line) {
+      /* a single paragraph has no named parts: a colon in it is only a colon */
+      const p = el('p'), name = lines.length > 1 && /^[A-Z][^.:]{0,40}:(?= )/.exec(line);
+      if (name) p.appendChild(el('strong', '', name[0]));
+      p.appendChild(document.createTextNode(name ? line.slice(name[0].length) : line));
+      box.appendChild(p);
+    });
+    return box;
+  };
   const sign = E.sign;
   /* "1th 2 (DC 14)" was on the live sheet: the level was being concatenated with a hardcoded
      "th". Spell levels only run 0-9 here, so a small table is enough and cannot go wrong. */
@@ -719,10 +731,8 @@
       if (features.length) {
         body.appendChild(el('strong', '', 'New from ' + cls));
         features.forEach(function (f) {
-          const p = el('p', '');
-          p.appendChild(el('strong', '', f.name + '. '));
-          p.appendChild(document.createTextNode(f.text || ''));
-          body.appendChild(p);
+          body.appendChild(el('p', '')).appendChild(el('strong', '', f.name));
+          body.appendChild(bookText('new-feature', f.text));
         });
       }
 
@@ -810,7 +820,7 @@
         recompute();
       };
       box.appendChild(sel);
-      if (slot.option && slot.option.text) box.appendChild(el('div', 'tiny', slot.option.text));
+      if (slot.option && slot.option.text) box.appendChild(bookText('choice-text', slot.option.text));
       host.appendChild(box);
     });
   }
@@ -1900,7 +1910,7 @@
         head.appendChild(el('span', 'e-name', f.name));
         head.appendChild(el('span', 'e-meta', 'level ' + f.lvl + (f.archetype ? ' · ' + f.archetype : '')));
         box.appendChild(head);
-        box.appendChild(el('div', 'e-body', f.text));
+        box.appendChild(bookText('e-body', f.text));
         if (f.replaces) box.appendChild(el('div', 'tiny dim', 'Replaces: ' + f.replaces));
         host.appendChild(box);
       });
@@ -1927,7 +1937,7 @@
       x.onclick = function () { set(names.filter(function (n) { return n !== a.name; })); };
       head.appendChild(x);
       box.appendChild(head);
-      box.appendChild(el('div', 'e-body', a.text));
+      box.appendChild(bookText('e-body', a.text));
       if (a.pick) {
         const weapons = D.WEAPONS.filter(function (w) { return a.pick.options !== 'martial' || w.cat === 'martial'; });
         const sel = selectOf([['', '— choose the ' + a.pick.label + ' —']]

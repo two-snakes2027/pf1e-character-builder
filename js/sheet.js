@@ -36,9 +36,16 @@
           + r.cells.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table>';
   };
+  /* One paragraph to a line. Only an entry of several may break across columns and pages. */
   const entry = function (name, meta, text) {
-    return '<div class="sh-entry"><b>' + esc(name) + '</b>' + (meta ? ' <i>' + esc(meta) + '</i>' : '')
-      + (text ? '<div class="sh-text">' + esc(text) + '</div>' : '') + '</div>';
+    const lines = text ? String(text).split('\n').filter(Boolean) : [];
+    return '<div class="sh-entry' + (lines.length > 1 ? ' sh-long' : '') + '"><b>' + esc(name) + '</b>'
+      + (meta ? ' <i>' + esc(meta) + '</i>' : '')
+      + (lines.length ? '<div class="sh-text">' + lines.map(function (l) {
+        /* a single paragraph has no named parts: a colon in it is only a colon */
+        const h = esc(l);
+        return '<div>' + (lines.length > 1 ? h.replace(/^[A-Z][^.:]{0,40}:(?= )/, '<b>$&</b>') : h) + '</div>';
+      }).join('') + '</div>' : '') + '</div>';
   };
   const box = function (label, value, sub) {
     return '<div class="sh-box"><span class="sh-label">' + esc(label) + '</span><span class="sh-value">' + value + '</span>'

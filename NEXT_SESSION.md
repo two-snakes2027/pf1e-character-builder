@@ -3,6 +3,10 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **Live build is `8fd2e1895611`, 2027-01-01:** class powers and bloodlines read in full (top entry of
+> `CHANGES.md`). Deployed (no restart) and committed. Checked on the live page signed out only; signed-in use
+> was not tried. This replaces the build stamps below.
+
 > **Live build is `184a398194f7`, 2027-01-01:** illegal picks are blocked and the DM may override (top entry
 > of `CHANGES.md`). Deployed (no restart), committed and pushed. Seen on the live page signed out only; a
 > real DM sign-in was not tried. This replaces the build stamps below.
