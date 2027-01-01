@@ -163,7 +163,9 @@
 
     const nl = $('fNative');
     nl.appendChild(new Option('— choose —', ''));
-    D.LANGUAGES.forEach(function (l) { nl.appendChild(new Option(l, l)); });
+    D.LANGUAGES.forEach(function (l) {
+      if (D.DEAD_LANGUAGES.indexOf(l) < 0) nl.appendChild(new Option(l, l));
+    });
 
     const ar = $('selArmor');
     D.ARMOR.forEach(function (a) {
@@ -2194,7 +2196,7 @@
         field.appendChild(new Option('— choose a language —', ''));
         D.LANGUAGES.forEach(function (n) {
           if (n !== l && taken.indexOf(n) >= 0) return;
-          field.appendChild(new Option(n, n));
+          field.appendChild(new Option(D.DEAD_LANGUAGES.indexOf(n) < 0 ? n : n + ' (no longer spoken)', n));
         });
         field.value = l;
         field.onchange = function () { CH.languages[i] = field.value; recompute(); };

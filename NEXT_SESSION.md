@@ -3,6 +3,10 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **Live build is `5ec6f12896c4`, 2027-01-01:** Acheronian, Atlantean and Lemurian can be learned, marked "no
+> longer spoken" and not offered as native; Howard is the authority on spelling (top entry of `CHANGES.md`).
+> Deployed (no restart) and committed. Not tried signed in or in print. This replaces the build stamps below.
+
 > **Live build is `6c75e07c7640`, 2026-12-28:** the feats "qualify" filter hides more unmet feats (top entry
 > of `CHANGES.md`). Deployed (no restart), committed and pushed. Not tried on the live page or signed in.
 > This replaces the build stamps below.

@@ -732,6 +732,14 @@ function mk(over) {
   ['Aquilonian', 'Nemedian', 'Zamoran', 'Stygian', 'Cimmerian', 'Turanian'].forEach(function (l) {
     eq(l + ' is offered', list.indexOf(l) >= 0, true);
   });
+  ['Acheronian', 'Atlantean', 'Lemurian', 'Pictish'].forEach(function (l) {
+    eq(l + ' is offered', list.indexOf(l) >= 0, true);
+  });
+  eq('the dead tongues are marked, and Pictish is not one', D.DEAD_LANGUAGES,
+    ['Acheronian', 'Atlantean', 'Lemurian']);
+  eq('no homeland speaks a dead tongue', D.HOMELANDS.filter(function (h) {
+    return (D.DEAD_LANGUAGES || []).indexOf((D.HOMELAND_LANGUAGE || {})[h]) >= 0;
+  }), []);
   const ch = E.blankCharacter();
   eq('a new character speaks nothing until chosen', [ch.nativeLanguage, ch.languages], ['', []]);
   const asks = function () {

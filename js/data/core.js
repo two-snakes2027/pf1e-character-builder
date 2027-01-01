@@ -88,11 +88,14 @@
   /* One language to a kingdom or people (owner). There is no "Common": everyone has a native
      language from this list, and learns the others one at a time. */
   D.LANGUAGES = [
-    'Aesir', 'Aquilonian', 'Argossean', 'Border Kingdom', 'Brythunian', 'Cimmerian', 'Corinthian',
-    'Hyperborean', 'Hyrkanian', 'Iranistani', 'Keshani', 'Khitan', 'Kothic', 'Kushite', 'Nemedian',
+    'Acheronian', 'Aesir', 'Aquilonian', 'Argossean', 'Atlantean', 'Border Kingdom', 'Brythunian', 'Cimmerian', 'Corinthian',
+    'Hyperborean', 'Hyrkanian', 'Iranistani', 'Keshani', 'Khitan', 'Kothic', 'Kushite', 'Lemurian', 'Nemedian',
     'Ophirean', 'Pictish', 'Shemitish', 'Stygian', 'Turanian', 'Vanir', 'Vendhyan', 'Zamoran',
     'Zingaran'
   ];
+
+  /* Tongues nobody speaks any more (owner): they can be learned, but are no one's native language. */
+  D.DEAD_LANGUAGES = ['Acheronian', 'Atlantean', 'Lemurian'];
 
   /* What is spoken where a character was born. */
   D.HOMELAND_LANGUAGE = {

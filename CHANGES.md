@@ -4,6 +4,28 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2027-01-01 — Acheronian, Atlantean and Lemurian DEPLOYED `5ec6f12896c4`
+
+Owner: let players select Acheronian, Atlantean, Pictish and Lemurian, all but Pictish no longer spoken.
+
+- Howard is the authority on spelling (owner): "Atlantean" and "Lemurian" are his ("The Hyborian Age").
+  "Acheronian" was not seen in the parts of his text checked; "Acheron" is his.
+- Pictish was already in the list (and is the Pictish Wilderness homeland's language). Unchanged.
+- Added the other three to `D.LANGUAGES`, and `D.DEAD_LANGUAGES` naming them (`js/data/core.js`).
+- "+ Language" shows them as "... (no longer spoken)". The Native language box leaves them out, since no
+  one grows up speaking them (`js/ui.js`). The saved value is the plain name.
+
+Engine 346, the other suites pass, all mutations caught. New tests against the old files: 4 fail.
+Both dropdowns checked in a local browser, not signed in. Print not tried.
+
+Undo: copy the files in `backups/pre-deadlang_20270101/` back over the originals.
+
+Deployed 2027-01-01: `js/data/core.js`, `js/ui.js`, no restart. Served files match the repo, and the live
+page (not signed in) has the new list. Server backups: `backups/pre-deadlang_20270101.tar.gz` and
+`backups/pf1cb_data_pre-deadlang_20270101.json`.
+
+---
+
 ## 2026-12-28 — Feats: the "qualify" filter lets less through DEPLOYED `6c75e07c7640`
 
 Owner: with "only feats I qualify for" checked, a feat whose prerequisites are not met should not show.
