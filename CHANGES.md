@@ -4,6 +4,21 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2027-01-01 — Roll Arduin in the Builder. NOT DEPLOYED, not committed
+
+**Why.** Owner: a character with no Arduin (imported before the game had rolls, e.g. Dude) should roll it in
+the Builder; fixing it in the game and re-importing would overwrite Builder work.
+**What.** The Arduin card shows a chart pick (defaults by class) and "Roll Arduin" when there is none. Charts
+are read from the game's `/api/arduin_charts` on the shared sign-in, not copied into the Builder. One roll per
+character (`arduinRolled`): Clear offers "Put back my roll". "Set / roll" still types any entry by hand.
+Fort, Ref, Will and max HP modifiers from an Arduin now reach the sheet (this also changes imported characters
+that have one); the dialog accepts them. A Builder roll counts as build work for the re-import warning.
+**Not covered.** The game does not learn of the roll. A granted feat is still added by hand.
+**Verification.** New `arduin_tests.js` 17/17 (old engine: 6 checks fail); `./test.sh` passes. Local copy with
+the dev proxy: rolled, survived reload, cleared and put back, signed-out message. Not tried on the live box.
+**Activation.** Reload only once deployed (`server.js` unchanged).
+**Undo.** Restore `backups/*_pre-arduinroll_20270101_183225.*`, remove `arduin_tests.js` and its `test.sh` line.
+
 ## 2027-01-01 — Human favored class bonuses (APG). DEPLOYED `4919bfc4a0f3` (no restart)
 
 - A human may take the class's alternate bonus instead of the hit point or skill rank, for all 17 classes. Offered

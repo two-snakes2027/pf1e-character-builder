@@ -47,6 +47,7 @@
       eidolon: null,                    /* {name, form, small, evolutions:[{name, pick, more, extra, swap}],
                                            skills:[4], ranks:{}, feats:[], abil, acMisc, hpMax, hp} */
       arduin: null,                     /* {title, text, roll, chartKey, mods:{}} */
+      arduinRolled: null,               /* the Builder's own roll, kept so clearing buys no second throw */
       traits: [],
       nativeLanguage: '',
       languages: [],
@@ -77,7 +78,7 @@
     if ((ch.levels || []).length) return false;
     if ((ch.feats || []).length || (ch.weapons || []).length) return false;
     if ((ch.items || []).length || (ch.magic || []).length || (ch.specials || []).length) return false;
-    if (ch.arduin) return false;
+    if (ch.arduin || ch.arduinRolled) return false;
     if (ch.twoSnakes) return false;
     if (ch.xp) return false;
     if (ch.luck) return false;
@@ -97,6 +98,7 @@
   E.hasBuildWork = function (ch) {
     if (!ch) return false;
     if ((ch.feats || []).length) return true;
+    if (ch.arduinRolled) return true;
     if (ch.luck && ch.luck !== E.pregameLuck(ch)) return true;
     if ((ch.specials || []).length) return true;
     if (Object.keys(ch.choices || {}).length) return true;
@@ -979,8 +981,10 @@
       /* Divine grace: the CHA bonus on every save. A familiar may add to one. */
       const grace = classHas(ch, 'Paladin', /^Divine Grace$/) ? Math.max(0, mods.cha) : 0;
       const pet = (familiar && familiar.gives.save && familiar.gives.save[k]) || 0;
-      s.cls = grace + pet;
-      s.clsNote = [grace ? 'divine grace +' + grace : '', pet ? 'familiar +' + pet : ''].filter(Boolean).join(' · ');
+      const ard = (ch.arduin && ch.arduin.mods && ch.arduin.mods[k]) || 0;
+      s.cls = grace + pet + ard;
+      s.clsNote = [grace ? 'divine grace +' + grace : '', pet ? 'familiar +' + pet : '',
+        ard ? 'Arduin ' + (ard > 0 ? '+' : '') + ard : ''].filter(Boolean).join(' · ');
       s.total = s.base + s.ability + s.feat + s.item + s.misc + s.temp + s.cls;
     });
 
@@ -1239,6 +1243,30 @@
 
   /* Extra traits the Arduin result hands out. The number typed in its dialog wins; where none was
      ever set, a result whose text says a trait is gained counts one (the Mage chart's Paranoid). */
+  /* The Arduin roll, for a character who has none. The charts belong to the game and are read
+     from it (import_twosnakes.js); the chart for each class and the "roll again" rule are the
+     game's own. One roll per character: once thrown, the same entry comes back. */
+  E.ARDUIN_CHART_NAMES = { Warrior: 'Warrior', Mage: 'Mage', HolyMan: 'Holy Man', SneakyType: 'Sneaky Type' };
+  E.ARDUIN_CHART_FOR = { Sorcerer: 'Mage', Wizard: 'Mage', Alchemist: 'Mage', Barbarian: 'Warrior',
+    Fighter: 'Warrior', Ranger: 'Warrior', Monk: 'Warrior', Rogue: 'SneakyType', Bard: 'SneakyType',
+    Cleric: 'HolyMan', Druid: 'HolyMan', Paladin: 'HolyMan' };
+  E.rollArduin = function (ch, charts, chartKey, rng) {
+    const copy = function (o) { return JSON.parse(JSON.stringify(o)); };
+    if (ch.arduinRolled) { ch.arduin = copy(ch.arduinRolled); return true; }
+    const entries = charts && charts[chartKey] && charts[chartKey].entries;
+    if (!entries) return false;
+    for (let tries = 0; tries < 25; tries++) {
+      const n = 1 + Math.floor((rng || Math.random)() * 100);
+      const e = entries.filter(function (x) { return n >= x.lo && n <= x.hi; })[0];
+      if (!e || e.reroll) continue;
+      ch.arduinRolled = { title: e.title, text: e.text || '', roll: n, chartKey: chartKey,
+        mods: copy(e.mods || {}), needsDM: !!e.needsDM };
+      ch.arduin = copy(ch.arduinRolled);
+      return true;
+    }
+    return false;
+  };
+
   E.arduinTraits = function (a) {
     if (!a) return 0;
     if (typeof a.traits === 'number') return Math.max(0, Math.floor(a.traits) || 0);
@@ -1380,10 +1408,11 @@
     const misc = ch.hp.misc || 0;
     const pet = E.familiar(ch);
     const familiar = (pet && pet.gives.hp) || 0;
-    const max = Math.max(perLevel.length, total + toughness + favored + misc + familiar);
+    const arduin = (ch.arduin && ch.arduin.mods && ch.arduin.mods.maxHp) || 0;
+    const max = Math.max(perLevel.length, total + toughness + favored + misc + familiar + arduin);
     return {
       detail: detail, fromLevels: total, toughness: toughness, favored: favored, misc: misc, familiar: familiar,
-      max: max,
+      arduin: arduin, max: max,
       current: ch.hp.current === null || ch.hp.current === undefined ? max : ch.hp.current,
       temp: ch.hp.temp || 0, nonlethal: ch.hp.nonlethal || 0
     };

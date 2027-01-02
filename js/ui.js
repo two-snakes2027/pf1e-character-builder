@@ -1148,7 +1148,8 @@
     };
     add('Hit Points', hp.max, 'rolls ' + hp.fromLevels
       + (hp.toughness ? ' · tough +' + hp.toughness : '')
-      + (hp.favored ? ' · fav +' + hp.favored : '') + (hp.familiar ? ' · familiar +' + hp.familiar : ''), true, 'hpMax');
+      + (hp.favored ? ' · fav +' + hp.favored : '') + (hp.familiar ? ' · familiar +' + hp.familiar : '')
+      + (hp.arduin ? ' · Arduin ' + sign(hp.arduin) : ''), true, 'hpMax');
     add('Armor Class', DER.ac.total, 'touch ' + DER.ac.touch + ' · flat ' + DER.ac.flatFooted, true, 'ac');
     add('Initiative', sign(DER.init), 'DEX ' + sign(DER.mods.dex)
       + (DER.bloodInit ? ' · class powers ' + sign(DER.bloodInit) : ''), false, 'init');
@@ -2395,11 +2396,7 @@
   function renderArduin() {
     const host = $('arduinBox');
     host.innerHTML = '';
-    if (!CH.arduin) {
-      host.appendChild(el('div', 'emptystate',
-        'No Arduin rolled. Every character rolls one special ability at creation — press "Set / roll".'));
-      return;
-    }
+    if (!CH.arduin) { host.appendChild(arduinRollBox()); return; }
     const a = CH.arduin;
     const box = el('div', 'arduin');
     box.appendChild(el('div', 'a-roll',
@@ -2410,12 +2407,51 @@
       box.appendChild(el('div', 'tiny', 'Applied to the sheet: '
         + Object.keys(a.mods).map(function (k) { return k.toUpperCase() + ' ' + sign(a.mods[k]); }).join(', ')));
     }
+    if (a.needsDM) box.appendChild(el('div', 'tiny', 'This one has a choice or a further roll: settle it with your DM.'));
     const row = el('div', 'row no-print'); row.style.marginTop = '8px';
     const clr = el('button', 'btn sm', 'Clear');
     clr.onclick = function () { CH.arduin = null; recompute(); };
     row.appendChild(clr);
     box.appendChild(row);
     host.appendChild(box);
+  }
+
+  let arduinPick = null;          /* {ch, key}: the chart chosen for the character on screen */
+  function arduinRollBox() {
+    const who = CH, box = el('div', 'no-print');
+    box.appendChild(el('div', 'emptystate', who.arduinRolled
+      ? 'Cleared. Your roll is kept: one roll per character.'
+      : 'No Arduin yet. Every character has one special ability: roll it here, or press "Set / roll" to type one in.'));
+    const row = el('div', 'row'); row.style.marginTop = '8px';
+    const sel = document.createElement('select');
+    Object.keys(E.ARDUIN_CHART_NAMES).forEach(function (k) {
+      sel.appendChild(new Option(E.ARDUIN_CHART_NAMES[k] + ' chart', k));
+    });
+    const first = (who.levels || [])[0];
+    sel.value = (arduinPick && arduinPick.ch === who && arduinPick.key)
+      || (first && E.ARDUIN_CHART_FOR[first.cls]) || 'Warrior';
+    sel.onchange = function () { arduinPick = { ch: who, key: sel.value }; };
+    const btn = el('button', 'btn sm', who.arduinRolled ? 'Put back my roll' : 'Roll Arduin');
+    const note = el('div', 'tiny', who.arduinRolled ? '' :
+      'One roll, and it is permanent. It is saved in the Builder only; the game is not changed.');
+    btn.onclick = function () {
+      if (who.arduinRolled) { E.rollArduin(who); recompute(); return; }
+      btn.disabled = true;
+      IMP.fetchArduinCharts().then(function (charts) {
+        if (CH !== who || who.arduin) return;
+        if (E.rollArduin(who, charts, sel.value)) recompute();
+        else { btn.disabled = false; note.textContent = 'The dice would not fall. Try again.'; }
+      }).catch(function (e) {
+        btn.disabled = false;
+        note.textContent = (e.code === 'AUTH' ? 'Sign in to Two Snakes first: the charts live in the game.'
+          : 'Could not read the charts from the game. ' + e.message);
+      });
+    };
+    if (!who.arduinRolled) row.appendChild(sel);
+    row.appendChild(btn);
+    box.appendChild(row);
+    box.appendChild(note);
+    return box;
   }
 
   function renderSpecials() {
@@ -3710,7 +3746,7 @@
       m.value = Object.keys(a.mods || {}).map(function (k) { return k + ' ' + sign(a.mods[k]); }).join(', ');
       mF.appendChild(m); body.appendChild(mF);
       body.appendChild(el('p', 'tiny',
-        'Only clean flat numbers go here (str, dex, con, int, wis, cha). Anything conditional '
+        'Only clean flat numbers go here (str, dex, con, int, wis, cha, fort, ref, will, maxHp). Anything conditional '
         + 'stays in the text for the DM to adjudicate.'));
 
       /* Left empty, the count is read from the text (E.arduinTraits), so nothing is stored. */
@@ -3725,8 +3761,8 @@
       body._collect = function () {
         const mods = {};
         m.value.split(',').forEach(function (part) {
-          const mm = /^\s*(str|dex|con|int|wis|cha)\s*([+-]?\d+)\s*$/i.exec(part);
-          if (mm) mods[mm[1].toLowerCase()] = Number(mm[2]);
+          const mm = /^\s*(str|dex|con|int|wis|cha|fort|ref|will|maxhp)\s*([+-]?\d+)\s*$/i.exec(part);
+          if (mm) mods[mm[1].toLowerCase() === 'maxhp' ? 'maxHp' : mm[1].toLowerCase()] = Number(mm[2]);
         });
         const out = {
           title: t.value.trim(), text: x.value.trim(),

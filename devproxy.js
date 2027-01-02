@@ -63,6 +63,12 @@ const game = http.createServer(function (req, res) {
     return json(200, out);
   }
 
+  if (url === '/api/arduin_charts') {
+    if (!sess) return json(401, { error: 'Not logged in' });
+    const file = path.join(process.env.HOME, 'Documents', 'Two_Snakes', 'arduin_charts.json');
+    return json(200, JSON.parse(fs.readFileSync(file, 'utf8')));
+  }
+
   if (url === '/stub-login') {
     const who = /dm/.test(req.url) ? 'tokdm' : 'toka';
     res.writeHead(302, { 'Set-Cookie': 'ts_sess=' + who + '; Path=/; HttpOnly; SameSite=Lax', Location: '/' });

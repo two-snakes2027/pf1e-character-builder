@@ -19,6 +19,7 @@ echo "=== other classes ==="; node other_classes_tests.js
 echo "=== subdomains and schools ==="; node subschool_tests.js
 echo "=== eidolon ==="; node eidolon_tests.js
 echo "=== human favored class ==="; node favored_tests.js
+echo "=== arduin roll ==="; node arduin_tests.js
 echo
 echo "=== mutation checks (each MUST fail) ==="
 for m in bab save mod crit skillrank hp ac bonusspells pointbuy nooverride noarchetype; do

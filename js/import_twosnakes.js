@@ -166,6 +166,23 @@
       .then(function (blob) { return I.extractRoster(blob, opts); });
   };
 
+  /* The Arduin charts, read from the game on the same sign-in as the import above. */
+  I.fetchArduinCharts = function () {
+    return fetch('/api/arduin_charts', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      .then(function (res) {
+        if (res.status === 401) {
+          const e = new Error('You are not signed in to Two Snakes.');
+          e.code = 'AUTH'; throw e;
+        }
+        if (!res.ok) throw new Error('The game server answered ' + res.status + '.');
+        return res.json();
+      })
+      .then(function (j) {
+        if (!j || !j.charts || !Object.keys(j.charts).length) throw new Error('The game sent no charts.');
+        return j.charts;
+      });
+  };
+
   function normalizeRecord(rec) {
     const cd = rec.charData || {};
     return {
