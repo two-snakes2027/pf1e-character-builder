@@ -3,10 +3,10 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
-> **2027-01-01, newest: human favored class bonuses are built. NOT committed, NOT deployed** (top entry of
-> `CHANGES.md`: what it does, judgment calls, undo). `./test.sh` passes, with the new `favored_tests.js`.
-> The owner says when to commit and deploy. No `server.js` change, so no restart; upload `js/engine.js`,
-> `js/ui.js`, `js/sheet.js`, `js/storage.js`. The blocks below still give the live build.
+> **2027-01-01, newest: human favored class bonuses are committed (`af452b6`) and deployed. Live build
+> `4919bfc4a0f3`** (top entry of `CHANGES.md`). No restart. **Not tried:** signed-in use, a real PDF, and most
+> classes on screen. Server backups: `/opt/pf1cb/backups/pre-humanfcb_20270101.tar.gz` and
+> `pf1cb_data_pre-humanfcb_20270101.json`. The blocks below are older.
 
 > **2027-01-01, after the block below: the Rogue Minor/Major Magic picker fix (`42d1377`) is deployed. Live
 > build is now `fd480902de62`.** No restart. Server backups: `/opt/pf1cb/backups/pre-roguemagic_20270101.tar.gz`

@@ -4,7 +4,7 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
-## 2027-01-01 — Human favored class bonuses (APG). NOT DEPLOYED
+## 2027-01-01 — Human favored class bonuses (APG). DEPLOYED `4919bfc4a0f3` (no restart)
 
 - A human may take the class's alternate bonus instead of the hit point or skill rank, for all 17 classes. Offered
   in the level-up window and under Class Choices (owed bonuses); each one taken is listed there with its picks and
@@ -27,8 +27,12 @@ Newest first. Each entry says what changed, why, and how to undo it.
 - **Tests:** `favored_tests.js` (117), in `test.sh` with four mutation runs. Against the old code most checks fail.
 - **Checked** in a local browser copy: bard level-up and spell pick (screen and sheet HTML), fighter maneuvers.
   **Not tried:** the other classes on screen, a real PDF, signed-in use.
-- **Undo (before commit):** `git checkout -- js/engine.js js/ui.js js/sheet.js js/storage.js test.sh && rm favored_tests.js`.
-  Copies of the files as they were: `backups/*_pre-20270101_humanfcb`.
+- **Deployed** 2027-01-01 (commit `af452b6`): `js/engine.js`, `ui.js`, `sheet.js`, `storage.js`; the served files
+  match the repo. On the live page, signed out, the code loads and a bard is offered the spell bonus.
+  **Not tried:** signed-in use.
+- **Undo:** `git revert af452b6` and upload those four files again, or unpack them from
+  `/opt/pf1cb/backups/pre-humanfcb_20270101.tar.gz`. Player data before the deploy:
+  `pf1cb_data_pre-humanfcb_20270101.json` in the same folder.
 
 ---
 
