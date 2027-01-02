@@ -46,7 +46,7 @@ Paladin, Rogue, Cavalier, Inquisitor, Summoner and familiars. Left over:
 | ~~Summoner~~ | ~~Eidolon~~ Deployed 2027-01-01. Evolutions only up to 7th level |
 | ~~Cleric~~ | ~~Subdomains~~ Deployed 2027-01-01 |
 | ~~Wizard~~ | ~~APG schools~~ Deployed 2027-01-01 |
-| ~~Rogue~~ | ~~Minor/Major Magic spell picker was empty~~ Fixed 2027-01-01, not yet deployed |
+| ~~Rogue~~ | ~~Minor/Major Magic spell picker was empty~~ Fixed and deployed 2027-01-01 |
 
 ## Smaller gaps in finished classes
 - Archetype daily abilities have no counter.

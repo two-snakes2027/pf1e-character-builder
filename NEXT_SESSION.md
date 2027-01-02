@@ -3,8 +3,9 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
-> **2027-01-01, after the block below: the Rogue Minor/Major Magic picker fix is committed (`42d1377`) and NOT
-> deployed** (auto mode blocked the upload). Only `js/engine.js` needs uploading. No restart.
+> **2027-01-01, after the block below: the Rogue Minor/Major Magic picker fix (`42d1377`) is deployed. Live
+> build is now `fd480902de62`.** No restart. Server backups: `/opt/pf1cb/backups/pre-roguemagic_20270101.tar.gz`
+> and `pf1cb_data_pre-roguemagic_20270101.json`.
 
 > **HANDOFF 2027-01-01 (newest): subdomains, elemental/focused schools and the eidolon are committed
 > (`daf50f4`), pushed and deployed. Live build `9ebdf5f1fd80`.** No restart. Server files matched the repo. Seen
