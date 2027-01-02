@@ -4,6 +4,34 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2027-01-01 — Human favored class bonuses (APG). NOT DEPLOYED
+
+- A human may take the class's alternate bonus instead of the hit point or skill rank, for all 17 classes. Offered
+  in the level-up window and under Class Choices (owed bonuses); each one taken is listed there with its picks and
+  a "Take it back" button. Undo of a level removes it, and the undo window names it.
+- **Added to numbers:** trap sense, banner saves, ki pool, companion and eidolon hit points and skill ranks,
+  Superstitious and paladin resistances (beside the totals, as other conditional bonuses are).
+- **Shown as notes:** cleric vs outsiders' spell resistance, druid Diplomacy/Intimidate, fighter CMD by maneuver,
+  and anything waiting for its class feature.
+- **Picks:** spells (bard, sorcerer, oracle, inquisitor, wizard, witch, alchemist), two maneuvers (fighter), energy
+  type (paladin), a rogue talent on every sixth (rogue). A picked spell is known free and can be prepared.
+- **Saved as** `favoredAlt` on the character: `{cls, opt, at, pick}`. Older characters load with an empty list.
+- Also: a prepared caster's free spells are now offered in its slots for every class, not only the witch.
+- **Source:** APG, Humans > Favored Class Options (PSRD-Data, `backups/psrd_20270101/`).
+- **Judgment calls:** the banner bonus is added to both the fear save and the charge attack; the spell limit is
+  judged at the class level the bonus was taken, with current ability scores; wizard and witch are offered a spell
+  from class level 3 and alchemists from 4 (nothing qualifies sooner); the fighter picks a pair of maneuvers each
+  time; a typed companion or eidolon HP total is left alone.
+- **Half-elves and half-orcs:** the builder allows humans only, so nothing was built for them. The APG FAQ is quoted
+  on forums as saying they may take the human options; paizo.com refused the fetch, so not read first hand.
+- **Tests:** `favored_tests.js` (117), in `test.sh` with four mutation runs. Against the old code most checks fail.
+- **Checked** in a local browser copy: bard level-up and spell pick (screen and sheet HTML), fighter maneuvers.
+  **Not tried:** the other classes on screen, a real PDF, signed-in use.
+- **Undo (before commit):** `git checkout -- js/engine.js js/ui.js js/sheet.js js/storage.js test.sh && rm favored_tests.js`.
+  Copies of the files as they were: `backups/*_pre-20270101_humanfcb`.
+
+---
+
 ## 2027-01-01 — Rogue Minor Magic and Major Magic offer their spells. DEPLOYED `fd480902de62` (no restart)
 
 - The spell picker was empty: it filtered on `lv.sor`, and the spell data uses `lv.W` for sorcerer/wizard.

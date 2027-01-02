@@ -648,9 +648,18 @@
       hp.type = 'number'; hp.min = 1; hp.className = 'btn';
       const hpField = labelled(body, 'Hit points rolled (blank takes the average)', hp);
 
-      const fav = selectOf([['hp', '+1 hit point'], ['rank', '+1 skill rank'], ['', 'Nothing (not my favored class)']],
-        !first || cls.value === first ? 'hp' : '');
+      const fav = selectOf([], '');
       labelled(body, 'Favored class bonus', fav);
+      /* what can be taken depends on the class and the level it reaches */
+      const fillFav = function () {
+        const mine = !first || cls.value === first;
+        const options = (mine ? E.favoredChoices(CH, cls.value, E.classLevel(CH, cls.value) + 1) : [])
+          .concat([['', 'Nothing (not my favored class)']]);
+        fav.innerHTML = '';
+        options.forEach(function (o) { fav.appendChild(new Option(o[1], o[0])); });
+        fav.value = mine ? 'hp' : '';
+        fav.disabled = !mine;
+      };
 
       let ab = null;
       if (next % 4 === 0) {
@@ -662,7 +671,7 @@
 
       let owed = null;
       if (first && E.favoredOwed(CH) > 0) {
-        owed = selectOf([['', '— choose later —'], ['hp', '+1 hit point'], ['rank', '+1 skill rank']], '');
+        owed = selectOf([['', '— choose later —']].concat(E.favoredChoices(CH, first, E.classLevel(CH, first))), '');
         labelled(body, 'Favored class bonus still owed for an earlier ' + first + ' level', owed);
       }
 
@@ -670,8 +679,7 @@
         const c = D.CLASS_BY_NAME[cls.value];
         hp.max = c.hd;
         hpField.style.display = next === 1 && CH.hp.maxFirst ? 'none' : '';
-        if (first) fav.value = cls.value === first ? 'hp' : '';
-        fav.disabled = !!first && cls.value !== first;
+        fillFav();
       }
       cls.onchange = sync; sync();
 
@@ -759,6 +767,8 @@
       E.choiceSlots(CH).filter(function (x) { return !x.value; }).forEach(function (x) {
         todo.appendChild(el('li', '', x.label + ' (' + x.cls + ' ' + x.level + ')'));
       });
+      const bonusOpen = E.favoredAlts(CH).filter(function (a) { return !a.pick && E.favoredDef(CH, a.cls, a.opt).kind; });
+      if (bonusOpen.length) todo.appendChild(el('li', '', 'Favored class bonus: what it applies to'));
       const eidolon = cls === 'Summoner' && after.eidolon;
       if (eidolon) {
         todo.appendChild(el('li', '', !eidolon.form ? 'Eidolon: its base form and evolutions'
@@ -777,7 +787,7 @@
         };
         go.appendChild(b);
       }
-      if (E.choiceSlots(CH).some(function (x) { return !x.value; })) jump('Make class choices', 'p2', function () { $('choiceCard').scrollIntoView(); });
+      if (bonusOpen.length || E.choiceSlots(CH).some(function (x) { return !x.value; })) jump('Make class choices', 'p2', function () { $('choiceCard').scrollIntoView(); });
       if (eidolon) jump('Change the eidolon', 'p1', function () { $('eidolonCard').scrollIntoView(); });
       if (raises > 0) jump('Raise an ability', 'p1');
       if (ranks > 0) jump('Spend skill ranks', 'p2');
@@ -790,20 +800,22 @@
 
   function renderChoices() {
     const slots = E.choiceSlots(CH), owed = E.favoredOwed(CH);
-    $('choiceCard').hidden = !slots.length && !owed;
+    $('choiceCard').hidden = !slots.length && !owed && !(CH.favoredAlt || []).length;
     const host = $('choiceList');
     host.innerHTML = '';
     if (owed) {
       const box = el('div', 'field');
       box.style.marginBottom = '12px';
       box.appendChild(el('label', '', 'Favored class bonus (' + E.levelSequence(CH)[0] + ') — ' + owed + ' not taken'));
-      const sel = selectOf([['', '— choose —'], ['hp', '+1 hit point'], ['rank', '+1 skill rank']], '');
+      const first = E.levelSequence(CH)[0];
+      const sel = selectOf([['', '— choose —']].concat(E.favoredChoices(CH, first, E.classLevel(CH, first))), '');
       sel.className = 'btn no-print';
       sel.dataset.fk = 'favored';
       sel.onchange = function () { E.takeFavored(CH, sel.value); recompute(); };
       box.appendChild(sel);
       host.appendChild(box);
     }
+    renderFavoredAlts(host);
     slots.forEach(function (slot) {
       const box = el('div', 'field');
       box.style.marginBottom = '12px';
@@ -851,6 +863,73 @@
         box.appendChild(kind);
       }
       if (slot.option && slot.option.text) box.appendChild(bookText('choice-text', E.choiceText(slot)));
+      host.appendChild(box);
+    });
+  }
+
+  /* Each alternate favored class bonus taken, with what it asks the player to name. */
+  function renderFavoredAlts(host) {
+    const first = E.levelSequence(CH)[0];
+    (CH.favoredAlt || []).forEach(function (entry, i) {
+      if (!entry) return;
+      const def = (E.HUMAN_FAVORED[entry.cls] || []).filter(function (a) { return a.id === entry.opt; })[0];
+      if (!def) return;
+      const box = el('div', 'field');
+      box.style.marginBottom = '12px';
+      box.appendChild(el('label', '', 'Favored class bonus (' + entry.cls + ' ' + entry.at + '): ' + def.name
+        + (entry.cls === first ? '' : ' — no longer counts')));
+      const pick = function (value, options, key, label, set) {
+        const sel = document.createElement('select');
+        sel.className = 'btn no-print';
+        sel.dataset.fk = 'alt:' + i + ':' + key;
+        sel.setAttribute('aria-label', label);
+        sel.appendChild(new Option('— ' + label + ' —', ''));
+        options.forEach(function (o) {
+          const opt = new Option(o.text, o.value);
+          opt.disabled = !!o.locked;
+          sel.appendChild(opt);
+        });
+        sel.value = value || '';
+        sel.onchange = function () { set(sel.value); recompute(); };
+        box.appendChild(sel);
+      };
+      const plain = function (list) { return list.map(function (t) { return { value: t, text: t }; }); };
+      if (entry.cls === first && def.kind === 'spell') {
+        const options = E.favoredSpellOptions(CH, entry).map(function (s) {
+          return { value: s.name, locked: spellLocked(s.name), text: (s.level ? ordinal(s.level) + ' · ' : '0-level · ')
+            + s.name + (E.isBanned(s.name) ? '  — not for players' : '') };
+        });
+        /* what is already chosen stays shown, even where it no longer fits */
+        if (entry.pick && !options.some(function (o) { return o.value === entry.pick; })) {
+          options.push({ value: entry.pick, text: entry.pick + '  — does not fit' });
+        }
+        pick(entry.pick, options, 'spell', 'choose the spell', function (v) { entry.pick = v; });
+        const why = entry.pick ? E.favoredSpellProblem(CH, entry, entry.pick) : '';
+        if (why) box.appendChild(el('div', 'tiny form-warn', why));
+        else if (entry.pick) box.appendChild(el('div', 'tiny dim', (D.SPELL_BY_NAME[entry.pick] || {}).desc || ''));
+      }
+      if (entry.cls === first && def.kind === 'energy') {
+        pick(entry.pick, plain(E.ENERGY_TYPES), 'energy', 'kind of energy', function (v) { entry.pick = v; });
+      }
+      if (entry.cls === first && def.kind === 'maneuvers') {
+        const two = Array.isArray(entry.pick) ? entry.pick : ['', ''];
+        [0, 1].forEach(function (k) {
+          const options = plain(E.MANEUVERS).map(function (o) { o.locked = o.value === two[1 - k]; return o; });
+          pick(two[k], options, 'maneuver' + k, 'maneuver ' + (k + 1), function (v) {
+            const next = [two[0] || '', two[1] || ''];
+            next[k] = v;
+            entry.pick = next;
+          });
+        });
+      }
+      const off = el('button', 'btn no-print', 'Take it back');
+      off.dataset.fk = 'alt:' + i + ':remove';
+      off.style.alignSelf = 'flex-start';
+      off.onclick = function () {
+        CH.favoredAlt = CH.favoredAlt.filter(function (a) { return a !== entry; });
+        recompute();
+      };
+      box.appendChild(off);
       host.appendChild(box);
     });
   }
@@ -1813,10 +1892,9 @@
           .map(function (L) { return (L ? ordinal(L) : (c.zeroLabel || 'cantrips')) + ' ' + c.known[L]; }).join('  ·  ');
         box.appendChild(el('div', 'tiny dim', 'spells known — ' + kn));
       }
-      if (c.bonusSpells.length) {
-        box.appendChild(el('div', 'tiny dim', c.bonusLabel + ', known free: '
-          + c.bonusSpells.map(E.bonusSpellText).join('  ·  ')));
-      }
+      E.bonusSpellLines(c).forEach(function (b) {
+        box.appendChild(el('div', 'tiny dim', b.label + ', known free: ' + b.text));
+      });
       if (c.spontaneous.length) {
         box.appendChild(el('div', 'tiny dim', 'Spontaneous casting: lose a prepared spell (not an orison or the '
           + 'domain spell) to cast ' + c.spontaneous.join('  ·  ') + ', at its level or lower.'));
@@ -3529,7 +3607,8 @@
       fs.appendChild(fsi); favRow.appendChild(fs);
       body.appendChild(favRow);
       body.appendChild(el('p', 'tiny',
-        'Each level in your favored class grants either +1 hp or +1 skill rank. Split them here.'));
+        'Each level in your favored class grants either +1 hp or +1 skill rank. Split them here. A human may take '
+        + 'the class\u2019s alternate bonus instead, under Class Choices.'));
     }, [{ label: 'Done', primary: true, fn: function (close) { close(); } }]);
   }
 

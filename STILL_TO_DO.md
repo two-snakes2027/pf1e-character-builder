@@ -53,7 +53,7 @@ Paladin, Rogue, Cavalier, Inquisitor, Summoner and familiars. Left over:
 - Feral Mutagen claws are not added in wild shape.
 
 ## Lower, affects anyone
-APG human favored class bonuses are missing. Feat count and spells known over the limit are only warned.
+~~APG human favored class bonuses~~ Built 2027-01-01, not yet committed or deployed. Feat count and spells known over the limit are only warned.
 
 ## Rulings (2027-01-01)
 - Armor check penalty does reduce Acrobatics and Fly used through Dance.

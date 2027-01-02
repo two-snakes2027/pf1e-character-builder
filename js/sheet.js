@@ -340,8 +340,7 @@
         + (c.domain ? line(c.domain.name + ' domain', c.domain.spells.map(function (x) {
           return ordinal(x.level) + ' ' + x.name;
         }).join(' · ')) : '')
-        + (c.bonusSpells.length ? line(c.bonusLabel + ', known free',
-          c.bonusSpells.map(E.bonusSpellText).join(' · ')) : '')
+        + E.bonusSpellLines(c).map(function (b) { return line(b.label + ', known free', b.text); }).join('')
         + (c.spontaneous.length ? line('Spontaneous casting', 'lose a prepared spell (not an orison or the domain spell) '
           + 'to cast ' + c.spontaneous.join(' · ') + ', at its level or lower') : '')
         + '</div>';

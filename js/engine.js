@@ -36,6 +36,8 @@
       hp: { rolls: [], maxFirst: true, favoredHp: 0, current: null, temp: 0, nonlethal: 0, misc: 0 },
       skills: {},                       /* {'Perception': {ranks:5, misc:0}} */
       favoredSkillRanks: 0,
+      favoredAlt: [],                   /* human favored class bonuses taken instead, one each:
+                                           {cls, opt, at: class level, pick} — see E.HUMAN_FAVORED */
       feats: [],                        /* [{name:'Power Attack', choice:''}] */
       specials: [],                     /* [{name, text}] free-form class/other abilities */
       active: {},                       /* what is switched on: {rage, mutagen:'str'|'dex'|'con', powerAttack, form} */
@@ -661,15 +663,16 @@
         + 'Survival there (not in the totals).');
     }
     if (classHas(ch, 'Cavalier', /^Banner$/)) {
-      out.push('Banner: allies within 60 ft. who can see it get +2 on saves against fear and +1 to attack on a charge '
-        + '(not in the totals).');
+      const more = Math.floor(E.favoredCount(ch, 'banner') / 4);
+      out.push('Banner: allies within 60 ft. who can see it get +' + (2 + more) + ' on saves against fear and +'
+        + (1 + more) + ' to attack on a charge (not in the totals).');
     }
     const familiar = E.familiar(ch);
     if (familiar) {
       out.push('Familiar (' + familiar.name + '): ' + familiar.text + ' While it is within arm\u2019s reach you also have '
         + 'Alertness (+2 Perception and Sense Motive, not in the totals).');
     }
-    return out;
+    return out.concat(E.favoredNotes(ch, d));
   };
 
   /* 1 at 1st level and one more every three: smite, challenge and judgement. */
@@ -786,7 +789,8 @@
     if (monk >= 4 || (ki && monk >= ki.early)) {
       const fromLevel = monk >= 4 ? Math.floor(monk / 2) + (ki ? ki.bonus : 0) : 0;
       out.ki = {
-        points: Math.max(0, fromLevel + base.wis + 2 * featCount(ch, 'Extra Ki')),
+        points: Math.max(0, fromLevel + base.wis + 2 * featCount(ch, 'Extra Ki'))
+          + Math.floor(E.favoredCount(ch, 'ki') / 4),
         strike: monk >= 7 ? 'magic, cold iron and silver' : (monk >= 4 ? 'magic' : '')
       };
     }
@@ -853,8 +857,11 @@
     if (classHas(ch, 'Monk', /^Still Mind$/)) out.saves.push('+2 on saves against enchantment (Still Mind)');
     const fear = archetypeSum(ch, 'saves');
     if (fear) out.saves.push('+' + fear + ' on saves against fear');
-    if (classHas(ch, 'Cavalier', /^Banner$/)) out.saves.push('+2 on saves against fear (banner)');
-    const trap = (classHas(ch, 'Barbarian', /^Trap Sense/) ? Math.floor(barb / 3) : 0) +   /* these stack */
+    if (classHas(ch, 'Cavalier', /^Banner$/)) {
+      out.saves.push('+' + (2 + Math.floor(E.favoredCount(ch, 'banner') / 4)) + ' on saves against fear (banner)');
+    }
+    const trap = (classHas(ch, 'Barbarian', /^Trap Sense/)
+      ? Math.floor(barb / 3) + Math.floor(E.favoredCount(ch, 'trapSense') / 2) : 0) +      /* these stack */
       (classHas(ch, 'Rogue', /^Trap Sense/) ? Math.floor(rogue / 3) : 0) + archetypeSum(ch, 'trap');
     if (trap) {
       out.saves.push('+' + trap + ' Reflex against traps');
@@ -865,6 +872,13 @@
     if (classHas(ch, 'Barbarian', /^Uncanny Dodge$/) && classHas(ch, 'Rogue', /^Uncanny Dodge$/)) {
       out.ac.push('cannot be flanked (improved uncanny dodge, from two classes)');
     }
+    if (E.favoredCount(ch, 'superstitious') && hasSuperstition(ch)) {
+      out.saves.push('+' + (2 + Math.floor(barb / 4) + Math.floor(E.favoredCount(ch, 'superstitious') / 3))
+        + ' on saves against spells, supernatural and spell-like abilities while raging (Superstitious)');
+    }
+    const resists = E.favoredResists(ch);
+    Object.keys(resists).forEach(function (t) { out.saves.push('resist ' + t.toLowerCase() + ' ' + resists[t]); });
+    maneuverLines(ch).forEach(function (t) { out.ac.push(t); });
     if (classHas(ch, 'Barbarian', /^Damage Reduction/)) out.dr += 1;
     out.dr += archetypeSum(ch, 'dr');
     E.rageResistances(ch).forEach(function (r) {
@@ -1443,12 +1457,198 @@
   E.favoredOwed = function (ch) {
     const first = E.levelSequence(ch)[0];
     if (!first) return 0;
-    return Math.max(0, E.classLevel(ch, first) - (ch.hp.favoredHp || 0) - (ch.favoredSkillRanks || 0));
+    const alt = (ch.favoredAlt || []).filter(function (a) { return a && a.cls === first; }).length;
+    return Math.max(0, E.classLevel(ch, first) - (ch.hp.favoredHp || 0) - (ch.favoredSkillRanks || 0) - alt);
   };
 
-  E.takeFavored = function (ch, what) {
+  /* `what` is 'hp', 'rank' or 'alt:<id>'. An alternate bonus records the class level it was taken
+     at, which limits the spell it may give. */
+  E.takeFavored = function (ch, what, at) {
     if (what === 'hp') ch.hp.favoredHp = (ch.hp.favoredHp || 0) + 1;
     if (what === 'rank') ch.favoredSkillRanks = (ch.favoredSkillRanks || 0) + 1;
+    if (String(what).indexOf('alt:') !== 0) return false;
+    const cls = E.levelSequence(ch)[0], def = E.favoredDef(ch, cls, String(what).slice(4));
+    if (!def) return false;
+    ch.favoredAlt = (ch.favoredAlt || []).concat([{ cls: cls, opt: def.id, at: at || E.classLevel(ch, cls), pick: '' }]);
+    return true;
+  };
+
+  /* ------------------------------------------------- human favored class bonuses (APG) */
+  /* Instead of the hit point or skill rank, a human may take the bonus for the favored class.
+     Read from the Advanced Player's Guide (PSRD-Data, Humans > Favored Class Options). They
+     stack with themselves; a fraction is rounded down. `kind` is what each one asks for. */
+  const alt = function (id, name, kind) { return { id: id, name: name, kind: kind || '' }; };
+  const known = function () { return [alt('spell', '+1 spell known', 'spell')]; };
+  E.HUMAN_FAVORED = {
+    Alchemist: [alt('formula', '+1 formula in your formula book', 'spell')],
+    Barbarian: [alt('trapSense', '+1/2 to trap sense'), alt('superstitious', '+1/3 to the Superstitious rage power')],
+    Bard: known(),
+    Cavalier: [alt('banner', '+1/4 to your banner bonus')],
+    Cleric: [alt('outsiders', '+1 on caster level checks against an outsider\u2019s spell resistance')],
+    Druid: [alt('attitude', '+1/2 on Diplomacy and Intimidate to change an attitude')],
+    Fighter: [alt('cmd', '+1 CMD against two combat maneuvers', 'maneuvers')],
+    Inquisitor: known(),
+    Monk: [alt('ki', '+1/4 ki point')],
+    Oracle: known(),
+    Paladin: [alt('energy', '+1 resistance to one kind of energy', 'energy')],
+    Ranger: [alt('compHp', '+1 hit point for your animal companion'), alt('compRank', '+1 skill rank for your animal companion')],
+    Rogue: [alt('talent', '+1/6 of a rogue talent')],
+    Sorcerer: known(),
+    Summoner: [alt('eidHp', '+1 hit point for your eidolon'), alt('eidRank', '+1 skill rank for your eidolon')],
+    Witch: [alt('familiarSpell', '+1 spell for your familiar', 'spell')],
+    Wizard: [alt('bookSpell', '+1 spell in your spellbook', 'spell')]
+  };
+  E.MANEUVERS = ['Bull rush', 'Dirty trick', 'Disarm', 'Drag', 'Grapple', 'Overrun', 'Reposition', 'Steal', 'Sunder', 'Trip'];
+  E.favoredDef = function (ch, cls, id) {
+    if (ch.race !== 'Human') return null;
+    return (E.HUMAN_FAVORED[cls] || []).filter(function (a) { return a.id === id; })[0] || null;
+  };
+
+  /* The alternate bonuses that count: those of the favored class. */
+  E.favoredAlts = function (ch) {
+    const first = E.levelSequence(ch)[0];
+    return (ch.favoredAlt || []).filter(function (a) { return a && a.cls === first && E.favoredDef(ch, first, a.opt); });
+  };
+  E.favoredCount = function (ch, opt) {
+    return E.favoredAlts(ch).filter(function (a) { return a.opt === opt; }).length;
+  };
+
+  /* A bonus spell is at least one level below the highest the class can cast, at the class level the
+     bonus was taken. A wizard's spellbook and a witch's familiar hold every cantrip already, and an
+     alchemist has no 0-level formulae. {min, max}; max below min when nothing qualifies yet. */
+  E.favoredSpellRange = function (ch, cls, at) {
+    const def = E.classDef(ch, cls), cast = def && def.casting;
+    const min = cls === 'Wizard' || cls === 'Witch' || cls === 'Alchemist' ? 1 : 0;
+    if (!cast) return { min: min, max: -1 };
+    const top = Object.keys(cast.spd[at] || {}).map(Number).reduce(function (a, b) { return Math.max(a, b); }, -1);
+    const can = Math.min(top, (E.abilityScores(ch)[cast.ability] || 0) - 10);
+    return { min: min, max: can - 1 };
+  };
+
+  /* Why a spell may not be the pick of this bonus; '' when it may. */
+  E.favoredSpellProblem = function (ch, entry, name) {
+    const sp = D.SPELL_BY_NAME[name], key = D.CLASS_SPELL_KEY[entry.cls];
+    if (!sp || sp.lv[key] === undefined) return name + ' is not on the ' + entry.cls + ' spell list.';
+    const range = E.favoredSpellRange(ch, entry.cls, entry.at);
+    if (sp.lv[key] < range.min || sp.lv[key] > range.max) {
+      return name + ' is too high: it must be at least one level below the highest ' + entry.cls
+        + ' level ' + entry.at + ' could cast.';
+    }
+    if (E.isBanned(name)) return name + ' is not allowed for players in this adventure.';
+    return '';
+  };
+
+  /* The spells this bonus may still be: legal by level, and not already had another way. */
+  E.favoredSpellOptions = function (ch, entry) {
+    const key = D.CLASS_SPELL_KEY[entry.cls], range = E.favoredSpellRange(ch, entry.cls, entry.at);
+    const had = {};
+    ((ch.spells && ch.spells.known) || []).forEach(function (n) { had[n] = true; });
+    E.classBonusSpells(ch, entry.cls, 9).forEach(function (b) { had[b.name] = true; });
+    delete had[entry.pick];
+    return D.SPELLS.filter(function (s) {
+      return s.lv[key] !== undefined && s.lv[key] >= range.min && s.lv[key] <= range.max && !had[s.name];
+    }).map(function (s) { return { name: s.name, level: s.lv[key] }; })
+      .sort(function (a, b) { return a.level - b.level || a.name.localeCompare(b.name); });
+  };
+
+  /* What a level in `cls`, taking it to class level `at`, may choose: [[value, label]]. A spell is
+     offered only once there is a level it can come from. */
+  E.favoredChoices = function (ch, cls, at) {
+    const out = [['hp', '+1 hit point'], ['rank', '+1 skill rank']];
+    if (ch.race !== 'Human') return out;
+    (E.HUMAN_FAVORED[cls] || []).forEach(function (a) {
+      if (a.kind === 'spell') {
+        const range = E.favoredSpellRange(ch, cls, at);
+        if (range.max < range.min) return;
+      }
+      out.push(['alt:' + a.id, 'Human: ' + a.name]);
+    });
+    return out;
+  };
+
+  /* What is still to be chosen, or wrong, about one bonus taken; '' when nothing is. */
+  E.favoredPickProblem = function (ch, entry) {
+    const def = E.favoredDef(ch, entry.cls, entry.opt);
+    if (!def) return '';
+    if (def.kind === 'spell') {
+      return entry.pick ? E.favoredSpellProblem(ch, entry, entry.pick) : 'choose the spell.';
+    }
+    if (def.kind === 'energy') return E.ENERGY_TYPES.indexOf(entry.pick) < 0 ? 'choose the kind of energy.' : '';
+    if (def.kind === 'maneuvers') {
+      const two = (Array.isArray(entry.pick) ? entry.pick : []).filter(function (m) { return E.MANEUVERS.indexOf(m) >= 0; });
+      return two.length === 2 && two[0] !== two[1] ? '' : 'choose two different maneuvers.';
+    }
+    return '';
+  };
+
+  /* Paladin: {Fire: 2, ...}, each at most 10. */
+  E.favoredResists = function (ch) {
+    const out = {};
+    E.favoredAlts(ch).forEach(function (a) {
+      if (a.opt === 'energy' && E.ENERGY_TYPES.indexOf(a.pick) >= 0) out[a.pick] = Math.min(10, (out[a.pick] || 0) + 1);
+    });
+    return out;
+  };
+  /* Fighter: {Trip: 2, ...}, the CMD added against each. */
+  E.favoredManeuvers = function (ch) {
+    const out = {};
+    E.favoredAlts(ch).forEach(function (a) {
+      if (a.opt !== 'cmd' || !Array.isArray(a.pick)) return;
+      a.pick.forEach(function (m, i) {
+        if (E.MANEUVERS.indexOf(m) >= 0 && a.pick.indexOf(m) === i) out[m] = (out[m] || 0) + 1;
+      });
+    });
+    return out;
+  };
+  const maneuverLines = function (ch) {
+    const by = E.favoredManeuvers(ch), groups = {};
+    Object.keys(by).sort().forEach(function (m) { (groups[by[m]] = groups[by[m]] || []).push(m.toLowerCase()); });
+    return Object.keys(groups).map(Number).sort(function (a, b) { return b - a; }).map(function (n) {
+      return '+' + n + ' CMD against ' + groups[n].join(', ');
+    });
+  };
+
+  const hasSuperstition = function (ch) {
+    return E.choiceSlots(ch).some(function (s) { return s.list === 'ragePower' && s.value === 'Superstitious'; });
+  };
+  /* Each bonus taken, in words: what it adds now, or what it is waiting for. */
+  E.favoredNotes = function (ch, d) {
+    const n = function (id) { return E.favoredCount(ch, id); };
+    const out = [];
+    const line = function (id, text) {
+      if (n(id)) out.push('Favored class (human, taken ' + n(id) + (n(id) === 1 ? ' time' : ' times') + '): ' + text);
+    };
+    const part = function (id, per) { return Math.floor(n(id) / per); };
+    const plural = function (k, word) { return '+' + k + ' ' + word + (k === 1 ? '' : 's'); };
+    line('trapSense', '+' + part('trapSense', 2) + ' to trap sense'
+      + (classHas(ch, 'Barbarian', /^Trap Sense/) ? ', counted in the trap bonus.' : ', once you have trap sense.'));
+    line('superstitious', '+' + part('superstitious', 3) + ' to Superstitious'
+      + (hasSuperstition(ch) ? '.' : ', once you take that rage power.'));
+    line('banner', '+' + part('banner', 4) + ' to your banner bonus'
+      + (classHas(ch, 'Cavalier', /^Banner$/) ? '.' : ', once you have the banner.'));
+    line('outsiders', '+' + n('outsiders') + ' on caster level checks to overcome an outsider\u2019s spell resistance.');
+    line('attitude', '+' + part('attitude', 2) + ' on Diplomacy and Intimidate checks to change a creature\u2019s '
+      + 'attitude (not in the totals).');
+    line('ki', plural(part('ki', 4), 'ki point') + (d.uses && d.uses.ki ? ', counted in the pool.' : ', once you have a ki pool.'));
+    line('cmd', maneuverLines(ch).join('; ') || 'choose the maneuvers under Class Choices.');
+    const resists = E.favoredResists(ch);
+    line('energy', Object.keys(resists).length ? Object.keys(resists).map(function (t) {
+      return t.toLowerCase() + ' resistance +' + resists[t];
+    }).join(', ') + '.' : 'choose the kind of energy under Class Choices.');
+    const pet = function (id, what, who, animal, typed) {
+      line(id, '+' + n(id) + ' ' + what + ' for your ' + who
+        + (!animal ? ', once you have one.' : typed ? '. Its hit points are typed in, so add this yourself.' : ', counted above.'));
+    };
+    const comp = d.companion && d.companion.sources.some(function (s) { return s.cls === 'Ranger'; }) ? d.companion : null;
+    pet('compHp', n('compHp') === 1 ? 'hit point' : 'hit points', 'animal companion', comp, comp && comp.typedHp);
+    pet('compRank', n('compRank') === 1 ? 'skill rank' : 'skill ranks', 'animal companion', comp, false);
+    const eid = d.eidolon && d.eidolon.form ? d.eidolon : null;
+    pet('eidHp', n('eidHp') === 1 ? 'hit point' : 'hit points', 'eidolon', eid, eid && eid.typedHp);
+    pet('eidRank', n('eidRank') === 1 ? 'skill rank' : 'skill ranks', 'eidolon', eid, false);
+    const talents = part('talent', 6);
+    line('talent', talents ? talents + ' extra rogue talent, chosen under Class Choices.'
+      : n('talent') + ' of the 6 needed for an extra rogue talent.');
+    return out;
   };
 
   /* opts: {cls, hp, favored: 'hp'|'rank'|'', ability: 'str'..., first: 'hp'|'rank'} — `first` is a
@@ -1470,7 +1670,8 @@
     if (row) row.n += 1; else ch.levels.push({ cls: opts.cls, n: 1 });
     const hp = opts.hp === '' || opts.hp === undefined || opts.hp === null ? undefined : Number(opts.hp);
     ch.track.push({ cls: opts.cls, hp: hp });
-    E.takeFavored(ch, favored);
+    /* what was really taken, so that undo removes no more than that */
+    if (!E.takeFavored(ch, favored) && String(favored).indexOf('alt:') === 0) snap.took = '';
     if (opts.ability && E.totalLevel(ch) % 4 === 0) {
       ch.abilities.levelUp[opts.ability] = (ch.abilities.levelUp[opts.ability] || 0) + 1;
     }
@@ -1501,6 +1702,10 @@
     } else {
       if (snap.took === 'hp') ch.hp.favoredHp = Math.max(0, (ch.hp.favoredHp || 0) - 1);
       if (snap.took === 'rank') ch.favoredSkillRanks = Math.max(0, (ch.favoredSkillRanks || 0) - 1);
+      if (String(snap.took).indexOf('alt:') === 0) {
+        const at = (ch.favoredAlt || []).map(function (a) { return a && a.opt; }).lastIndexOf(snap.took.slice(4));
+        if (at >= 0) ch.favoredAlt = ch.favoredAlt.filter(function (a, i) { return i !== at; });
+      }
     }
     ch.hp.rolls = clone(snap.hp.rolls);
 
@@ -1590,6 +1795,11 @@
     if (!E.undoLevel(after)) return null;
     const out = [];
     const gone = function (a, b, key) { return addedSince(a, b, key).map(function (i) { return a[i]; }); };
+    gone(ch.favoredAlt || [], after.favoredAlt || [], function (a) { return JSON.stringify(a); }).forEach(function (a) {
+      const def = E.favoredDef(ch, a.cls, a.opt);
+      const pick = [].concat(a.pick || []).filter(Boolean).join(' and ');
+      if (def) out.push('Favored class bonus: ' + def.name + (pick ? ' (' + pick + ')' : ''));
+    });
     const feats = gone(ch.feats || [], after.feats || [], featKey);
     if (feats.length) out.push('Feats: ' + feats.map(function (f) { return f.name + (f.choice ? ' (' + f.choice + ')' : ''); }).join(', '));
     const picks = E.choiceSlots(ch).filter(function (s) { return s.value && (after.choices || {})[s.key] !== s.value; });
@@ -1868,6 +2078,17 @@
         }));
       });
     });
+    /* Six of a human rogue's favored class bonuses make one more talent. */
+    const rogue = E.classLevel(ch, 'Rogue');
+    for (let i = 0; i < Math.floor(E.favoredCount(ch, 'talent') / 6) && !replaced(ch, 'rogueTalent'); i++) {
+      const key = 'Rogue|rogueTalent|favored|' + i, value = picked[key] || '';
+      const options = lists.rogueTalent || [];
+      out.push(energyDetail(ch, {
+        key: key, cls: 'Rogue', classLevel: rogue, level: rogue, list: 'rogueTalent', value: value,
+        label: 'Extra rogue talent (favored class)', options: options,
+        option: options.filter(function (o) { return o.name === value; })[0] || null
+      }));
+    }
     return out;
   };
 
@@ -2391,7 +2612,7 @@
     const natural = form.na + 2 * countOf(all, 'Improved Natural Armor') + (feat('Improved Natural Armor') ? 1 : 0);
     const dodge = feat('Dodge') ? 1 : 0, misc = Number(pick.acMisc) || 0;
     const hpComputed = Math.max(row.hd, Math.floor(row.hd * 5.5) + row.hd * mod.con)
-      + (feat('Toughness') ? Math.max(3, row.hd) : 0);
+      + (feat('Toughness') ? Math.max(3, row.hd) : 0) + E.favoredCount(ch, 'eidHp');
     const typed = pick.hpMax !== undefined && pick.hpMax !== '' && pick.hpMax !== null;
     const save = function (k, ability, featName) {
       return (form.good.indexOf(k) >= 0 ? row.good : row.bad) + mod[ability] + (feat(featName) ? 2 : 0);
@@ -2463,7 +2684,7 @@
       return { name: s.name, ab: s.ab, ranks: ranks, total: total2, classSkill: isClass, racial: racial,
         untrained: s.tr && !ranks };
     });
-    const rankTotal = Math.max(1, 6 + mod.int) * row.hd;
+    const rankTotal = Math.max(1, 6 + mod.int) * row.hd + E.favoredCount(ch, 'eidRank');
 
     /* --- defenses and senses --- */
     const resist = lv >= 10 ? 15 : lv >= 5 ? 10 : 5;
@@ -2514,7 +2735,7 @@
 
     return Object.assign(out, {
       form: form.key, formName: form.name, sizeName: small ? 'Small' : 'Medium', size: size, abilities: ab, mods: mod,
-      hp: typed ? Number(pick.hpMax) || 0 : hpComputed, hpComputed: hpComputed,
+      hp: typed ? Number(pick.hpMax) || 0 : hpComputed, hpComputed: hpComputed, typedHp: typed,
       ac: 10 + mod.dex + row.armor + natural + size + dodge + misc, touch: 10 + mod.dex + size + dodge + misc,
       flatFooted: 10 + row.armor + natural + size + misc + Math.min(0, mod.dex), armor: row.armor, natural: natural,
       bab: row.bab,
@@ -2599,7 +2820,10 @@
     const misc = Number(pick.acMisc) || 0;
     const ac = 10 + mod.dex + natural + size + dodge + misc;
     const cmbAbility = has('Agile Maneuvers') ? mod.dex : mod.str;
-    const hp = Math.floor(row.hd * 4.5) + row.hd * mod.con + (has('Toughness') ? Math.max(3, row.hd) : 0);
+    const ranger = sources.some(function (s) { return s.cls === 'Ranger'; });   /* its favored class bonus */
+    const hp = Math.floor(row.hd * 4.5) + row.hd * mod.con + (has('Toughness') ? Math.max(3, row.hd) : 0)
+      + (ranger ? E.favoredCount(ch, 'compHp') : 0);
+    const rankTotal = row.skills + (ranger ? E.favoredCount(ch, 'compRank') : 0);
     const typed = pick.hpMax !== undefined && pick.hpMax !== '' && pick.hpMax !== null;
 
     const trained = mounted || !!adv.trained;
@@ -2649,7 +2873,7 @@
       }
     });
     if (feats.length > row.feats) warnings.push('Has ' + feats.length + ' feats but gets ' + row.feats + '.');
-    if (spent > row.skills) warnings.push('Spent ' + spent + ' skill ranks of ' + row.skills + '.');
+    if (spent > rankTotal) warnings.push('Spent ' + spent + ' skill ranks of ' + rankTotal + '.');
     skills.forEach(function (s) {
       if (s.ranks > row.hd) warnings.push(s.name + ' has ' + s.ranks + ' ranks; the cap is its ' + row.hd + ' Hit Dice.');
     });
@@ -2657,7 +2881,7 @@
     return {
       type: kind.name, level: level, sources: sources, hd: row.hd, abilities: ab, mods: mod, size: size,
       sizeName: size > 0 ? 'Small' : (size < 0 ? 'Large' : 'Medium'),
-      hp: typed ? Number(pick.hpMax) || 0 : hp, hpComputed: hp,
+      hp: typed ? Number(pick.hpMax) || 0 : hp, hpComputed: hp, typedHp: typed,
       ac: ac, touch: 10 + mod.dex + size + dodge + misc,
       flatFooted: 10 + natural + size + misc + Math.min(0, mod.dex), natural: natural,
       bab: row.bab,
@@ -2668,7 +2892,7 @@
       cmb: row.bab + cmbAbility - size, cmd: 10 + row.bab + mod.str + mod.dex + dodge - size,
       speed: kind.speed, otherSpeed: [kind.climb ? 'climb ' + kind.climb + ' ft.' : '',
         kind.other || '', kind.swim && !kind.other ? 'swim ' + kind.swim + ' ft.' : ''].filter(Boolean).join(', '),
-      attacks: attacks, skills: skills, skillRanks: { total: row.skills, spent: spent },
+      attacks: attacks, skills: skills, skillRanks: { total: rankTotal, spent: spent },
       feats: row.feats, tricks: row.tricks, special: special,
       qualities: adv.replace ? adv.qualities : [kind.qualities, adv.qualities].filter(Boolean).join('; '),
       advancesAt: kind.adv.at, reached: reached, increaseDue: level >= 4,
@@ -3052,6 +3276,16 @@
     return E.choiceSlots(ch).filter(function (s) { return s.cls === cls && s.list === list && s.option; })[0] || null;
   };
   E.classBonusSpells = function (ch, cls, maxLv) {
+    const out = grantedSpells(ch, cls, maxLv);
+    const key = D.CLASS_SPELL_KEY[cls];
+    E.favoredAlts(ch).forEach(function (a) {
+      const sp = a.cls === cls && E.favoredDef(ch, cls, a.opt).kind === 'spell' && D.SPELL_BY_NAME[a.pick];
+      if (!sp || sp.lv[key] === undefined || out.some(function (b) { return b.name === sp.name; })) return;
+      out.push({ name: sp.name, level: sp.lv[key], gained: a.at, instead: '', note: '', fcb: true });
+    });
+    return out;
+  };
+  const grantedSpells = function (ch, cls, maxLv) {
     if (cls === 'Sorcerer') return E.bonusSpells(ch);
     if (cls !== 'Oracle' && cls !== 'Witch') return [];
     const n = E.classLevel(ch, cls), out = [];
@@ -3083,10 +3317,18 @@
   };
   const BONUS_LABEL = { Sorcerer: 'Bloodline spells', Oracle: 'Mystery and cure or inflict spells', Witch: 'Patron spells' };
 
+  /* A caster's free spells as the lines to show: the class's own, and the favored class's. */
+  E.bonusSpellLines = function (c) {
+    return [[c.bonusLabel, false], ['Favored class spells', true]].map(function (g) {
+      const mine = c.bonusSpells.filter(function (b) { return !!b.fcb === g[1]; });
+      return mine.length ? { label: g[0], text: mine.map(E.bonusSpellText).join(' · ') } : null;
+    }).filter(Boolean);
+  };
+
   /* A bonus spell in words: "1st Comprehend Languages (in place of Identify)". */
   E.bonusSpellText = function (b) {
     const more = [b.note, b.instead ? 'in place of ' + b.instead : ''].filter(Boolean).join('; ');
-    return ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'][b.level] + ' ' + b.name
+    return ['0-level', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'][b.level] + ' ' + b.name
       + (more ? ' (' + more + ')' : '');
   };
 
@@ -3276,7 +3518,7 @@
         /* every cantrip is in a wizard's spellbook and known to a witch's familiar */
         if (c.cls === 'Wizard' || c.cls === 'Witch') D.SPELLS.forEach(function (sp) { if (sp.lv[key] === 0) offer(sp); });
       }
-      if (c.cls === 'Witch') c.bonusSpells.forEach(function (b) {
+      c.bonusSpells.forEach(function (b) {
         const sp = D.SPELL_BY_NAME[b.name];
         if (sp && !seen[sp.name]) { seen[sp.name] = 1; pool.push({ sp: sp, level: b.level }); }
       });
@@ -3685,7 +3927,8 @@
     });
 
     const firstCls = E.levelSequence(ch)[0];
-    const takenFavored = ((ch.hp && ch.hp.favoredHp) || 0) + (ch.favoredSkillRanks || 0);
+    const takenFavored = ((ch.hp && ch.hp.favoredHp) || 0) + (ch.favoredSkillRanks || 0)
+      + (ch.favoredAlt || []).filter(function (a) { return a && a.cls === firstCls; }).length;
     if (firstCls && takenFavored > E.classLevel(ch, firstCls)) {
       warn('warn', 'Class', takenFavored + ' favored class bonuses taken for ' + E.classLevel(ch, firstCls) + ' level(s) of '
         + firstCls + '. Only levels in the favored class earn one.');
@@ -3693,6 +3936,20 @@
     const owed = E.favoredOwed(ch);
     if (owed) warn('info', 'Class', 'Favored class bonus: ' + owed + ' ' + E.levelSequence(ch)[0] +
       ' level(s) have none yet. Choose it under Class Choices.');
+    const stale = (ch.favoredAlt || []).filter(function (a) { return a && a.cls !== firstCls; });
+    if (stale.length) {
+      warn('warn', 'Class', stale.length + ' favored class bonus(es) for ' + stale[0].cls + ' no longer count: the favored '
+        + 'class is ' + (firstCls || 'not set') + '. Remove them under Class Choices.');
+    }
+    const wanting = {};
+    E.favoredAlts(ch).forEach(function (a) {
+      const why = E.favoredPickProblem(ch, a);
+      if (why) wanting[why] = (wanting[why] || 0) + 1;
+    });
+    Object.keys(wanting).forEach(function (why) {
+      warn(/^choose/.test(why) ? 'info' : 'warn', 'Class',
+        'Favored class bonus' + (wanting[why] > 1 ? ' (' + wanting[why] + ')' : '') + ': ' + why);
+    });
 
     /* class choices */
     const slots = E.choiceSlots(ch), taken = {}, said = {};

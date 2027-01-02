@@ -184,7 +184,7 @@
     ['base', 'racial', 'house', 'levelUp', 'misc'].forEach(function (k) {
       out.abilities[k] = Object.assign({}, blank.abilities[k], (ch.abilities && ch.abilities[k]) || {});
     });
-    ['levels', 'track', 'history', 'feats', 'specials', 'weapons', 'items', 'magic', 'traits', 'languages'].forEach(function (k) {
+    ['levels', 'track', 'history', 'feats', 'specials', 'weapons', 'items', 'magic', 'traits', 'languages', 'favoredAlt'].forEach(function (k) {
       if (!Array.isArray(out[k])) out[k] = [];
     });
     if (!out.skills || typeof out.skills !== 'object') out.skills = {};
