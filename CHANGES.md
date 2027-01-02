@@ -4,12 +4,12 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
-## 2027-01-01 — Rogue Minor Magic and Major Magic offer their spells. NOT COMMITTED, NOT DEPLOYED
+## 2027-01-01 — Rogue Minor Magic and Major Magic offer their spells. COMMITTED `42d1377`, NOT DEPLOYED
 
 - The spell picker was empty: it filtered on `lv.sor`, and the spell data uses `lv.W` for sorcerer/wizard.
   One line in `js/engine.js` (`energyDetail`). Minor Magic now offers cantrips, Major Magic 1st-level spells.
 - Two checks added to `other_classes_tests.js`; both fail on the old engine.
-- **Undo (before a commit):** `git checkout -- js/engine.js other_classes_tests.js CHANGES.md STILL_TO_DO.md`
+- **Undo:** `git revert 42d1377`.
 
 ---
 
