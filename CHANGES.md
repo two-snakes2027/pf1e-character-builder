@@ -4,7 +4,7 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
-## 2027-01-01 — Roll Arduin in the Builder. NOT DEPLOYED, not committed
+## 2027-01-01 — Roll Arduin in the Builder. DEPLOYED `7642657aa8b8` (no restart), committed `65a8fdc`
 
 **Why.** Owner: a character with no Arduin (imported before the game had rolls, e.g. Dude) should roll it in
 the Builder; fixing it in the game and re-importing would overwrite Builder work.
@@ -16,7 +16,9 @@ that have one); the dialog accepts them. A Builder roll counts as build work for
 **Not covered.** The game does not learn of the roll. A granted feat is still added by hand.
 **Verification.** New `arduin_tests.js` 17/17 (old engine: 6 checks fail); `./test.sh` passes. Local copy with
 the dev proxy: rolled, survived reload, cleared and put back, signed-out message. Not tried on the live box.
-**Activation.** Reload only once deployed (`server.js` unchanged).
+**Activation.** Done; reload (`server.js` unchanged). Served `engine.js`, `ui.js`, `import_twosnakes.js` match the
+repo; the card shows on the live page signed out. A signed-in roll was not tried. Server backups:
+`/opt/pf1cb/backups/pre-arduinroll_20270101.tar.gz` and `pf1cb_data_pre-arduinroll_20270101.json`.
 **Undo.** Restore `backups/*_pre-arduinroll_20270101_183225.*`, remove `arduin_tests.js` and its `test.sh` line.
 
 ## 2027-01-01 — Human favored class bonuses (APG). DEPLOYED `4919bfc4a0f3` (no restart)
