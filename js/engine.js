@@ -1799,7 +1799,7 @@
     if (!energy && level === undefined) return slot;
     const held = (ch.choiceDetails || {})[slot.key];
     slot.detailLabel = energy ? 'energy type' : (level ? '1st-level spell' : 'cantrip');
-    slot.detailOptions = energy ? E.ENERGY_TYPES : D.SPELLS.filter(function (s) { return s.lv.sor === level; })
+    slot.detailOptions = energy ? E.ENERGY_TYPES : D.SPELLS.filter(function (s) { return s.lv.W === level; })   // W is the sorcerer/wizard list
       .map(function (s) { return s.name; }).sort();
     slot.detail = slot.detailOptions.indexOf(held) >= 0 ? held : '';
     return slot;

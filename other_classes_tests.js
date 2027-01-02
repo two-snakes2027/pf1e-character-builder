@@ -154,6 +154,13 @@ part('rogue', function () {
     E.featSplit(trick, E.derive(trick)).bonus], [1, 1]);
   const magic = pc([['Rogue', 4]], { int: 12 }, { 'Rogue|rogueTalent|2|0': 'Minor Magic', 'Rogue|rogueTalent|4|0': 'Major Magic' });
   eq('magic talents', [pool(magic, 'minorMagic'), pool(magic, 'majorMagic')], [3, 2]);
+  /* each talent offers the sorcerer/wizard list of its level */
+  const slots = function (c) { return E.choiceSlots(c).filter(function (s) { return /Magic$/.test(s.value); }); };
+  eq('the spells offered', slots(magic).map(function (s) {
+    return [s.detailOptions.indexOf('Detect Magic') >= 0, s.detailOptions.indexOf('Magic Missile') >= 0]; }),
+  [[true, false], [false, true]]);
+  magic.choiceDetails = { 'Rogue|rogueTalent|2|0': 'Detect Magic', 'Rogue|rogueTalent|4|0': 'Magic Missile' };
+  eq('the picks are kept', slots(magic).map(function (s) { return s.detail; }), ['Detect Magic', 'Magic Missile']);
 });
 
 part('summoner and alchemist', function () {
