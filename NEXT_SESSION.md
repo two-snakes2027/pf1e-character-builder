@@ -3,7 +3,10 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
-> **2027-01-01, newest: "Roll Arduin" in the Builder is committed (`65a8fdc`) and deployed. Live build
+> **2027-01-01, newest: the Arduin button did nothing on saved characters; fixed (`36a8f6f`), live build
+> `ef50483ae847`. Not yet confirmed by the owner.**
+
+> **2027-01-01, earlier: "Roll Arduin" in the Builder is committed (`65a8fdc`) and deployed. Live build
 > `7642657aa8b8`** (top entry of `CHANGES.md`). No restart. Charts come from the game's `/api/arduin_charts`.
 > **Not tried:** a signed-in roll on the live site.
 
