@@ -4,7 +4,7 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
-## 2027-01-01 — Class features name the sorcerer's bloodline powers. NOT DEPLOYED, not committed
+## 2027-01-01 — Class features name the sorcerer's bloodline powers. DEPLOYED `92233193ae90` (no restart), committed `c25f763`
 
 **Why.** Owner: Dude's class features said "First bloodline power" and "Second bloodline power", not which.
 **What.** New `E.featureShown` (`js/engine.js`). On screen the feature shows the power's name, daily uses and text;
@@ -12,7 +12,8 @@ on the PDF sheet it shows the name and points to "Domain and bloodline powers". 
 where to pick one. Powers from 9th level up are still not listed one by one.
 **Verification.** `sorcerer_tests.js` 60/60 (old engine and sheet: the new check fails); `./test.sh` passes; seen in
 a local copy with an Elemental (Fire) Sorcerer 3. The PDF page itself was checked by test only.
-**Activation.** Reload once deployed (`server.js` unchanged). **Undo.** `backups/*_pre-bloodname_20270101_191844.*`.
+**Activation.** Done; reload. Served files match the repo. **Undo.** `backups/*_pre-bloodname_20270101_191844.*`;
+server: `/opt/pf1cb/backups/pre-bloodname_20270101.tar.gz`.
 
 ## 2027-01-01 — "Roll Arduin" did nothing on a saved character. DEPLOYED `ef50483ae847` (no restart), committed `36a8f6f`
 
