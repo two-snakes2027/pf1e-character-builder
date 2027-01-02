@@ -1,15 +1,20 @@
 # Character Builder: still to do, ordered for The Riddle of Steel party (2027-01-01)
 
 ## The party
-| Player | Class |
+| Player | Class (character) |
 |---|---|
-| Bill, Jeff, Stef | Barbarian, Fighter, Alchemist (believed; who has which not recorded here) |
+| Bill | Barbarian (Laaar) |
+| Jeff | Fighter (Testikles) |
+| Stef | Alchemist (Brock Brewerman) |
 | Scott | Bard |
 | Roger | Sorcerer |
 | Irwin | Druid |
 | Jason | Druid |
 | Roy | Monk or Bard |
 | James | Barbarian or Ranger (likely) |
+
+**Every class matters** (owner, 2027-01-01): at each level-up a player may take a level in a different class,
+so no class is deferred. The party above only sets the order.
 
 ## First: things several party members share
 1. ~~Check the Barbarian, Fighter and Monk tables against a source.~~ Done 2027-01-01 (two sources,
@@ -32,19 +37,27 @@
 | ~~Alchemist~~ | ~~Feral Mutagen claws and bite are not added to attacks~~ Done 2027-01-01, deployed |
 | Fighter (one of Bill/Jeff/Stef) | Nothing significant |
 
-## Only if chosen
-| Class | Missing |
-|---|---|
-| Monk (Roy) | Nothing significant |
-| Ranger (James) | Hunter's bond; which favored enemy gets the extra +2; Endurance is not added |
+## Next: any player may take these at a level-up
+Done 2027-01-01 (not yet committed or deployed): multiclass, and Ranger, Cleric, Oracle, Wizard, Witch,
+Paladin, Rogue, Cavalier, Inquisitor, Summoner and familiars. Left over:
 
-## Deferred: nobody in the party plays these
-Summoner (eidolon), Oracle, Witch, Wizard, Cleric, Paladin, Rogue, Cavalier, Inquisitor. Their gaps:
-cure or inflict / mystery spells, familiars and patron spells, bonded object and APG schools, channel
-energy type and subdomains, divine bond, Rogue talent follow-ups and feats, teamwork feats.
+| Area | Missing |
+|---|---|
+| Summoner | Eidolon (needs PSRD-Data; ask first) |
+| Cleric | Subdomains (needs PSRD-Data; ask first) |
+| Wizard | APG schools (needs PSRD-Data; ask first) |
+
+## Smaller gaps in finished classes
+- Archetype daily abilities have no counter.
+- Feral Mutagen claws are not added in wild shape.
 
 ## Lower, affects anyone
 APG human favored class bonuses are missing. Feat count and spells known over the limit are only warned.
 
+## Rulings (2027-01-01)
+- Armor check penalty does reduce Acrobatics and Fly used through Dance.
+- The substitutes for banned bloodline spells are fine: Identify to Comprehend Languages, Invisibility to Blur,
+  Fly to Haste.
+
 From an audit of levels 1-7. Rules expectations come from Claude's knowledge, not a book check.
-Multiclass and signed-in use were not tested. Items noted in `NEXT_SESSION.md` were not retested.
+Signed-in use was not tested. Items noted in `NEXT_SESSION.md` were not retested.

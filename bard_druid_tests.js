@@ -126,6 +126,17 @@ part('in place of two skills', function () {
   eq('it prints', page(b).indexOf('uses Perform (Oratory)') >= 0, true);
   eq('and is listed with the class choices', page(b).indexOf('Versatile performance: Oratory') >= 0, true);
 });
+part('armor check penalty through Dance', function () {
+  const b = bard({ choices: VP, armor: 'Chain shirt' });
+  const s = function (n) { return [skill(b, n).total, skill(b, n).via]; };
+  eq('it comes off Acrobatics', s('Acrobatics'), [6, 'Perform (Dance)']);
+  eq('and off Fly', s('Fly'), [6, 'Perform (Dance)']);
+  eq('a skill without it is untouched', s('Diplomacy'), [12, 'Perform (Oratory)']);
+  const own = bard({ choices: VP, armor: 'Chain shirt', skills: { Perform: { ranks: 6, spec: 'Oratory' },
+    'Perform 2': { ranks: 2, spec: 'Dance' }, Acrobatics: { ranks: 0, misc: 7 } } });
+  eq('the penalised figure does not replace a better one',
+    [skill(own, 'Acrobatics').total, skill(own, 'Acrobatics').via], [7, '']);
+});
 part('only where it helps', function () {
   const b = bard({ choices: VP, skills: { Perform: { ranks: 1, spec: 'Oratory' }, Diplomacy: { ranks: 6 } } });
   eq('a better skill of its own is kept', [skill(b, 'Diplomacy').total, skill(b, 'Diplomacy').via], [12, '']);

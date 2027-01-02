@@ -1014,8 +1014,9 @@ function mk(over) {
   eq('beast master: one feat fewer at 6th', E.featsEarned(arch('Ranger', 6, [])) - E.featsEarned(ch), 1);
   eq('beast master: class skill list replaced',
     [skill(d, 'Acrobatics').isClass, skill(d, 'Knowledge (dungeoneering)').isClass], [true, false]);
-  eq('urban ranger: no terrain, one feat fewer', [slotLists(arch('Ranger', 3, ['Urban Ranger'])).indexOf('favoredTerrain'),
-    E.featsEarned(arch('Ranger', 3, [])) - E.featsEarned(arch('Ranger', 3, ['Urban Ranger']))], [-1, 1]);
+  eq('urban ranger: no terrain, no Endurance', [slotLists(arch('Ranger', 3, ['Urban Ranger'])).indexOf('favoredTerrain'),
+    E.grantedBy(arch('Ranger', 3, []), 'Endurance'), E.grantedBy(arch('Ranger', 3, ['Urban Ranger']), 'Endurance')],
+  [-1, 'Ranger', '']);
 
   /* Rogue */
   d = E.derive(arch('Rogue', 6, ['Acrobat'], { armor: 'Studded leather' }));

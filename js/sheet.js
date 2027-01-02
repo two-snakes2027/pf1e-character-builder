@@ -151,7 +151,7 @@
   /* A domain's or bloodline's own text names every power it ever gives. The powers the character
      has are printed on their own, so the pick keeps only what is not a power. */
   const pickText = function (s) {
-    const text = (s.option && s.option.text) || '';
+    const text = E.choiceText(s);
     if (s.list === 'bloodline') {
       return text.split('\n').filter(function (l) { return /^(Class skill:|Bonus spells:|Bonus feats:|\*)/.test(l); }).join('\n');
     }
@@ -179,7 +179,8 @@
       if (b.kinds.length > 1) add('A bomb takes only one of these changes.');
       if (b.precise) add('Precise bombs: leave up to ' + b.precise + ' squares out of the splash.');
     }
-    if (u.mutagenMinutes) add('Mutagen: ' + u.mutagenMinutes + ' minutes');
+    (u.daily || []).forEach(function (x) { add(x.line, x.key); });
+    E.classNotes(ch, d).forEach(function (t) { add(t); });
     if (E.hasFeralMutagen(ch)) add(E.FERAL_HINT);
     if (u.wildShape) add('Wild shape ' + u.wildShape.perDay + ' a day, ' + u.wildShape.hours + ' hours each', 'wildShape');
     if (d.unarmed) {
@@ -216,15 +217,10 @@
 
   /* ------------------------------------------------------------------ abilities */
   function feats(ch) {
-    const out = [], free = {};
-    (ch.levels || []).forEach(function (l) {
-      const c = E.classDef(ch, l.cls);
-      ((c && c.grants) || []).forEach(function (g) {
-        if (g[1] > l.n || free[g[0]]) return;
-        free[g[0]] = true;
-        const def = D.FEAT_BY_NAME[g[0]];
-        out.push(entry(g[0], 'free ' + c.name + ' feat', g[2] || (def && def.benefit)));
-      });
+    const out = [];
+    E.freeFeats(ch).forEach(function (g) {
+      const def = D.FEAT_BY_NAME[g.name];
+      out.push(entry(g.name, 'free ' + g.cls + ' feat', g.text || (def && def.benefit)));
     });
     (ch.feats || []).forEach(function (f) {
       const def = D.FEAT_BY_NAME[f.name];
@@ -314,7 +310,7 @@
         + (c.domain ? line(c.domain.name + ' domain', c.domain.spells.map(function (x) {
           return ordinal(x.level) + ' ' + x.name;
         }).join(' · ')) : '')
-        + (c.bonusSpells.length ? line('Bloodline spells, known free',
+        + (c.bonusSpells.length ? line(c.bonusLabel + ', known free',
           c.bonusSpells.map(E.bonusSpellText).join(' · ')) : '')
         + (c.spontaneous.length ? line('Spontaneous casting', 'lose a prepared spell (not an orison or the domain spell) '
           + 'to cast ' + c.spontaneous.join(' · ') + ', at its level or lower') : '')
@@ -360,7 +356,8 @@
       if (!def) return head + entry(s.name, '', '');
       const facts = [['Casting', def.ct], ['Range', def.rng], ['Duration', def.dur], ['Save', def.save], ['SR', def.sr],
         ['Comp.', def.comp]].filter(function (f) { return f[1]; }).map(function (f) { return f[0] + ' ' + f[1]; }).join(' · ');
-      return head + '<div class="sh-entry"><b>' + esc(s.name) + '</b> <i>' + esc(def.school) + '</i>'
+      const owner = E.spellHolders(cs, def).length > 1 ? E.spellOwner(ch, cs, def) : '';
+      return head + '<div class="sh-entry"><b>' + esc(s.name) + '</b> <i>' + esc(def.school + (owner ? ' · ' + owner : '')) + '</i>'
         + '<div class="sh-text">' + esc(def.desc) + '</div><small>' + esc(facts) + '</small></div>';
     }).join('');
 

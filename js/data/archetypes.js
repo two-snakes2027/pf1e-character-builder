@@ -2912,9 +2912,6 @@ window.PF.DATA.ARCHETYPES = [
 "^Endurance$",
 "^Woodland Stride$"
 ],
-"featsLost": [
-3
-],
 "skillsAdd": [
 "Disable Device",
 "Knowledge (local)"

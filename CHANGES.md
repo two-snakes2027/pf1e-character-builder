@@ -4,6 +4,60 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2027-01-01 — The rest of the class list: familiar totals, schools, Paladin, Cavalier, Inquisitor, Rogue, Summoner, natural attacks. NOT deployed, not committed
+
+Finishes the entry below. Any player may take these classes at a level-up.
+
+- **Familiar** bonuses are now in the totals (skills, saves, hit points). Alertness is noted, not added.
+- **Wizard:** school powers with their daily uses; Forewarned initiative, Enchanting Smile and Transmutation's
+  physical enhancement count in the totals (the last does not add to an item's); bonded object 1/day; a
+  necromancer's extra feat.
+- **Paladin:** divine grace on all saves; smite and lay on hands counters; channel shown with its dice and DC;
+  divine bond choice (weapon or mount; unchosen keeps the mount; Divine Defender is not asked).
+- **Cavalier:** the 1st-level teamwork feat slot, challenge and tactician counters, banner.
+- **Inquisitor:** stern gaze in Intimidate and Sense Motive, monster lore note, judgement, bane, discern lies.
+- **Rogue:** trapfinding in Disable Device; Combat Trick and Weapon Training give a combat feat slot; Finesse
+  Rogue and Combat Swipe give their feats; minor and major magic counters.
+- **Also:** cleric channel, summon monster and mutagen counters; claws and bites from Beast Totem, Animal Fury
+  and the Abyssal and Draconic bloodlines (one pair of claws and one bite, the better of each); a bloodline's
+  text now names the substitute for a banned spell.
+- **Two class texts were wrong** (checked on aonprd.com): a paladin channels at paladin level, not level - 3;
+  tactician lasts 3 rounds + 1 per 2 levels, not 3 + CHA.
+
+`other_classes_tests.js` is new (61 checks, 8 mutations; 41 fail against the engine as it was before this
+entry). `barb_alch_tests.js`'s `noferal` mutation now stubs `E.ownAttacks`, which replaced `E.feralAttacks`.
+`./test.sh` passes; the two-class sweep (1,734 states) and a sweep of every pick and archetype (1,813) raise no
+errors. Looked at in a local browser copy, signed out.
+
+Not covered: eidolon, cleric subdomains and APG wizard schools (their rules data is not on this machine); APG
+human favored class bonuses; archetype daily abilities; Feral Mutagen claws in wild shape; feats and spells
+over the limit are still only warned. Familiar Alertness is from memory (the aonprd familiar page gave a 404).
+
+Undo: copy the `backups/*_pre-20270101_allclass2.*` files back over the originals and remove
+`other_classes_tests.js` (`classes` and `archetypes` go to `js/data/`).
+
+## 2027-01-01 — Multiclass, Ranger, Cleric, Oracle, Witch, familiars (IN PROGRESS). NOT deployed, not committed
+
+Multiclass: favored class bonus only for the favored class; a spell on two of a character's lists can be given to
+one class; improved uncanny dodge from two classes; monk speed does not stack with speed items; new casting and
+armor warnings. Ranger: hunter's bond, the favored enemy +2 pick, Endurance free, Track note, caster level
+(ranger and paladin) is level - 3. Cleric: channel energy and cure/inflict. Oracle and Witch: bonus spells known
+free. Familiar pick (its bonuses are NOT in the totals yet). `multiclass_tests.js` is new; `./test.sh` passes.
+No tests yet for the Ranger, Cleric, Oracle or Witch work, and nothing looked at in a browser.
+
+Undo: copy the `backups/*_pre-20270101_allclass` files back over the originals and remove `multiclass_tests.js`.
+
+## 2027-01-01 — Armor check penalty applies to Acrobatics and Fly through Dance. NOT deployed, not committed
+
+Owner's ruling. Versatile performance put the Perform (Dance) total in place of the whole skill bonus, so armor
+did not count. The penalty now comes off that figure, and a skill of its own that is then higher is kept. The
+feature's text says so.
+
+`bard_druid_tests.js` is now 60 checks; 3 of the new ones fail against the previous code. `./test.sh` passes.
+Not looked at in a browser.
+
+Undo: copy the `backups/*_pre-20270101_dance_acp` files back over the originals (`classes` goes to `js/data/`).
+
 ## 2027-01-01 — Raging Climber and Swimmer, Feral Mutagen. DEPLOYED `f1045accf1e4` (no restart)
 
 The last two "gaps by class" rows. Feral Mutagen and the natural attack rule were checked on aonprd.com; the

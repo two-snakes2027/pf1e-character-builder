@@ -3,9 +3,19 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
+> **HANDOFF 2027-01-01 (latest): the class list is finished in the working tree, NOT committed or deployed.**
+> Top two entries of `CHANGES.md`; `./test.sh` passes. Next: the owner says when to commit and deploy
+> (`js/engine.js`, `js/ui.js`, `js/sheet.js`, `js/data/classes.js`, `js/data/archetypes.js`, no restart).
+> What is left is in `STILL_TO_DO.md`. The block below is older where it says work is half done.
+
 > **HANDOFF 2027-01-01: build for the Riddle of Steel party. Start here.**
-> - **The list:** `STILL_TO_DO.md`, ordered for the party (Barbarian, Fighter, Alchemist, Bard, Sorcerer,
->   two Druids, Monk or Bard, Barbarian or Ranger). Other classes are deferred.
+> - **The list:** `STILL_TO_DO.md`. The party: Bill barbarian (Laaar), Jeff fighter (Testikles), Stef
+>   alchemist (Brock Brewerman), Scott bard, Roger sorcerer, Irwin and Jason druids, Roy monk or bard, James
+>   barbarian or ranger. **No class is deferred** (owner, 2027-01-01): any level-up may add a new class.
+> - **Not committed, not deployed:** armor check penalty now applies to Acrobatics and Fly through Dance (top
+>   entry of `CHANGES.md`).
+> - **All-class work is half done and uncommitted** (top entry of `CHANGES.md`). What is left and the rules
+>   already checked: `~/Library/Application Support/Claude/side-session-notes/local_17cd5d55-4ed4-4b64-912e-ae4bf3a66981/builder_all_classes_handoff.md`.
 > - **Next:** the "gaps by class" table is finished. The owner picks what follows from `STILL_TO_DO.md`, and
 >   says when to commit and deploy. Items 1, 2 and 3 and the two bloodline bonuses are done, committed and
 >   deployed.
@@ -24,7 +34,8 @@ below disagrees with it (build stamp, git head, test counts), this section is ri
 >   `autoMode` entry for the server to `~/.claude/settings.json` on 2027-01-01.
 > - **Ruled 2027-01-01:** a banned bloodline bonus spell gets a substitute (Identify: Comprehend Languages,
 >   Invisibility: Blur, Fly: Haste; Sorcerer picks made by the session, the owner may change them).
-> - **Open for the owner:** which of Bill, Jeff and Stef plays which class is not recorded. The new power text and the DM override have not been tried signed in.
+> - **Ruled 2027-01-01:** the three substitute spells are fine. **Not tried signed in:** the new power text and
+>   the DM override.
 > - Ask before downloading the PSRD-Data rules databases again.
 
 > **Live build is `8fd2e1895611`, 2027-01-01:** class powers and bloodlines read in full (top entry of

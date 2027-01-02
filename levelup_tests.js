@@ -98,7 +98,7 @@ eq('every skill prerequisite names a real skill', D.FEATS.every(function (f) {
 const labels = function (c) { return E.choiceSlots(c).map(function (s) { return s.label + ' ' + s.level; }); };
 ch = fresh([{ cls: 'Barbarian', n: 3 }]);
 eq('a 3rd level barbarian has one rage power', labels(ch), ['Rage power 2']);
-eq('two domains for a cleric', labels(fresh([{ cls: 'Cleric', n: 1 }])), ['Domain 1', 'Domain 1']);
+eq('two domains for a cleric', labels(fresh([{ cls: 'Cleric', n: 1 }])), ['Domain 1', 'Domain 1', 'Channel energy 1']);
 ch = fresh([{ cls: 'Sorcerer', n: 1 }]);
 const perceives = function (c) { return !!E.classSkillSet(c).Perception; };
 eq('no bloodline, no extra skill', perceives(ch), false);
@@ -636,7 +636,7 @@ eq('Dodge still counts', shielded('None', ['Dodge']), [bare[0] + 1, bare[1] + 1,
     return [E.defenses(pc([{ cls: 'Alchemist', n: 2 }])).saves, E.defenses(alc).saves,
       E.defenses(pc([{ cls: 'Fighter', n: 6 }])).saves,
       E.defenses(pc([{ cls: 'Barbarian', n: 3 }, { cls: 'Rogue', n: 6 }])).ac];
-  }, [['+2 on saves against poison'], ['+4 on saves against poison'], ['+2 Will against fear'], ['+3 dodge AC against traps']]);
+  }, [['+2 on saves against poison'], ['+4 on saves against poison'], ['+2 Will against fear'], ['+3 dodge AC against traps', 'cannot be flanked (improved uncanny dodge, from two classes)']]);
 
   /* 14 wild shape and wild empathy */
   t('wild shape uses', function () {
@@ -725,7 +725,7 @@ eq('Dodge still counts', shielded('None', ['Dodge']), [bare[0] + 1, bare[1] + 1,
   t('warnings are those of the character in their own shape', function () {
     const c = druid(4, { armor: 'Full plate' });
     return [as(c, 'small').warnings.length, as(c, 'small').warnings.filter(function (w) { return w.where === 'Armor'; }).length];
-  }, [E.derive(druid(4, { armor: 'Full plate' })).warnings.length, 1]);
+  }, [E.derive(druid(4, { armor: 'Full plate' })).warnings.length, 2]);   /* not proficient, and metal */
 
   const beast = function (attacks, extra) {
     return druid(6, Object.assign({ forms: { large: { attacks: attacks } } }, extra || {}));

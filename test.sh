@@ -14,6 +14,8 @@ echo "=== powers by level ==="; node powers_tests.js
 echo "=== bard and druid ==="; node bard_druid_tests.js
 echo "=== barbarian and alchemist ==="; node barb_alch_tests.js
 echo "=== sorcerer ==="; node sorcerer_tests.js
+echo "=== multiclass ==="; node multiclass_tests.js
+echo "=== other classes ==="; node other_classes_tests.js
 echo
 echo "=== mutation checks (each MUST fail) ==="
 for m in bab save mod crit skillrank hp ac bonusspells pointbuy nooverride noarchetype; do
@@ -75,6 +77,16 @@ for m in nosubs nospells noslot nobond noeschew; do
   if node sorcerer_tests.js --mutate="$m" >/dev/null 2>&1; then
     echo "  !! sorcerer --mutate=$m PASSED — that rule is not covered"; exit 1
   else echo "  ok sorcerer --mutate=$m fails as it should"; fi
+done
+for m in noowner noholders; do
+  if node multiclass_tests.js --mutate="$m" >/dev/null 2>&1; then
+    echo "  !! multiclass --mutate=$m PASSED — that rule is not covered"; exit 1
+  else echo "  ok multiclass --mutate=$m fails as it should"; fi
+done
+for m in nofamiliar nodaily noschool nofree noclaws notext nofoes nooracle; do
+  if node other_classes_tests.js --mutate="$m" >/dev/null 2>&1; then
+    echo "  !! other classes --mutate=$m PASSED — that rule is not covered"; exit 1
+  else echo "  ok other classes --mutate=$m fails as it should"; fi
 done
 echo
 echo "All suites pass and every mutation is caught."

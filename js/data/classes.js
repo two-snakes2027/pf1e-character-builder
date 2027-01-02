@@ -68,7 +68,7 @@
       features: [
         { lvl: 1, name: 'Bardic Knowledge', text: 'Add 1/2 bard level (min 1) to all Knowledge checks, and may make them untrained.' },
         { lvl: 1, name: 'Bardic Performance', text: '4 + CHA mod rounds/day, +2 per level after 1st. Known at 1st: countersong, distraction, fascinate, inspire courage +1.' },
-        { lvl: 2, name: 'Versatile Performance', text: 'Pick one kind of Perform: use your total bonus in it in place of the bonus in its two associated skills, with or without ranks in them. Choose it under Class Choices.' },
+        { lvl: 2, name: 'Versatile Performance', text: 'Pick one kind of Perform: use your total bonus in it in place of the bonus in its two associated skills, with or without ranks in them. Armor check penalty still applies. Choose it under Class Choices.' },
         { lvl: 2, name: 'Well-Versed', text: '+4 on saves vs. bardic performance, sonic and language-dependent effects.' },
         { lvl: 3, name: 'Inspire Competence +2', text: 'Performance grants an ally +2 on a skill check.' },
         { lvl: 5, name: 'Inspire Courage +2', text: 'Inspire courage bonus rises to +2.' },
@@ -215,7 +215,7 @@
         { lvl: 3, name: 'Aura of Courage', text: 'Immune to fear; allies within 10 ft. get +4 on fear saves.' },
         { lvl: 3, name: 'Divine Health', text: 'Immune to all diseases, including supernatural.' },
         { lvl: 3, name: 'Mercy', text: 'Lay on hands also removes a chosen condition. Another at 6th.' },
-        { lvl: 4, name: 'Channel Positive Energy', text: 'Spend two uses of lay on hands to channel as a cleric of (level - 3).' },
+        { lvl: 4, name: 'Channel Positive Energy', text: 'Spend two uses of lay on hands to channel as a cleric of your paladin level.' },
         { lvl: 4, name: 'Smite Evil 2/day', text: 'Second daily smite.' },
         { lvl: 5, name: 'Divine Bond', text: 'Bond with a weapon (+1 enhancement, 1 min/level) or a mount.' },
         { lvl: 6, name: 'Mercy', text: 'Second mercy.' },
@@ -226,6 +226,7 @@
     /* ----------------------------------------------------------------- RANGER */
     {
       name: 'Ranger', src: 'CRB', hd: 10, bab: 'full',
+      grants: [['Endurance', 3]],
       saves: { fort: 'good', ref: 'good', will: 'poor' }, skillRanks: 6,
       align: 'Any.',
       classSkills: ['Climb', 'Craft', 'Handle Animal', 'Heal', 'Intimidate', 'Knowledge (dungeoneering)',
@@ -373,7 +374,7 @@
         { lvl: 1, name: 'Challenge', text: '1/day, +class level damage against one target, -2 AC against everyone else. +1/day every three levels.' },
         { lvl: 1, name: 'Mount', text: 'An animal companion that serves as a mount, using cavalier level as effective druid level.' },
         { lvl: 1, name: 'Order', text: 'Choose an order; grants class skills, an edict, and order abilities.' },
-        { lvl: 1, name: 'Tactician', text: 'Gain a teamwork feat and grant it to allies within 30 ft. for 3 + CHA mod rounds, 1/day.' },
+        { lvl: 1, name: 'Tactician', text: 'Gain a teamwork feat and grant it to allies within 30 ft. for 3 rounds + 1 per two cavalier levels, 1/day (+1/day at 5th).' },
         { lvl: 2, name: 'Order Ability', text: 'First order ability.' },
         { lvl: 3, name: 'Cavalier’s Charge', text: '+4 on attack when charging (instead of +2), no AC penalty.' },
         { lvl: 4, name: 'Expert Trainer', text: 'Add 1/2 cavalier level to Handle Animal with your mount.' },

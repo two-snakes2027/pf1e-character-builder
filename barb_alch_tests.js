@@ -15,7 +15,7 @@ if (MUT === 'noresist') E.rageResistances = function () { return []; };
 if (MUT === 'nobombs') E.bombLine = function () { return ''; };
 if (MUT === 'noclimb') { const o = E.skillTable; E.skillTable = function (ch, d) {
   return o(Object.assign({}, ch, { choices: {} }), d); }; }
-if (MUT === 'noferal') E.feralAttacks = function () { return []; };
+if (MUT === 'noferal') E.ownAttacks = function () { return []; };
 if (MUT === 'nocraft') { const o = E.skillTable; E.skillTable = function (ch, d) { return o(ch, d).map(function (s) { s.note = ''; return s; }); }; }
 
 let pass = 0; const fails = [];

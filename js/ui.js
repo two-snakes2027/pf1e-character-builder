@@ -670,6 +670,7 @@
         hp.max = c.hd;
         hpField.style.display = next === 1 && CH.hp.maxFirst ? 'none' : '';
         if (first) fav.value = cls.value === first ? 'hp' : '';
+        fav.disabled = !!first && cls.value !== first;
       }
       cls.onchange = sync; sync();
 
@@ -825,10 +826,10 @@
         const kind = document.createElement('select');
         kind.className = 'btn no-print';
         kind.dataset.fk = 'detail:' + slot.key;
-        kind.setAttribute('aria-label', 'Energy type');
-        kind.appendChild(new Option('— energy type —', ''));
+        kind.setAttribute('aria-label', slot.label + ': ' + slot.detailLabel);
+        kind.appendChild(new Option('— ' + slot.detailLabel + ' —', ''));
         slot.detailOptions.forEach(function (t) {
-          const taken = t !== slot.detail && slots.some(function (o) { return o.detail === t; });
+          const taken = t !== slot.detail && slots.some(function (o) { return o.value === slot.value && o.detail === t; });
           const opt = new Option(t + (taken ? '  — ' + (isDM() ? 'DM only: ' : '') + 'already taken' : ''), t);
           opt.disabled = taken && !isDM();
           kind.appendChild(opt);
@@ -841,7 +842,7 @@
         };
         box.appendChild(kind);
       }
-      if (slot.option && slot.option.text) box.appendChild(bookText('choice-text', slot.option.text));
+      if (slot.option && slot.option.text) box.appendChild(bookText('choice-text', E.choiceText(slot)));
       host.appendChild(box);
     });
   }
@@ -946,11 +947,11 @@
 
       const bits = [];
       const h = CH.abilities.house[a.key], lu = CH.abilities.levelUp[a.key];
-      const item = E.magicAbilityBonuses(CH)[a.key] || 0;
+      const item = E.enhancementBonuses(CH)[a.key] || 0;
       const ard = (CH.arduin && CH.arduin.mods && CH.arduin.mods[a.key]) || 0;
       if (h) bits.push('wheel ' + sign(h));
       if (lu) bits.push('lvl ' + sign(lu));
-      if (item) bits.push('item ' + sign(item));
+      if (item) bits.push((E.magicAbilityBonuses(CH)[a.key] === item ? 'item ' : 'school ') + sign(item));
       if (ard) bits.push('arduin ' + sign(ard));
       if (DER.on.rage && (a.key === 'str' || a.key === 'con')) bits.push('raging');
       if (DER.on.mutagen && (DER.on.mutagen === a.key || E.MUTAGEN_PAIR[DER.on.mutagen] === a.key)) {
@@ -1060,10 +1061,10 @@
     };
     add('Hit Points', hp.max, 'rolls ' + hp.fromLevels
       + (hp.toughness ? ' · tough +' + hp.toughness : '')
-      + (hp.favored ? ' · fav +' + hp.favored : ''), true, 'hpMax');
+      + (hp.favored ? ' · fav +' + hp.favored : '') + (hp.familiar ? ' · familiar +' + hp.familiar : ''), true, 'hpMax');
     add('Armor Class', DER.ac.total, 'touch ' + DER.ac.touch + ' · flat ' + DER.ac.flatFooted, true, 'ac');
     add('Initiative', sign(DER.init), 'DEX ' + sign(DER.mods.dex)
-      + (DER.bloodInit ? ' · bloodline ' + sign(DER.bloodInit) : ''), false, 'init');
+      + (DER.bloodInit ? ' · class powers ' + sign(DER.bloodInit) : ''), false, 'init');
     add('Speed', DER.speed + ' ft.', 'run ' + DER.speedRun + ' ft.' + (DER.speedNote ? ' · ' + DER.speedNote : '')
       + (DER.form && (CH.forms || {})[DER.form.key] && CH.forms[DER.form.key].other
         ? ' · ' + CH.forms[DER.form.key].other : ''), false, 'speed');
@@ -1192,6 +1193,7 @@
       sel.onchange = function () { flip('mutagen', sel.value); };
       row.appendChild(sel);
       host.appendChild(row);
+      ticks('mutagen');
       if (E.hasFeralMutagen(CH)) line(E.FERAL_HINT);
     }
     if (E.hasFeat(CH, 'Power Attack')) {
@@ -1208,6 +1210,12 @@
       if (b.precise) line('Precise bombs: leave up to ' + b.precise + ' squares out of the splash.');
       ticks('bombs');
     }
+    uses.daily.forEach(function (x) {
+      if (x.key === 'mutagen') return;          /* shown with its switch above */
+      line(x.line);
+      ticks(x.key);
+    });
+    E.classNotes(CH, DER).forEach(line);
     if (uses.wildShape) {
       line('Wild shape ' + uses.wildShape.perDay + ' a day, ' + uses.wildShape.hours + ' hours each');
       ticks('wildShape');
@@ -1413,7 +1421,7 @@
     [['Fortitude', 'fort', 'CON'], ['Reflex', 'ref', 'DEX'], ['Will', 'will', 'WIS']].forEach(function (row) {
       const s = DER.saves[row[1]];
       const tr = el('tr');
-      tr.appendChild(el('td', '', row[0] + ' ('+ row[2] + ')' + (s.temp ? ' · rage +' + s.temp : '')));
+      tr.appendChild(el('td', '', row[0] + ' ('+ row[2] + ')' + (s.temp ? ' · rage +' + s.temp : '') + (s.clsNote ? ' · ' + s.clsNote : '')));
       [s.base, s.ability, s.feat, s.item].forEach(function (n) {
         tr.appendChild(el('td', 'num', sign(n)));
       });
@@ -1572,7 +1580,7 @@
       nameTd.appendChild(el('div', 'tiny dim', a.note));
       tr.appendChild(nameTd);
       [['num tot', sign(a.attack)], ['num', sign(a.attack)], ['', a.damage], ['num', a.threat], ['num', a.crit],
-        ['', a.type], ['num', '—'], ['tiny dim', 'natural, feral mutagen'],
+        ['', a.type], ['num', '—'], ['tiny dim', 'natural, ' + a.from.toLowerCase()],
         ['no-print', '']].forEach(function (c) { tr.appendChild(el('td', c[0], c[1])); });
       tb.appendChild(tr);
     });
@@ -1623,7 +1631,7 @@
         box.appendChild(el('div', 'tiny dim', 'spells known — ' + kn));
       }
       if (c.bonusSpells.length) {
-        box.appendChild(el('div', 'tiny dim', 'Bloodline spells, known free: '
+        box.appendChild(el('div', 'tiny dim', c.bonusLabel + ', known free: '
           + c.bonusSpells.map(E.bonusSpellText).join('  ·  ')));
       }
       if (c.spontaneous.length) {
@@ -1765,7 +1773,7 @@
           note('Bloodline bonus spells are known free and are not counted here.');
         }
         if (b.cls === 'Oracle') {
-          note('Bonus spells from a mystery, cure or inflict do not use these up, but any you record here are counted.');
+          note('Mystery and cure or inflict spells are known free and are not counted here.');
         }
       }
       if (b.book) {
@@ -1979,20 +1987,14 @@
     const earned = E.featsEarned(CH);
     const split = E.featSplit(CH, DER);
     $('featHint').textContent = CH.feats.length + ' of ' + earned + ' slots used'
-      + (split.bonus ? ' · Fighter bonus (combat only) ' + split.bonusUsed + ' of ' + split.bonus : '')
+      + (split.bonus ? ' · Bonus combat feats (combat only) ' + split.bonusUsed + ' of ' + split.bonus : '')
       + (split.monk ? ' · Monk bonus (no prerequisites) ' + split.monkUsed + ' of ' + split.monk : '')
       + (split.blood ? ' · Bloodline feat ' + split.bloodUsed + ' of ' + split.blood + ' (from: '
         + E.bloodlineFeats(CH).map(function (l) { return l.name + (l.skill ? ' (' + l.skill + ')' : ''); }).join(', ')
         + ')' : '');
 
     /* Feats a class hands out free: they take no slot and cannot be removed. */
-    const free = [];
-    (CH.levels || []).forEach(function (l) {
-      const c = E.classDef(CH, l.cls);
-      ((c && c.grants) || []).forEach(function (g) {
-        if (g[1] <= l.n && !free.some(function (x) { return x.name === g[0]; })) free.push({ name: g[0], cls: c.name, text: g[2] });
-      });
-    });
+    const free = E.freeFeats(CH);
     $('featEmpty').hidden = CH.feats.length > 0 || free.length > 0;
     free.forEach(function (g) {
       const def = D.FEAT_BY_NAME[g.name];
@@ -2265,6 +2267,16 @@
         const head = el('div', 'e-head');
         head.appendChild(el('span', 'e-name', row.nm));
         if (row.def) head.appendChild(el('span', 'e-meta', row.def.school));
+        const holders = row.slotOnly ? [] : E.spellHolders(cs, row.def);
+        if (holders.length > 1) {
+          const who = selectOf([['', 'which class?']].concat(holders.map(function (h) { return [h, h]; }), [['Both', 'Both']]),
+            E.spellOwner(CH, cs, row.def));
+          who.className = 'btn sm no-print';
+          who.setAttribute('aria-label', 'Which class knows ' + row.nm);
+          who.dataset.fk = 'owner:' + row.nm;
+          who.onchange = function () { E.setSpellOwner(CH, row.nm, who.value); recompute(); };
+          head.appendChild(who);
+        }
         if (banned) head.appendChild(el('span', ' badge bad', 'not for players'));
         if (lv !== 'x' && cs.length && lv > maxLv) {
           head.appendChild(el('span', ' badge warn', 'above your caster level'));
@@ -3098,10 +3110,9 @@
       }
       const banned = E.isBanned(s.name);
       /* a bloodline spell is not picked again, unless another class could hold it */
-      const blood = casting.some(function (c) {
-        return c.bonusSpells.some(function (b) { return b.name === s.name; });
-      }) && !casting.some(function (c) { return c.cls !== 'Sorcerer' && s.lv[c.listKey] !== undefined; });
-      if (blood) why = 'already known from your bloodline';
+      const has = function (c) { return c.bonusSpells.some(function (b) { return b.name === s.name; }); };
+      const free = casting.some(has) && !casting.some(function (c) { return !has(c) && s.lv[c.listKey] !== undefined; });
+      if (free) why = 'already known free from your ' + casting.filter(has)[0].cls + ' levels';
       if (spellLocked(s.name)) why = 'not allowed for players in this adventure';
       return {
         value: s.name, search: (s.name + ' ' + s.school + ' ' + s.desc).toLowerCase(),

@@ -207,7 +207,7 @@ M = {
     ('Ranger', 'Skirmisher'): dict(noSpells=True),
     ('Ranger', 'Spirit Ranger'): dict(removes=[r'^Hunter.s Bond$'], noCompanion=True),
     ('Ranger', 'Urban Ranger'): dict(
-        removes=[r'^Favored Terrain$', r'^Endurance$', r'^Woodland Stride$'], featsLost=[3],
+        removes=[r'^Favored Terrain$', r'^Endurance$', r'^Woodland Stride$'],
         skillsAdd=['Disable Device'] + KN('local'), skillsRemove=['Handle Animal'] + KN('nature')),
 
     ('Rogue', 'Acrobat'): rogue(TF, TRAP, acrobat=True),
