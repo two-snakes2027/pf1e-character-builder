@@ -3,10 +3,10 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
-> **HANDOFF 2027-01-01 (latest): the class list is finished in the working tree, NOT committed or deployed.**
-> Top two entries of `CHANGES.md`; `./test.sh` passes. Next: the owner says when to commit and deploy
-> (`js/engine.js`, `js/ui.js`, `js/sheet.js`, `js/data/classes.js`, `js/data/archetypes.js`, no restart).
-> What is left is in `STILL_TO_DO.md`. The block below is older where it says work is half done.
+> **HANDOFF 2027-01-01 (latest): the class list is finished, committed and deployed. Live build `110894c6e679`.**
+> No restart; all 24 served files matched the repo. Opened on the live page signed out only. Server backups:
+> `/opt/pf1cb/backups/pre-classlist_20270101.tar.gz` and `pf1cb_data_pre-classlist_20270101.json`. What is left
+> is in `STILL_TO_DO.md`. The block below is older where it says work is half done or uncommitted.
 
 > **HANDOFF 2027-01-01: build for the Riddle of Steel party. Start here.**
 > - **The list:** `STILL_TO_DO.md`. The party: Bill barbarian (Laaar), Jeff fighter (Testikles), Stef

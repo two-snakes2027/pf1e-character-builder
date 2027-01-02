@@ -38,7 +38,7 @@ so no class is deferred. The party above only sets the order.
 | Fighter (one of Bill/Jeff/Stef) | Nothing significant |
 
 ## Next: any player may take these at a level-up
-Done 2027-01-01 (not yet committed or deployed): multiclass, and Ranger, Cleric, Oracle, Wizard, Witch,
+Done 2027-01-01, deployed: multiclass, and Ranger, Cleric, Oracle, Wizard, Witch,
 Paladin, Rogue, Cavalier, Inquisitor, Summoner and familiars. Left over:
 
 | Area | Missing |

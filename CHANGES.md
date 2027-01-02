@@ -4,7 +4,7 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
-## 2027-01-01 — The rest of the class list: familiar totals, schools, Paladin, Cavalier, Inquisitor, Rogue, Summoner, natural attacks. NOT deployed, not committed
+## 2027-01-01 — The rest of the class list: familiar totals, schools, Paladin, Cavalier, Inquisitor, Rogue, Summoner, natural attacks. DEPLOYED `110894c6e679` (no restart)
 
 Finishes the entry below. Any player may take these classes at a level-up.
 
@@ -36,7 +36,7 @@ over the limit are still only warned. Familiar Alertness is from memory (the aon
 Undo: copy the `backups/*_pre-20270101_allclass2.*` files back over the originals and remove
 `other_classes_tests.js` (`classes` and `archetypes` go to `js/data/`).
 
-## 2027-01-01 — Multiclass, Ranger, Cleric, Oracle, Witch, familiars (IN PROGRESS). NOT deployed, not committed
+## 2027-01-01 — Multiclass, Ranger, Cleric, Oracle, Witch, familiars. DEPLOYED with the entry above
 
 Multiclass: favored class bonus only for the favored class; a spell on two of a character's lists can be given to
 one class; improved uncanny dodge from two classes; monk speed does not stack with speed items; new casting and
@@ -47,7 +47,7 @@ No tests yet for the Ranger, Cleric, Oracle or Witch work, and nothing looked at
 
 Undo: copy the `backups/*_pre-20270101_allclass` files back over the originals and remove `multiclass_tests.js`.
 
-## 2027-01-01 — Armor check penalty applies to Acrobatics and Fly through Dance. NOT deployed, not committed
+## 2027-01-01 — Armor check penalty applies to Acrobatics and Fly through Dance. DEPLOYED with the entries above
 
 Owner's ruling. Versatile performance put the Perform (Dance) total in place of the whole skill bonus, so armor
 did not count. The penalty now comes off that figure, and a skill of its own that is then higher is kept. The
