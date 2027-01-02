@@ -4,6 +4,17 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2027-01-01 — "Roll Arduin" did nothing on a saved character. NOT DEPLOYED, not committed
+
+**Why.** Owner: clicking it did nothing. The web log showed the charts arriving (200) and no result.
+**Cause.** After sign-in, `afterPull` swapped in the server's copy of the character without redrawing when
+nothing differed; the button still held the old object, so the reply was dropped silently. The first local
+check missed it because the test character had never been saved (no homeland).
+**What.** `js/ui.js`: `afterPull` always redraws; the roll button uses the current character, matched by id.
+**Verification.** Reproduced with a saved test character and a slowed character download (button greyed, no
+change), then fixed: rolled, saved, survived reload. `./test.sh` passes; no suite covers this screen code.
+**Activation.** Reload once deployed. **Undo.** `backups/ui_pre-arduinclick_20270101_183819.js`.
+
 ## 2027-01-01 — Roll Arduin in the Builder. DEPLOYED `7642657aa8b8` (no restart), committed `65a8fdc`
 
 **Why.** Owner: a character with no Arduin (imported before the game had rolls, e.g. Dude) should roll it in

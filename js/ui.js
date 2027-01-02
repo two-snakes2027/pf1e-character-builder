@@ -100,7 +100,9 @@
     if (stored && !CH.unsaved) {
       const changed = S.contentOf(stored) !== S.contentOf(CH);
       CH = stored;
-      if (changed) render();
+      /* Redraw even when nothing differs: this is a new object, and whatever was drawn from the
+         old one would still be holding it. */
+      if (changed) render(); else draw();
     }
     renderPicker();
     renderSync();
@@ -2416,9 +2418,9 @@
     host.appendChild(box);
   }
 
-  let arduinPick = null;          /* {ch, key}: the chart chosen for the character on screen */
+  let arduinPick = null;          /* {id, key}: the chart chosen for the character on screen */
   function arduinRollBox() {
-    const who = CH, box = el('div', 'no-print');
+    const who = CH, id = CH.id, box = el('div', 'no-print');
     box.appendChild(el('div', 'emptystate', who.arduinRolled
       ? 'Cleared. Your roll is kept: one roll per character.'
       : 'No Arduin yet. Every character has one special ability: roll it here, or press "Set / roll" to type one in.'));
@@ -2428,18 +2430,19 @@
       sel.appendChild(new Option(E.ARDUIN_CHART_NAMES[k] + ' chart', k));
     });
     const first = (who.levels || [])[0];
-    sel.value = (arduinPick && arduinPick.ch === who && arduinPick.key)
+    sel.value = (arduinPick && arduinPick.id === id && arduinPick.key)
       || (first && E.ARDUIN_CHART_FOR[first.cls]) || 'Warrior';
-    sel.onchange = function () { arduinPick = { ch: who, key: sel.value }; };
+    sel.onchange = function () { arduinPick = { id: id, key: sel.value }; };
     const btn = el('button', 'btn sm', who.arduinRolled ? 'Put back my roll' : 'Roll Arduin');
     const note = el('div', 'tiny', who.arduinRolled ? '' :
       'One roll, and it is permanent. It is saved in the Builder only; the game is not changed.');
     btn.onclick = function () {
-      if (who.arduinRolled) { E.rollArduin(who); recompute(); return; }
+      if (CH.arduinRolled) { E.rollArduin(CH); recompute(); return; }
       btn.disabled = true;
       IMP.fetchArduinCharts().then(function (charts) {
-        if (CH !== who || who.arduin) return;
-        if (E.rollArduin(who, charts, sel.value)) recompute();
+        /* By id: a sync may have replaced the object while the charts were on their way. */
+        if (CH.id !== id || CH.arduin) return;
+        if (E.rollArduin(CH, charts, sel.value)) recompute();
         else { btn.disabled = false; note.textContent = 'The dice would not fall. Try again.'; }
       }).catch(function (e) {
         btn.disabled = false;
