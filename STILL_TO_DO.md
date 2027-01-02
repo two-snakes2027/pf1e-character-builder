@@ -43,9 +43,10 @@ Paladin, Rogue, Cavalier, Inquisitor, Summoner and familiars. Left over:
 
 | Area | Missing |
 |---|---|
-| Summoner | Eidolon (needs PSRD-Data; ask first) |
-| Cleric | Subdomains (needs PSRD-Data; ask first) |
-| Wizard | APG schools (needs PSRD-Data; ask first) |
+| ~~Summoner~~ | ~~Eidolon~~ Built 2027-01-01, not yet deployed. Evolutions only up to 7th level |
+| ~~Cleric~~ | ~~Subdomains~~ Built 2027-01-01, not yet deployed |
+| ~~Wizard~~ | ~~APG schools~~ Built 2027-01-01, not yet deployed |
+| Rogue (unverified) | Minor/Major Magic spell picker may be empty: `energyDetail` in `engine.js` filters `lv.sor`, spell data uses `lv.W` |
 
 ## Smaller gaps in finished classes
 - Archetype daily abilities have no counter.

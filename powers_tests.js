@@ -52,7 +52,7 @@ eq('uses are 3 + WIS', one(druid(6, 'Air'), 'Lightning Arc').uses, 6);
 /* A paragraph that names a power starts "Name: ", and its level is the first "At Nth level" in it. */
 const inText = function (option, level) {
   return option.text.split('\n').map(function (l) {
-    const m = /^([A-Z][A-Za-z' ]+): /.exec(l);
+    const m = /^([A-Z][A-Za-z' -]+): /.exec(l);
     if (!m || /^(Class skill|Bonus spells|Bonus feats|Domain [Ss]pells|Granted Power)$/.test(m[1])) return null;
     const at = m[1] === 'Arcana' ? null : /(?:At|Starting at) (\d+)(?:st|nd|rd|th) level/.exec(l);
     return { name: m[1], level: at ? Number(at[1]) : 1 };

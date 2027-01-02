@@ -447,6 +447,7 @@
     renderVitals();
     renderPlay();
     renderCompanion();
+    renderEidolon();
     renderSaves();
     renderAC();
     renderArmorControls();
@@ -758,6 +759,11 @@
       E.choiceSlots(CH).filter(function (x) { return !x.value; }).forEach(function (x) {
         todo.appendChild(el('li', '', x.label + ' (' + x.cls + ' ' + x.level + ')'));
       });
+      const eidolon = cls === 'Summoner' && after.eidolon;
+      if (eidolon) {
+        todo.appendChild(el('li', '', !eidolon.form ? 'Eidolon: its base form and evolutions'
+          : 'Eidolon: evolutions may be changed (' + eidolon.pool + ' points)'));
+      }
       if (todo.children.length) { body.appendChild(el('strong', '', 'Still to choose')); body.appendChild(todo); }
 
       const go = el('div', 'row');
@@ -772,6 +778,7 @@
         go.appendChild(b);
       }
       if (E.choiceSlots(CH).some(function (x) { return !x.value; })) jump('Make class choices', 'p2', function () { $('choiceCard').scrollIntoView(); });
+      if (eidolon) jump('Change the eidolon', 'p1', function () { $('eidolonCard').scrollIntoView(); });
       if (raises > 0) jump('Raise an ability', 'p1');
       if (ranks > 0) jump('Spend skill ranks', 'p2');
       if (feats > 0) jump('Add a feat', 'p2', toggleFeatPicker);
@@ -810,7 +817,8 @@
       slot.options.forEach(function (o) {
         /* what is already chosen stays choosable: nothing on a sheet is taken away */
         const why = o.name === slot.value ? '' : E.choiceProblem(CH, slot, o.name, slots);
-        const opt = new Option(o.name + (o.lvl ? '  (level ' + o.lvl + '+)' : '') + (o.src ? '  · ' + o.src : '')
+        const kind = (o.sub ? '  · ' + o.of + ' subdomain' : o.element ? '  · elemental' : o.replaces && o.of ? '  · focused ' + o.of : '');
+        const opt = new Option(o.name + (o.lvl ? '  (level ' + o.lvl + '+)' : '') + kind + (o.src ? '  · ' + o.src : '')
           + (why ? '  — ' + (isDM() ? 'DM only: ' : '') + why : ''), o.name);
         opt.disabled = !!why && !isDM();
         sel.appendChild(opt);
@@ -1412,6 +1420,181 @@
       });
     });
     field(row(), 'tricks', 'text', pick.tricks, 'Tricks', function (v) { pick.tricks = v; });
+    c.warnings.forEach(function (w) { line(w, 'form-warn'); });
+  }
+
+  /* The summoner's eidolon: its base form, the evolutions bought with the pool, and its sheet. */
+  function renderEidolon() {
+    const card = $('eidolonCard'), host = $('eidolonBody');
+    const c = DER.eidolon;
+    card.hidden = !c;
+    host.innerHTML = '';
+    if (!c) return;
+    const pick = CH.eidolon || {};
+    const keep = function () { CH.eidolon = pick; recompute(); };
+    const row = function () { const r = el('div', 'play-line play-switch'); host.appendChild(r); return r; };
+    const line = function (text, cls) { host.appendChild(el('div', 'play-line' + (cls ? ' ' + cls : ''), text)); };
+    const labelled = function (parent, label, control) {
+      const wrap = el('label', 'play-switch');
+      if (label) wrap.appendChild(el('span', '', label));
+      wrap.appendChild(control);
+      parent.appendChild(wrap);
+      return control;
+    };
+    const field = function (parent, fk, type, value, label, onInput) {
+      const inp = document.createElement('input');
+      inp.type = type; inp.value = value === undefined || value === null ? '' : value;
+      inp.dataset.fk = 'eid:' + fk; inp.className = 'form-field form-' + type;
+      inp.oninput = function () { onInput(inp.value); keep(); };
+      return labelled(parent, label, inp);
+    };
+    const check = function (parent, fk, on, label, onChange) {
+      const inp = document.createElement('input');
+      inp.type = 'checkbox'; inp.checked = !!on; inp.dataset.fk = 'eid:' + fk;
+      inp.onchange = function () { onChange(inp.checked); keep(); };
+      const wrap = el('label', 'play-switch');
+      wrap.appendChild(inp);
+      wrap.appendChild(el('span', '', label));
+      parent.appendChild(wrap);
+    };
+    const choose = function (parent, fk, options, value, label, onPick) {
+      const sel = selectOf(options, value || '');
+      sel.dataset.fk = 'eid:' + fk;
+      if (!label) sel.setAttribute('aria-label', fk.replace(/:/g, ' '));
+      sel.onchange = function () { onPick(sel.value); keep(); };
+      return labelled(parent, label, sel);
+    };
+    const pairs = function (list) { return list.map(function (x) { return [x, x]; }); };
+
+    const top = row();
+    choose(top, 'form', [['', 'not chosen']].concat(D.EIDOLON_FORMS.map(function (f) { return [f.key, f.name]; })),
+      pick.form, 'Base form', function (v) { pick.form = v; });
+    choose(top, 'small', [['', 'Medium'], ['1', 'Small']], pick.small ? '1' : '', 'Size', function (v) { pick.small = !!v; });
+    field(top, 'name', 'text', pick.name, 'Name', function (v) { pick.name = v; });
+    line('Summoner level ' + c.level + ' · ' + c.hd + ' Hit ' + (c.hd === 1 ? 'Die' : 'Dice') + ' (d10) · evolution points '
+      + c.spent + ' of ' + c.pool + (c.form ? ' · natural attacks ' + c.attackCount + ' of ' + c.maxAttacks : '')
+      + ' · its alignment is yours' + (CH.alignment ? ' (' + CH.alignment + ')' : ''), 'tiny dim');
+    if (!c.form) { line('Choose a base form to see its numbers.', 'tiny dim'); return; }
+
+    const form = D.EIDOLON_FORMS.filter(function (f) { return f.key === c.form; })[0];
+    line('Free with the form: ' + form.free.map(function (e) {
+      return e.name.toLowerCase() + (e.pick ? ' (' + e.pick + ')' : '');
+    }).join(', ') + '.', 'tiny dim');
+
+    /* one row for each evolution bought, and one to add another */
+    const bought = (pick.evolutions || []).filter(function (e) { return e && e.name; });
+    const defs = (D.CHOICES.evolution || []);
+    const offer = function (parent, fk, at, value, onPick) {
+      const sel = choose(parent, fk, [['', at < 0 ? 'add an evolution…' : '— remove —']].concat(defs.map(function (d) {
+        return [d.name, d.name + ' (' + d.cost + ')'];
+      })), value, '', onPick);
+      Array.prototype.forEach.call(sel.options, function (opt) {
+        const why = !opt.value || opt.value === value ? '' : E.evolutionProblem(CH, opt.value, at);
+        if (!why) return;
+        opt.text += '  — ' + (isDM() ? 'DM only: ' : '') + why;
+        opt.disabled = !isDM();
+      });
+    };
+    bought.forEach(function (e, i) {
+      const rule = E.EVOLUTION_RULES[e.name] || {};
+      const def = defs.filter(function (d) { return d.name === e.name; })[0];
+      const r = row();
+      offer(r, 'evo:' + i, i, e.name, function (v) {
+        if (v) bought[i] = { name: v }; else bought.splice(i, 1);
+        pick.evolutions = bought;
+      });
+      if (rule.pick) {
+        const picks = E.evolutionPicks(CH, e.name);
+        const list = !e.pick || picks.indexOf(e.pick) >= 0 ? picks : picks.concat([e.pick]);
+        const sel = choose(r, 'evo:' + i + ':pick', [['', 'choose…']].concat(pairs(list)), e.pick, '', function (v) {
+          e.pick = v; pick.evolutions = bought;
+        });
+        Array.prototype.forEach.call(sel.options, function (opt) {
+          const why = !opt.value || opt.value === e.pick ? '' : E.evolutionProblem(CH, e.name, i, opt.value);
+          if (!why) return;
+          opt.text += '  — ' + (isDM() ? 'DM only: ' : '') + why;
+          opt.disabled = !isDM();
+        });
+      }
+      if (rule.more) check(r, 'evo:' + i + ':more', e.more, rule.more, function (v) { e.more = v; pick.evolutions = bought; });
+      if (rule.extra) {
+        field(r, 'evo:' + i + ':extra', 'number', e.extra || '', rule.extra, function (v) {
+          e.extra = Math.max(0, Number(v) || 0); pick.evolutions = bought;
+        });
+      }
+      if (rule.swap && form.free.some(function (f) { return f.name === 'Claws'; })) {
+        check(r, 'evo:' + i + ':swap', e.swap, 'in place of the form’s claws', function (v) { e.swap = v; pick.evolutions = bought; });
+      }
+      r.appendChild(el('span', 'tiny dim', E.evolutionCost(e) + ' point' + (E.evolutionCost(e) === 1 ? '' : 's')));
+      if (def) host.appendChild(bookText('choice-text', def.text));
+    });
+    offer(row(), 'evo:add', -1, '', function (v) { if (v) { pick.evolutions = bought.concat([{ name: v }]); } });
+
+    line(c.sizeName + ' outsider · ' + c.formName.toLowerCase() + ' · HP ' + c.hp
+      + (c.hp !== c.hpComputed ? ' (computes ' + c.hpComputed + ')' : '') + ' · Initiative ' + sign(c.init)
+      + ' · Speed ' + c.speed + ' ft.' + (c.otherSpeed ? ', ' + c.otherSpeed : ''));
+    line(['str', 'dex', 'con', 'int', 'wis', 'cha'].map(function (k) {
+      return k.toUpperCase() + ' ' + c.abilities[k];
+    }).join(' · '));
+    line('AC ' + c.ac + ' (touch ' + c.touch + ', flat-footed ' + c.flatFooted + '; armor ' + sign(c.armor) + ' and natural '
+      + sign(c.natural) + ') · Fort ' + sign(c.fort) + ' · Ref ' + sign(c.ref) + ' · Will ' + sign(c.will));
+    line('Base attack ' + sign(c.bab) + ' · CMB ' + sign(c.cmb) + ' · CMD ' + c.cmd);
+    c.attacks.forEach(function (a) {
+      host.appendChild(el('div', 'play-line form-result', (a.count > 1 ? a.count + ' × ' : '') + a.name + ' '
+        + sign(a.attack) + ' · ' + a.damage + (a.secondary ? ' · secondary' : '')
+        + (a.grappled ? ' · only on a grappled foe' : '')));
+    });
+    line(c.special.concat(c.defenses).join(', '), 'tiny');
+
+    const hp = row();
+    field(hp, 'hp', 'number', pick.hp === undefined || pick.hp === null || pick.hp === '' ? c.hp : pick.hp,
+      'Current HP', function (v) { pick.hp = v; });
+    field(hp, 'hpMax', 'number', pick.hpMax, 'Max HP by hand', function (v) { pick.hpMax = v; });
+    field(hp, 'acMisc', 'number', pick.acMisc, 'AC from other', function (v) { pick.acMisc = v; });
+    if (c.increaseDue) {
+      choose(row(), 'abil', [['', 'not chosen'], ['str', 'STR'], ['dex', 'DEX'], ['con', 'CON'], ['int', 'INT'],
+        ['wis', 'WIS'], ['cha', 'CHA']], pick.abil, '+1 ability (5th level)', function (v) { pick.abil = v; });
+    }
+
+    const own = (pick.skills || []).slice();
+    line('Class skills: ' + D.EIDOLON_CLASS_SKILLS.join(', ') + ', Fly if it flies, and four you choose.', 'tiny dim');
+    const extra = row();
+    for (let i = 0; i < 4; i++) {
+      (function (n) {
+        const names = D.SKILLS.map(function (s) { return s.name; }).filter(function (s) {
+          return s === own[n] || (D.EIDOLON_CLASS_SKILLS.indexOf(s) < 0 && own.indexOf(s) < 0);
+        });
+        choose(extra, 'class:' + n, [['', 'class skill…']].concat(pairs(names)), own[n], '', function (v) {
+          own[n] = v; pick.skills = own;
+        });
+      })(i);
+    }
+
+    const chosen = (pick.feats || []).slice();
+    const slots = Math.max(c.feats, chosen.length);
+    const featNames = D.COMPANION_FEATS.concat(['Multiattack'])
+      .concat(c.attacks.map(function (a) { return 'Weapon Focus (' + a.name + ')'; })).sort();
+    line('Feats (' + c.feats + '). Toughness, Dodge, the save feats, Improved Initiative, Improved Natural Armor, '
+      + 'Multiattack, Agile Maneuvers, Weapon Finesse, Weapon Focus, Acrobatic, Athletic and Stealthy change the numbers.',
+      'tiny dim');
+    const feats = row();
+    for (let i = 0; i < slots; i++) {
+      (function (n) {
+        const have = chosen[n] || '';
+        const list = !have || featNames.indexOf(have) >= 0 ? featNames : featNames.concat([have]);
+        choose(feats, 'feat:' + n, [['', 'open']].concat(pairs(list)), have, '', function (v) { chosen[n] = v; pick.feats = chosen; });
+      })(i);
+    }
+
+    line('Skill ranks ' + c.skillRanks.spent + ' of ' + c.skillRanks.total + ' · at most ' + c.hd + ' in one skill', 'tiny dim');
+    const skills = row();
+    c.skills.forEach(function (s) {
+      field(skills, 'skill:' + s.name, 'number', s.ranks || '',
+        s.name + ' ' + (s.untrained ? '—' : sign(s.total)) + (s.classSkill ? ' •' : ''), function (v) {
+          pick.ranks = pick.ranks || {};
+          if (Number(v) > 0) pick.ranks[s.name] = Number(v); else delete pick.ranks[s.name];
+        });
+    });
     c.warnings.forEach(function (w) { line(w, 'form-warn'); });
   }
 

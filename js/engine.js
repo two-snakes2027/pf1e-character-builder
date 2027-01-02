@@ -42,6 +42,8 @@
       forms: {},                        /* wild shape: by form key, {speed, other, attacks:[{name,dmg,count,secondary}]} */
       used: {},                         /* daily uses spent since the last new day, by pool key (E.pools) */
       companion: null,                  /* {type, name, abil, alt, feats:[], ranks:{}, acMisc, hpMax, hp, tricks} */
+      eidolon: null,                    /* {name, form, small, evolutions:[{name, pick, more, extra, swap}],
+                                           skills:[4], ranks:{}, feats:[], abil, acMisc, hpMax, hp} */
       arduin: null,                     /* {title, text, roll, chartKey, mods:{}} */
       traits: [],
       nativeLanguage: '',
@@ -99,6 +101,7 @@
     if (Object.keys(ch.archetypes || {}).some(function (k) { return ch.archetypes[k].length; })) return true;
     if (Object.keys(ch.forms || {}).length) return true;
     if (ch.companion && ch.companion.type) return true;
+    if (ch.eidolon && (ch.eidolon.form || (ch.eidolon.name || '').trim())) return true;
     if (Object.keys((ch.spells || {}).prepared || {}).length) return true;
     if ((ch.magic || []).length) return true;
     if (Object.keys(ch.skills || {}).some(function (k) { return (ch.skills[k].ranks || 0) > 0; })) return true;
@@ -274,7 +277,7 @@
   E.schoolEnhancement = function (ch) {
     const picked = ch.choices || {}, lv = E.classLevel(ch, 'Wizard'), out = {};
     const key = { Strength: 'str', Dexterity: 'dex', Constitution: 'con' }[picked['Wizard|physical|1|0']];
-    if (key && lv && picked['Wizard|school|1|0'] === 'Transmutation') out[key] = 1 + Math.floor(lv / 5);
+    if (key && lv && E.schoolHasPower(ch, 'Physical Enhancement')) out[key] = 1 + Math.floor(lv / 5);
     return out;
   };
   /* Items and the school give the same kind of bonus, so only the higher counts. */
@@ -468,6 +471,99 @@
     Universalist: [use('Hand of the Apprentice')]
   };
 
+  /* APG subdomain powers open by 7th level. The one each replaces is dropped from its domain's list;
+     a replacement that arrives at 8th is not listed here. */
+  const upHalf = function (lv) { return Math.max(1, Math.floor(lv / 2)); };
+  const saveNote = function (save) {
+    return function (o) { return save + ' DC ' + (10 + o.half + o.mod); };
+  };
+  const noted = function (name, note, unit) { return [name, 1, 'mod', unit || 'uses', note]; };
+  const blastRune = function (o) { return 'combat maneuver ' + E.sign(o.lv + o.mod); };
+  const SUBDOMAIN_POWERS = {
+    Arcane: [use('Arcane Beacon')], Azata: [use('Elysium\'s Call', 'rounds')], Curse: [use('Malign Eye')],
+    Deception: [use('Sudden Shift')],
+    Defense: [['Deflection Aura', 1, 1, 'uses', function (o) { return '+2 deflection AC and CMD for ' + o.lv + ' rounds'; }]],
+    Demon: [noted('Fury of the Abyss', function (o) { return '+' + upHalf(o.lv) + ' for 1 round, \u22122 AC'; })],
+    Devil: [noted('Hell\'s Corruption', function (o) { return '\u22122 on saves for ' + upHalf(o.lv) + ' rounds'; })],
+    Divine: [use('Divine Vessel')], Exploration: [use('Door Sight')], Family: [use('Binding Ties')],
+    Feather: [has('Eyes of the Hawk', 1, function (o) {
+      return '+' + upHalf(o.lv) + ' Perception, counted \u00b7 +2 initiative in a surprise round you can act in';
+    }, { 'skill:Perception': upHalf })],
+    Ferocity: [noted('Ferocious Strike', function (o) { return '+' + upHalf(o.lv) + ' damage'; })],
+    Freedom: [use('Liberty\'s Blessing')],
+    Fur: [noted('Predator\'s Grace', function (o) { return '+' + (10 + 5 * Math.floor(o.lv / 5)) + ' ft. for 1 round'; })],
+    Growth: [use('Enlarge')], Honor: [use('Honor Bound')], Inevitable: [noted('Command', saveNote('Will'))],
+    Insanity: [use('Insane Focus')], Language: [has('Rune Shift', 6)],
+    Leadership: [has('Inspiring Command', 1, function (o) { return (1 + Math.floor(o.lv / 3)) + ' allies, +2 for 1 round'; })],
+    Light: [noted('Blinding Flash', saveNote('Fortitude'))], Love: [noted('Adoration', saveNote('Will'))],
+    Memory: [use('Recall')], Metal: [use('Metal Fist')], Night: [use('Night Hunter')],
+    Nightmare: [use('Fearful Touch')], Oceans: [noted('Surge', blastRune)], Restoration: [use('Restorative Touch')],
+    Seasons: [use('Untouched by the Seasons')], Smoke: [use('Cloud of Smoke')], Souls: [use('Touch the Spirit World')],
+    Storms: [['Gale Aura', 6, 'lv', 'rounds']], Tactics: [use('Seize the Initiative')],
+    Trade: [noted('Silver-Tongued Haggler', function (o) { return '+' + upHalf(o.lv) + ' Bluff, Diplomacy or Sense Motive'; })],
+    Undead: [use('Death\'s Kiss')], Wards: [['Warding Rune', 6, 1, 'uses']], Wind: [noted('Wind Blast', blastRune)]
+  };
+
+  /* APG elemental schools (own powers) and focused schools (what replaces the standard school's). */
+  const supremacy = function (lv) { return 2 + Math.floor(lv / 5); };
+  const blast = function (save, what) {
+    return function (o) {
+      return '1d6' + (o.half ? ' +' + o.half : '') + ' ' + what + ', ' + save + ' DC ' + (10 + o.half + o.mod);
+    };
+  };
+  const ELEMENT_POWERS = {
+    Air: [has('Air Supremacy', 1, function (o) {
+      return '+' + supremacy(o.lv) + ' Fly, counted \u00b7 feather fall' + (o.lv >= 5 ? ' and levitate' : '') + ' at will';
+    }, { 'skill:Fly': supremacy }), noted('Lightning Flash', blast('Reflex', 'electricity'))],
+    Earth: [has('Earth Supremacy', 1, function (o) {
+      return 'on the ground: +' + supremacy(o.lv) + ' CMD against bull rush, reposition, trip and overrun; '
+        + '+1 melee attack and damage if the foe is too';
+    }), noted('Acid Cloud', blast('Fortitude', 'acid'))],
+    Fire: [has('Fire Supremacy', 1, function () { return 'resist fire 5'; }), noted('Fire Jet', blast('Reflex', 'fire'))],
+    Water: [has('Water Supremacy', 1, function (o) {
+      return '+' + supremacy(o.lv) + ' Swim, counted';
+    }, { 'skill:Swim': supremacy }), noted('Cold Blast', blast('Reflex', 'cold'))]
+  };
+  const FOCUSED_POWERS = {
+    Admixture: [use('Versatile Evocation')], Banishment: [use('Unstable Bonds')], Controller: [has('Force of Will')],
+    Counterspell: [use('Disruption'),
+      ['Counterspell Mastery', 6, function (lv) { return 1 + Math.floor((lv - 6) / 4); }, 'uses']],
+    Creation: [use('Create Gear')], Enhancement: [use('Augment')], Foresight: [use('Prescience')],
+    Generation: [has('Lingering Evocations', 1, function (o) { return '+' + upHalf(o.lv) + ' rounds'; }), use('Wind Servant')],
+    Life: [has('Healing Grace'), noted('Share Essence', function (o) {
+      return 'you take 1d6' + (o.half ? ' +' + o.half : '') + ' nonlethal';
+    })],
+    Manipulator: [noted('Beguiling Touch', saveNote('Will'))], Phantasm: [use('Terror')], Scryer: [use('Send Senses')],
+    Shadow: [use('Binding Darkness')], Shapechange: [use('Battleshaping')],
+    Teleportation: [noted('Shift', function (o) { return 'teleport ' + 5 * upHalf(o.lv) + ' ft.'; })],
+    Undead: [use('Bolster')]
+  };
+
+  const schoolOption = function (name) {
+    return ((D.CHOICES || {}).school || []).filter(function (o) { return o.name === name; })[0] || null;
+  };
+  /* The standard school a focused school belongs to; any other name is itself. */
+  const baseSchool = function (name) { const o = schoolOption(name); return (o && o.of) || name; };
+  const schoolPowers = function (name) {
+    const o = schoolOption(name);
+    if (o && o.element) return ELEMENT_POWERS[name] || [];
+    if (!o || !o.of) return SCHOOL_POWERS[name] || [];
+    return (SCHOOL_POWERS[o.of] || []).filter(function (x) { return o.replaces.indexOf(x[0]) < 0; })
+      .concat(FOCUSED_POWERS[name] || []);
+  };
+  E.schoolHasPower = function (ch, power) {
+    const name = (ch.choices || {})['Wizard|school|1|0'] || '';
+    return !!E.classLevel(ch, 'Wizard') && schoolPowers(name).some(function (x) { return x[0] === power; });
+  };
+  /* Whether the school slot may take this spell. An elemental school has its own list. */
+  E.schoolHolds = function (school, sp) {
+    const o = schoolOption(school);
+    if (!o || !o.element) return sp.school === baseSchool(school);
+    return Object.keys(o.spells).some(function (lv) {
+      return o.spells[lv].some(function (n) { return E.findSpell(n) === sp; });
+    });
+  };
+
   /* The powers the character has now, from each domain, school and bloodline, in the order they arrive.
      `uses` is null for a power with no daily limit. `d` supplies the current scores for a DC. */
   E.powers = function (ch, d) {
@@ -480,8 +576,14 @@
     };
     slots.forEach(function (s) {
       const blood = s.list === 'bloodline', school = s.list === 'school';
-      const list = (blood ? BLOODLINE_POWERS : school ? SCHOOL_POWERS
-        : (s.list === 'domain' || s.list === 'natureBond' ? DOMAIN_POWERS : {}))[s.value] || [];
+      const domain = s.list === 'domain' || s.list === 'natureBond';
+      const sub = domain && s.option && s.option.sub;
+      let list = blood ? BLOODLINE_POWERS[s.value] || [] : school ? schoolPowers(s.value)
+        : (domain && DOMAIN_POWERS[(s.option && s.option.of) || s.value]) || [];
+      if (sub) {
+        list = list.filter(function (x) { return x[0] !== s.option.replaces; })
+          .concat(SUBDOMAIN_POWERS[sub] || []).sort(function (a, b) { return a[1] - b[1]; });
+      }
       if (!list.length) return;
       const lv = E.classLevel(ch, s.cls), ab = blood ? 'cha' : school ? 'int' : 'wis';
       const lines = String((s.option && s.option.text) || '').split('\n');
@@ -496,7 +598,7 @@
         const text = lines.filter(function (l) { return l.indexOf(x[0] + ':') === 0; })[0] || '';
         out.push({ key: 'power|' + s.cls + '|' + x[0], name: x[0], level: x[1], cls: s.cls, classLevel: lv,
           uses: n === null ? null : Math.max(0, n), unit: x[3] || '', note: x[4] ? x[4](o) : '',
-          text: text.slice(x[0].length + 1).trim(), from: s.value + (blood ? ' bloodline' : school ? ' school' : ' domain'),
+          text: text.slice(x[0].length + 1).trim(), from: s.value + (blood ? ' bloodline' : school ? ' school' : sub ? ' subdomain' : ' domain'),
           adds: Object.keys(x[5] || {}).reduce(function (a, k) { a[k] = x[5][k](lv); return a; }, {}) });
       });
     });
@@ -1011,6 +1113,7 @@
     d.uses = E.classUses(ch, d);
     d.defense = E.defenses(ch);
     d.companion = E.companion(ch);
+    d.eidolon = E.eidolon(ch);
     d.skillRanks = E.skillRankBudget(ch);
 
     /* --- spellcasting --- */
@@ -1165,6 +1268,9 @@
       E.choiceSlots(ch).forEach(function (s) {
         if (s.cls === 'Rogue' && TALENT_FEATS[s.value]) add(TALENT_FEATS[s.value], s.cls);
       });
+    }
+    if (E.schoolHasPower(ch, 'Counterspell Mastery') && E.classLevel(ch, 'Wizard') >= 6) {
+      add('Improved Counterspell', 'Wizard', 'Counterspell Mastery');
     }
     return out;
   };
@@ -1716,9 +1822,10 @@
     CHOICE_RULES.forEach(function (r) {
       const n = E.classLevel(ch, r[0]);
       if (replaced(ch, r[1])) return;
-      if (r[1] === 'opposition' && picked['Wizard|school|1|0'] === 'Universalist') return;
+      const schoolPick = picked['Wizard|school|1|0'];
+      if (r[1] === 'opposition' && (schoolPick === 'Universalist' || (schoolOption(schoolPick) || {}).element)) return;
       if (r[1] === 'channel' && alignedChannel(ch)) return;
-      if (r[1] === 'physical' && picked['Wizard|school|1|0'] !== 'Transmutation') return;
+      if (r[1] === 'physical' && !E.schoolHasPower(ch, 'Physical Enhancement')) return;
       if (r[1] === 'familiar' && familiarClass(ch) !== r[0]) return;
       /* by class: a Wizard's arcane bond asks no bloodline */
       const extra = r[0] === 'Sorcerer' && BLOODLINE_EXTRA[r[1]];
@@ -1780,15 +1887,29 @@
       })[0];
       if (other) out.push('Only one kind of totem: ' + name + ' cannot go with ' + other.value + '.');
     }
-    if (slot.list === 'domain' && DOMAIN_ALIGNMENT[name]
-        && String(ch.alignment || '').indexOf(DOMAIN_ALIGNMENT[name]) < 0) {
-      out.push('The ' + name + ' domain needs a ' + DOMAIN_ALIGNMENT[name].toLowerCase() + ' alignment.');
+    if (slot.list === 'domain') {
+      const mine = slot.options.filter(function (o) { return o.name === name; })[0] || {};
+      const parent = mine.of || name;
+      if (DOMAIN_ALIGNMENT[parent] && String(ch.alignment || '').indexOf(DOMAIN_ALIGNMENT[parent]) < 0) {
+        out.push('The ' + parent + ' domain needs a ' + DOMAIN_ALIGNMENT[parent].toLowerCase() + ' alignment.');
+      }
+      /* a subdomain replaces its domain, and a two-domain subdomain is taken once */
+      others.forEach(function (o) {
+        if (o.list !== 'domain' || o.cls !== slot.cls || !o.option || o.value === name) return;
+        if (!mine.sub && !o.option.sub) return;
+        if (mine.sub && o.option.sub === mine.sub) out.push(mine.sub + ' can be taken for one domain only.');
+        else if ((o.option.of || o.value) === parent) {
+          out.push(name + ' cannot go with ' + o.value + ': both are the ' + parent + ' domain.');
+        }
+      });
     }
     const has = function (list, value) {
       return others.some(function (o) { return o.list === list && o.value === value; });
     };
-    if ((slot.list === 'opposition' && has('school', name)) || (slot.list === 'school' && has('opposition', name))) {
-      out.push(name + ' cannot be both your school and an opposition school.');
+    const opposed = slot.list === 'opposition'
+      && others.some(function (o) { return o.list === 'school' && baseSchool(o.value) === name; });
+    if (opposed || (slot.list === 'school' && has('opposition', baseSchool(name)))) {
+      out.push(baseSchool(name) + ' cannot be both your school and an opposition school.');
     }
     if ((slot.list === 'curse' && name === 'Lame' && others.some(function (o) { return o.value === 'Cinder Dance'; }))
         || (name === 'Cinder Dance' && has('curse', 'Lame'))) {
@@ -2132,6 +2253,282 @@
     return named;
   };
 
+  /* ------------------------------------------------------------------ eidolon */
+  /* Rules of each evolution that its text only says in words. `many`: may be taken more than once.
+     `pick`: what has to be named with it. Every evolution not marked `many` is taken once. */
+  const EVOLUTIONS = {
+    'Bite': {}, 'Claws': { many: true }, 'Climb': { many: true }, 'Gills': {},
+    'Improved Damage': { many: true, pick: 'attack' }, 'Improved Natural Armor': { many: true }, 'Magic Attacks': {},
+    'Mount': { forms: ['quadruped', 'serpentine'] }, 'Pincers': { many: true, swap: true },
+    'Pounce': { forms: ['quadruped'] }, 'Pull': { many: true, pick: 'attack' }, 'Push': { many: true, pick: 'attack' },
+    'Reach': { pick: 'attack' }, 'Resistance': { many: true, pick: 'energy' }, 'Scent': {},
+    'Skilled': { many: true, pick: 'skill' }, 'Slam': { many: true, swap: true }, 'Sting': { many: true },
+    'Swim': { many: true }, 'Tail': { many: true }, 'Tail Slap': { many: true }, 'Tentacle': { many: true },
+    'Wing Buffet': {}, 'Ability Increase': { many: true, pick: 'ability' }, 'Constrict': { forms: ['serpentine'] },
+    'Energy Attacks': { pick: 'element' }, 'Flight': { more: 'magical flight, perfect (2 more)', extra: '+20 ft. (1 each)' },
+    'Gore': {}, 'Grab': { pick: 'grab' }, 'Immunity': { many: true, pick: 'energy' }, 'Limbs': { many: true, pick: 'limbs' },
+    'Poison': { pick: 'poison', more: 'Con damage (2 more)' }, 'Rake': { forms: ['quadruped'] }, 'Rend': {},
+    'Trample': { forms: ['biped', 'quadruped'] }, 'Tremorsense': {}, 'Trip': {},
+    'Weapon Training': { more: 'martial weapons too (2 more)' }, 'Web': {}
+  };
+  E.EVOLUTION_RULES = EVOLUTIONS;
+  /* [die, how many, secondary]. Rake is used only on a grappled foe and counts once to the limit. */
+  const NATURAL = {
+    'Bite': ['1d6', 1, false], 'Claws': ['1d4', 2, false], 'Gore': ['1d6', 1, false], 'Sting': ['1d4', 1, false],
+    'Slam': ['1d8', 1, false], 'Pincers': ['1d6', 2, true], 'Tail Slap': ['1d6', 1, true], 'Tentacle': ['1d4', 1, true],
+    'Wing Buffet': ['1d4', 2, true], 'Rake': ['1d4', 2, false]
+  };
+  const GRABS = ['bite', 'claws', 'pincers', 'slam', 'tail slap', 'tentacle'];
+  const DICE = ['1d2', '1d3', '1d4', '1d6', '1d8', '2d6', '2d8'];
+  const evolutionDef = function (name) {
+    return ((D.CHOICES || {}).evolution || []).filter(function (o) { return o.name === name; })[0] || null;
+  };
+  const formOf = function (key) {
+    return (D.EIDOLON_FORMS || []).filter(function (f) { return f.key === key; })[0] || null;
+  };
+  E.eidolonLevel = function (ch) { return Math.min(E.classLevel(ch, 'Summoner'), 7); };
+  E.evolutionCost = function (e) {
+    const def = evolutionDef(e.name);
+    if (!def) return 0;
+    return def.cost + (e.more && (EVOLUTIONS[e.name] || {}).more ? 2 : 0) + (e.name === 'Flight' ? Number(e.extra) || 0 : 0);
+  };
+  /* The base form's free evolutions, then the ones bought. */
+  const allEvolutions = function (pick) {
+    const form = formOf(pick.form);
+    return (form ? form.free.map(function (e) { return Object.assign({ free: true }, e); }) : [])
+      .concat((pick.evolutions || []).filter(function (e) { return e && e.name; }));
+  };
+  const countOf = function (list, name, what) {
+    return list.filter(function (e) { return e.name === name && (what === undefined || e.pick === what); }).length;
+  };
+  /* The natural attack forms the eidolon has, by evolution name in lower case. */
+  E.eidolonAttackNames = function (ch) {
+    return allEvolutions(ch.eidolon || {}).filter(function (e) { return NATURAL[e.name]; })
+      .map(function (e) { return e.name.toLowerCase(); })
+      .filter(function (n, i, all) { return all.indexOf(n) === i; });
+  };
+  /* The values an evolution's pick may take. */
+  E.evolutionPicks = function (ch, name) {
+    const kind = (EVOLUTIONS[name] || {}).pick;
+    if (!kind) return [];
+    if (kind === 'attack') return E.eidolonAttackNames(ch);
+    if (kind === 'grab') return E.eidolonAttackNames(ch).filter(function (n) { return GRABS.indexOf(n) >= 0; });
+    if (kind === 'poison') return E.eidolonAttackNames(ch).filter(function (n) { return n === 'bite' || n === 'sting'; });
+    if (kind === 'energy') return E.ENERGY_TYPES.map(function (t) { return t.toLowerCase(); });
+    if (kind === 'element') return ['acid', 'cold', 'electricity', 'fire'];
+    if (kind === 'skill') return D.SKILLS.map(function (s) { return s.name; });
+    if (kind === 'limbs') return ['arms', 'legs'];
+    return ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+  };
+
+  /* Why the evolution `name` may not stand at row `at` of the bought list (-1 for a new one), as the
+     other rows are; '' when it may. `value` is its pick, where that matters. */
+  E.evolutionProblem = function (ch, name, at, value) {
+    const pick = ch.eidolon || {}, rule = EVOLUTIONS[name], def = evolutionDef(name), lv = E.eidolonLevel(ch);
+    if (!rule || !def) return name + ' is not an evolution open by 7th level.';
+    const rows = (pick.evolutions || []).filter(function (e, i) { return i !== at && e && e.name; });
+    const all = allEvolutions(Object.assign({}, pick, { evolutions: rows }));
+    const form = formOf(pick.form);
+    if (lv < def.lvl) return 'Needs summoner level ' + def.lvl + '.';
+    if (rule.forms && (!form || rule.forms.indexOf(form.key) < 0)) return 'Only for the ' + rule.forms.join(' or ') + ' form.';
+    const bought = countOf(rows, name), held = countOf(all, name);
+    /* a bite the form already has may be bought once more, for one and a half times Strength */
+    if (!rule.many && (name === 'Bite' ? bought : held)) return 'Already has it.';
+    if (name === 'Improved Natural Armor' && held >= 1 + Math.floor(lv / 5)) {
+      return 'Once for every five summoner levels, and once at 1st.';
+    }
+    const arms = countOf(all, 'Limbs', 'arms'), legs = countOf(all, 'Limbs', 'legs'), tails = countOf(all, 'Tail');
+    if (name === 'Claws' && held >= arms + Math.min(1, legs)) return 'Needs another pair of limbs.';
+    if ((name === 'Pincers' || name === 'Slam') && held >= arms) return 'Needs a pair of arms for each.';
+    if ((name === 'Sting' || name === 'Tail Slap') && held >= tails) return 'Needs a tail for each.';
+    if (name === 'Rend' && !countOf(all, 'Claws')) return 'Needs claws.';
+    if (name === 'Trip' && !countOf(all, 'Bite')) return 'Needs a bite.';
+    if (name === 'Web' && !countOf(all, 'Climb')) return 'Needs the climb evolution.';
+    if (name === 'Wing Buffet' && !all.some(function (e) { return e.name === 'Flight' && !e.more; })) {
+      return 'Needs flight with wings.';
+    }
+    if (name === 'Pull' && !countOf(all, 'Reach')) return 'Needs a reach of 10 ft.';
+    if (value) {
+      if (name === 'Ability Increase') {
+        const most = 1 + Math.floor(lv / 6);
+        if (countOf(all, name, value) >= most) return value.toUpperCase() + ' can be increased ' + most + ' time' + (most > 1 ? 's' : '') + '.';
+      } else if (name !== 'Limbs' && countOf(all, name, value)) return 'Already chosen for ' + value + '.';
+    }
+    return '';
+  };
+
+  const stepDie = function (die, by) {
+    const i = DICE.indexOf(die);
+    return i < 0 ? die : DICE[Math.max(0, Math.min(DICE.length - 1, i + by))];
+  };
+
+  /* The eidolon's numbers at this summoner level. null with no summoner level; `form` is '' until a
+     base form is chosen, and then only the points and limits are given. */
+  E.eidolon = function (ch) {
+    const lv = E.eidolonLevel(ch);
+    if (!lv || !D.EIDOLON_TABLE) return null;
+    const pick = ch.eidolon || {}, row = D.EIDOLON_TABLE[lv], form = formOf(pick.form);
+    const bought = (pick.evolutions || []).filter(function (e) { return e && e.name; });
+    const pool = row.pool + featCount(ch, 'Extra Evolution');
+    const spent = bought.reduce(function (a, e) { return a + E.evolutionCost(e); }, 0);
+    const out = { level: lv, hd: row.hd, pool: pool, spent: spent, maxAttacks: row.attacks, form: '', warnings: [] };
+    if (!form) return out;
+
+    const all = allEvolutions(pick), has = function (name) { return countOf(all, name) > 0; };
+    const small = !!pick.small, size = small ? 1 : 0;
+    const feats = (pick.feats || []).filter(Boolean);
+    const feat = function (name) { return feats.indexOf(name) >= 0; };
+    const ab = {};
+    ABIL.forEach(function (k) {
+      ab[k] = form.ab[k] + (k === 'str' || k === 'dex' ? row.strdex : 0) + 2 * countOf(all, 'Ability Increase', k)
+        + (lv >= 5 && pick.abil === k ? 1 : 0);
+    });
+    if (small) { ab.dex += 2; ab.str -= 4; ab.con -= 2; }
+    const mod = {};
+    ABIL.forEach(function (k) { mod[k] = E.mod(ab[k]); });
+    const half = Math.floor(row.hd / 2);
+
+    const natural = form.na + 2 * countOf(all, 'Improved Natural Armor') + (feat('Improved Natural Armor') ? 1 : 0);
+    const dodge = feat('Dodge') ? 1 : 0, misc = Number(pick.acMisc) || 0;
+    const hpComputed = Math.max(row.hd, Math.floor(row.hd * 5.5) + row.hd * mod.con)
+      + (feat('Toughness') ? Math.max(3, row.hd) : 0);
+    const typed = pick.hpMax !== undefined && pick.hpMax !== '' && pick.hpMax !== null;
+    const save = function (k, ability, featName) {
+      return (form.good.indexOf(k) >= 0 ? row.good : row.bad) + mod[ability] + (feat(featName) ? 2 : 0);
+    };
+
+    /* --- natural attacks --- */
+    const counts = {};
+    all.forEach(function (e) { if (NATURAL[e.name]) counts[e.name] = (counts[e.name] || 0) + NATURAL[e.name][1]; });
+    /* pincers or a slam may take the place of the form's own claws */
+    if (counts.Claws && bought.some(function (e) { return e.swap && (EVOLUTIONS[e.name] || {}).swap; })) {
+      counts.Claws -= 2;
+      if (!counts.Claws) delete counts.Claws;
+    }
+    const strongBite = countOf(all, 'Bite') > 1;
+    if (counts.Bite) counts.Bite = 1;                   /* a second bite evolution is not a second bite */
+    const total = Object.keys(counts).reduce(function (a, n) { return a + (n === 'Rake' ? 1 : counts[n]); }, 0);
+    const finesse = feat('Weapon Finesse') && mod.dex > mod.str;
+    const attacks = Object.keys(NATURAL).filter(function (n) { return counts[n]; }).map(function (name) {
+      const key = name.toLowerCase(), sole = total === 1;
+      const secondary = NATURAL[name][2] && !sole;
+      const die = stepDie(stepDie(NATURAL[name][0], small ? -1 : 0), countOf(all, 'Improved Damage', key) ? 1 : 0);
+      const oneAndHalf = sole || (name === 'Bite' && strongBite);
+      const bonus = mod.str <= 0 ? mod.str : oneAndHalf ? Math.floor(mod.str * 1.5)
+        : secondary ? Math.floor(mod.str / 2) : mod.str;
+      const penalty = secondary ? (feat('Multiattack') ? 2 : 5) : 0;
+      const extra = [];
+      all.forEach(function (e) {
+        if (e.name === 'Energy Attacks' && e.pick) extra.push('1d6 ' + e.pick);
+        if (e.name === 'Poison' && e.pick === key) {
+          extra.push('poison (Fortitude DC ' + (10 + half + mod.con) + ', 1d4 ' + (e.more ? 'Con' : 'Str') + ')');
+        }
+        if (['Grab', 'Pull', 'Push'].indexOf(e.name) >= 0 && e.pick === key) extra.push(e.name.toLowerCase());
+        if (e.name === 'Trip' && key === 'bite') extra.push('trip');
+        if (e.name === 'Reach' && e.pick === key) extra.push('reach 10 ft.');
+      });
+      return {
+        name: key, count: counts[name], secondary: secondary, grappled: name === 'Rake',
+        attack: row.bab + (finesse ? mod.dex : mod.str) + size + (feat('Weapon Focus (' + key + ')') ? 1 : 0) - penalty,
+        damage: die + (bonus ? ' ' + E.sign(bonus) : '') + (extra.length ? ' plus ' + extra.join(', ') : '')
+      };
+    });
+
+    /* --- movement --- */
+    const speed = form.speed + 10 * bought.filter(function (e) { return e.name === 'Limbs' && e.pick === 'legs'; }).length;
+    const climbs = countOf(all, 'Climb'), swims = countOf(all, 'Swim');
+    const flight = all.filter(function (e) { return e.name === 'Flight'; })[0];
+    const moves = [
+      climbs ? 'climb ' + (speed + 20 * (climbs - 1)) + ' ft.' : '',
+      swims ? 'swim ' + (speed + 20 * (swims - 1)) + ' ft.' : '',
+      flight ? 'fly ' + (speed + 20 * (Number(flight.extra) || 0)) + ' ft. (' + (flight.more ? 'perfect, magical' : 'good') + ')' : ''
+    ].filter(Boolean).join(', ');
+
+    /* --- skills --- */
+    const chosen = (pick.skills || []).filter(Boolean);
+    const classSkills = D.EIDOLON_CLASS_SKILLS.concat(chosen, flight ? ['Fly'] : []);
+    const plus2 = { Acrobatic: ['Acrobatics', 'Fly'], Athletic: ['Climb', 'Swim'], Stealthy: ['Escape Artist', 'Stealth'] };
+    let ranksSpent = 0;
+    const skills = D.SKILLS.map(function (s) {
+      const ranks = Number((pick.ranks || {})[s.name]) || 0;
+      const isClass = classSkills.indexOf(s.name) >= 0;
+      ranksSpent += ranks;
+      let racial = countOf(all, 'Skilled', s.name) ? 8 : 0;
+      if (s.name === 'Climb' && climbs) racial += 8;
+      if (s.name === 'Swim' && swims) racial += 8;
+      let total2 = ranks + mod[s.ab] + (isClass && ranks > 0 ? 3 : 0) + racial;
+      if (s.name === 'Stealth') total2 += 4 * size;
+      if (s.name === 'Fly') total2 += 2 * size + (flight ? (flight.more ? 8 : 4) : 0);
+      feats.forEach(function (f) { if (plus2[f] && plus2[f].indexOf(s.name) >= 0) total2 += 2; });
+      return { name: s.name, ab: s.ab, ranks: ranks, total: total2, classSkill: isClass, racial: racial,
+        untrained: s.tr && !ranks };
+    });
+    const rankTotal = Math.max(1, 6 + mod.int) * row.hd;
+
+    /* --- defenses and senses --- */
+    const resist = lv >= 10 ? 15 : lv >= 5 ? 10 : 5;
+    const defenses = all.filter(function (e) { return (e.name === 'Resistance' || e.name === 'Immunity') && e.pick; })
+      .map(function (e) { return e.name === 'Immunity' ? 'immune to ' + e.pick : 'resist ' + e.pick + ' ' + resist; });
+    const special = ['darkvision 60 ft.', 'link', 'share spells'];
+    if (lv >= 2) special.push('evasion');
+    if (lv >= 6) special.push('devotion (+4 Will against enchantment)');
+    if (has('Scent')) special.push('scent');
+    if (has('Tremorsense')) special.push('tremorsense 30 ft.');
+    if (has('Gills')) special.push('gills');
+    if (has('Magic Attacks')) special.push('natural attacks count as magic');
+    if (has('Pounce')) special.push('pounce');
+    if (has('Mount')) special.push('mount');
+    if (has('Rend')) special.push('rend (two claw hits: 1d4 more claw damage and 1\u00bd STR)');
+    if (has('Constrict')) special.push('constrict');
+    if (has('Trample')) special.push('trample (1d6 + 1\u00bd STR, Reflex DC ' + (10 + half + mod.str) + ')');
+    if (has('Web')) special.push('web 8/day (DC ' + (10 + half + mod.con) + ')');
+    if (has('Grab')) special.push('+4 CMB to grapple');
+    if (has('Weapon Training')) {
+      special.push('Simple Weapon Proficiency' + (all.some(function (e) {
+        return e.name === 'Weapon Training' && e.more;
+      }) ? ' and all martial weapons' : ''));
+    }
+
+    const warnings = out.warnings;
+    if (spent > pool) warnings.push('Spent ' + spent + ' evolution points of ' + pool + '.');
+    else if (spent < pool) warnings.push((pool - spent) + ' evolution points unspent; all must be spent.');
+    if (total > row.attacks) warnings.push(total + ' natural attacks; the most at this level is ' + row.attacks + '.');
+    const onArms = countOf(all, 'Claws') + countOf(all, 'Pincers') + countOf(all, 'Slam')
+      - (bought.some(function (e) { return e.swap && (EVOLUTIONS[e.name] || {}).swap; }) && countOf(form.free, 'Claws') ? 1 : 0);
+    if (onArms > countOf(all, 'Limbs', 'arms') + Math.min(1, countOf(all, 'Limbs', 'legs'))) {
+      warnings.push('More claws, pincers and slams than there are limbs to carry them.');
+    }
+    (pick.evolutions || []).forEach(function (e, i) {
+      if (!e || !e.name) return;
+      const why = E.evolutionProblem(ch, e.name, i, e.pick);
+      if (why) warnings.push(e.name + ': ' + why);
+      if ((EVOLUTIONS[e.name] || {}).pick && E.evolutionPicks(ch, e.name).indexOf(e.pick) < 0) {
+        warnings.push(e.name + ': choose what it applies to.');
+      }
+    });
+    if (ranksSpent > rankTotal) warnings.push('Spent ' + ranksSpent + ' skill ranks of ' + rankTotal + '.');
+    skills.forEach(function (s) {
+      if (s.ranks > row.hd) warnings.push(s.name + ' has ' + s.ranks + ' ranks; the cap is its ' + row.hd + ' Hit Dice.');
+    });
+    if (feats.length > row.feats) warnings.push('Has ' + feats.length + ' feats but gets ' + row.feats + '.');
+
+    return Object.assign(out, {
+      form: form.key, formName: form.name, sizeName: small ? 'Small' : 'Medium', size: size, abilities: ab, mods: mod,
+      hp: typed ? Number(pick.hpMax) || 0 : hpComputed, hpComputed: hpComputed,
+      ac: 10 + mod.dex + row.armor + natural + size + dodge + misc, touch: 10 + mod.dex + size + dodge + misc,
+      flatFooted: 10 + row.armor + natural + size + misc + Math.min(0, mod.dex), armor: row.armor, natural: natural,
+      bab: row.bab,
+      fort: save('fort', 'con', 'Great Fortitude'), ref: save('ref', 'dex', 'Lightning Reflexes'),
+      will: save('will', 'wis', 'Iron Will'),
+      init: mod.dex + (feat('Improved Initiative') ? 4 : 0),
+      cmb: row.bab + (feat('Agile Maneuvers') ? mod.dex : mod.str) - size,
+      cmd: 10 + row.bab + mod.str + mod.dex + dodge - size,
+      speed: speed, otherSpeed: moves, attacks: attacks, attackCount: total, defenses: defenses, special: special,
+      feats: row.feats, skills: skills, skillRanks: { spent: ranksSpent, total: rankTotal },
+      increaseDue: lv >= 5, classSkillsDue: 4 - chosen.length
+    });
+  };
+
   /* ------------------------------------------------------------------ animal companion */
   /* Who entitles the character to one, at what effective druid level. The levels stack. */
   const chose2 = function (slots, cls, list, value) {
@@ -2146,7 +2543,10 @@
     };
     const slots = E.choiceSlots(ch);
     const chose = function (cls, value) {
-      return slots.some(function (s) { return s.cls === cls && s.value === value && (s.list === 'natureBond' || s.list === 'domain'); });
+      return slots.some(function (s) {
+        return s.cls === cls && (s.list === 'natureBond' || s.list === 'domain')
+          && ((s.option && s.option.of) || s.value) === value;
+      });
     };
     const druid = E.classLevel(ch, 'Druid'), cleric = E.classLevel(ch, 'Cleric');
     if (chose('Druid', 'Animal companion')) add('Druid', druid, 'nature bond');
@@ -2329,7 +2729,7 @@
       const o = slot.option;
       if (!o) return;
       /* A bloodline, mystery or order carries its class skills in the data. */
-      const skills = (o.classSkills || []).concat(OPTION_SKILLS[slot.list + ':' + o.name] || []);
+      const skills = (o.classSkills || []).concat(OPTION_SKILLS[slot.list + ':' + (o.of || o.name)] || []);
       if (skills.length) out.push({ from: o.name, skills: skills });
       if (slot.list === 'bloodline' && o.name === 'Arcane') pick('Arcane bloodline', KNOWLEDGE);
     });
@@ -2884,6 +3284,13 @@
       const opposed = c.cls === 'Wizard' ? E.choiceSlots(ch).filter(function (s) {
         return s.list === 'opposition' && s.value;
       }).map(function (s) { return s.value; }) : [];
+      const against = (schoolOption(school) || {}).opposes || '';    /* an elemental school's opposite */
+      const oppositionNote = function (sp) {
+        if (!against) return opposed.indexOf(sp.school) >= 0 ? 'opposition school: takes two slots' : '';
+        if (!E.schoolHolds(against, sp)) return '';
+        return E.schoolHolds(school, sp) ? 'also on the ' + against + ' list, your opposed element: ask the DM whether it takes two slots'
+          : 'opposed element: takes two slots';
+      };
       const reach = (scores[c.ability] || 0) - 10;           /* no spell above ability - 10 */
 
       const rows = [];
@@ -2898,7 +3305,7 @@
             from = c.domain.spells.map(function (x) { return { sp: E.findSpell(x.name), level: x.level }; })
               .filter(function (x) { return !!x.sp; });
           } else if (kind === 'school') {
-            from = pool.filter(function (x) { return x.level > 0 && x.sp.school === school; });
+            from = pool.filter(function (x) { return x.level > 0 && E.schoolHolds(school, x.sp); });
           }
           from = from.filter(function (x) { return x.level <= L && x.level <= reach; });
           const groups = [];
@@ -2914,7 +3321,7 @@
             dc: chosen && sp.save && sp.save !== '—' && !/^none/i.test(sp.save)
               ? c.saveDcBase + chosen.level + E.spellFocusBonus(ch, sp.school) : null,
             note: [have.spell && E.isBanned(have.spell) ? 'not allowed for players in this adventure' : '',
-              sp && opposed.indexOf(sp.school) >= 0 ? 'opposition school: takes two slots' : '']
+              sp ? oppositionNote(sp) : '']
               .filter(Boolean).join(' · '),
             problem: have.spell && !chosen ? have.spell + ' cannot go in this slot.' : ''
           });
@@ -3032,7 +3439,8 @@
         cls: c.name, type: cast.type, ability: cast.ability, abilityMod: abilityMod,
         casterLevel: casterLevel, slots: slots, known: cast.known ? cast.known[n] : null,
         maxSpellLevel: maxLv, cantripsAtWill: !!cast.cantripsAtWill,
-        spellbook: !!cast.spellbook, familiarBook: !!cast.familiarBook, extracts: !!cast.extracts, school: school,
+        spellbook: !!cast.spellbook, familiarBook: !!cast.familiarBook, extracts: !!cast.extracts,
+        school: school && baseSchool(school) !== school ? school + ' (' + baseSchool(school) + ')' : school,
         listKey: D.CLASS_SPELL_KEY[c.name],
         saveDcBase: 10 + abilityMod,
         concentration: casterLevel + abilityMod,
@@ -3475,6 +3883,7 @@
     }
 
     ((d.companion && d.companion.warnings) || []).forEach(function (w) { warn('warn', 'Companion', w); });
+    ((d.eidolon && d.eidolon.warnings) || []).forEach(function (w) { warn('warn', 'Eidolon', w); });
 
     const picks = E.traitBudget(ch);
     if (picks.left < 0) {
@@ -3567,7 +3976,7 @@
     n += E.fighterFeats(ch) + E.talentSlots(ch);
     if (classHas(ch, 'Cavalier', /^Tactician$/)) n += 1;   /* the 1st-level teamwork feat */
     /* a necromancer's Command Undead or Turn Undead */
-    if (E.classLevel(ch, 'Wizard') && (ch.choices || {})['Wizard|school|1|0'] === 'Necromancy') n += 1;
+    if (E.schoolHasPower(ch, 'Power over Undead')) n += 1;
     const m = E.classLevel(ch, 'Monk');
     if (m >= 1) n += 1 + (m >= 2 ? 1 : 0) + (m >= 6 ? 1 : 0);
     const r = E.classLevel(ch, 'Ranger');

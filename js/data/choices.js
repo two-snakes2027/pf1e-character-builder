@@ -1239,6 +1239,639 @@ window.PF.DATA.CHOICES = {
 "name": "Weather",
 "src": "CRB",
 "text": "With power over storm and sky, you can call down the wrath of the gods upon the world below.\nStorm Burst: As a standard action, you can create a storm burst targeting any foe within 30 feet as a ranged touch attack. The storm burst deals 1d6 points of nonlethal damage + 1 point for every two cleric levels you possess. In addition, the target is buffeted by winds and rain, causing it to take a –2 penalty on attack rolls for 1 round. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nLightning Lord: At 8th level, you can call down a number of bolts of lightning per day equal to your cleric level. You can call down as many bolts as you want with a single standard action, but no creature can be the target of more than one bolt and no two targets can be more than 30 feet apart. This ability otherwise functions as call lightning.\nDomain spells: 1st—obscuring mist, 2nd—fog cloud, 3rd—call lightning, 4th—sleet storm."
+},
+{
+"name": "Agathion",
+"src": "APG",
+"sub": "Agathion",
+"of": "Good",
+"replaces": "Holy Lance",
+"power": "Protective Aura",
+"text": "Agathion subdomain of Good. Protective Aura replaces Holy Lance.\nYou have pledged your life and soul to goodness and purity.\nTouch of Good: You can touch a creature as a standard action, granting a sacred bonus on attack rolls, skill checks, ability checks, and saving throws equal to half your cleric level (minimum 1) for 1 round. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nProtective Aura: At 8th level, you can emit a 30-foot protective aura as a standard action. Allies in this aura receive a +2 deflection bonus to AC and a +2 resistance bonus on all saving throws. In addition, allies in the area gain the benefits of protection from evil (although the AC bonus and saving throw bonus do not stack with those granted by this effect). You can use this ability for a number of rounds per day equal to your cleric level. These rounds do not have to be consecutive.\nDomain spells: 1st—shield of faith, 2nd—align weapon (good only), 3rd—tongues, 4th—holy smite."
+},
+{
+"name": "Ancestors",
+"src": "APG",
+"sub": "Ancestors",
+"of": "Repose",
+"replaces": "Ward Against Death",
+"power": "Speak With Dead",
+"text": "Ancestors subdomain of Repose. Speak With Dead replaces Ward Against Death.\nYou see death not as something to be feared, but as a final rest and reward for a life well spent. The taint of undeath is a mockery of what you hold dear.\nGentle Rest: Your touch can fill a creature with lethargy, causing a living creature to become staggered for 1 round as a melee touch attack. If you touch a staggered living creature, that creature falls asleep for 1 round instead. Undead creatures touched are staggered for a number of rounds equal to your Wisdom modifier. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nSpeak With Dead: At 8th level, as a standard action, you can ask one question of a dead creature as if using speak with dead. The dead creature you are questioning does not gain a Will saving throw if your alignments are different. You can use this ability a number of times per day equal to your cleric level.\nDomain spells: 1st—deathwatch, 2nd—gentle repose, 3rd—speak with dead, 4th—rest eternal."
+},
+{
+"name": "Arcane",
+"src": "APG",
+"sub": "Arcane",
+"of": "Magic",
+"replaces": "Hand of the Acolyte",
+"power": "Arcane Beacon",
+"text": "Arcane subdomain of Magic. Arcane Beacon replaces Hand of the Acolyte.\nYou are a true student of all things mystical, and see divinity in the purity of magic.\nArcane Beacon: As a standard action you can become a beacon of arcane energy until the end of your next turn. The aura emanates 15 feet from you. All arcane spells cast within the aura either gain a +1 bonus to their caster level or increase their saving throw DC by +1. The caster chooses the benefit when she casts the spell. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nDispelling Touch: At 8th level, you can use a targeted dispel magic effect as a melee touch attack. You can use this ability once per day at 8th level and one additional time per day for every four cleric levels beyond 8th.\nDomain spells: 1st—magic aura, 2nd—magic mouth, 3rd—dispel magic, 4th—arcane eye."
+},
+{
+"name": "Archon (Good)",
+"src": "APG",
+"sub": "Archon",
+"of": "Good",
+"replaces": "Holy Lance",
+"power": "Aura of Menace",
+"text": "Archon subdomain of Good. Aura of Menace replaces Holy Lance.\nYou have pledged your life and soul to goodness and purity.\nTouch of Good: You can touch a creature as a standard action, granting a sacred bonus on attack rolls, skill checks, ability checks, and saving throws equal to half your cleric level (minimum 1) for 1 round. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nAura of Menace: At 8th level, you can emit a 30-foot aura of menace as a standard action. Enemies in this aura take a –2 penalty to AC and on attacks and saves as long as they remain inside the aura. You can use this ability for a number of rounds per day equal to your cleric level. These rounds do not need to be consecutive.\nDomain spells: 1st—divine favor, 2nd—align weapon (good only), 3rd—prayer, 4th—holy smite."
+},
+{
+"name": "Archon (Law)",
+"src": "APG",
+"sub": "Archon",
+"of": "Law",
+"replaces": "Staff of Order",
+"power": "Aura of Menace",
+"text": "Archon subdomain of Law. Aura of Menace replaces Staff of Order.\nYou follow a strict and ordered code of laws, and in so doing, achieve enlightenment.\nTouch of Law: You can touch a willing creature as a standard action, infusing it with the power of divine order and allowing it to treat all attack rolls, skill checks, ability checks, and saving throws for 1 round as if the natural d20 roll resulted in an 11. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nAura of Menace: At 8th level, you can emit a 30-foot aura of menace as a standard action. Enemies in this aura take a –2 penalty to AC and on attacks and saves as long as they remain inside the aura. You can use this ability for a number of rounds per day equal to your cleric level. These rounds do not need to be consecutive.\nDomain spells: 1st—divine favor, 2nd—align weapon (law only), 3rd—prayer, 4th—order's wrath."
+},
+{
+"name": "Ash",
+"src": "APG",
+"sub": "Ash",
+"of": "Fire",
+"replaces": "Fire Resistance",
+"power": "Wall of Ashes",
+"text": "Ash subdomain of Fire. Wall of Ashes replaces Fire Resistance.\nYou can call forth fire, command creatures of the inferno, and your flesh does not burn.\nFire Bolt: As a standard action, you can unleash a scorching bolt of divine fire from your outstretched hand. You can target any single foe within 30 feet as a ranged touch attack with this bolt of fire. If you hit the foe, the fire bolt deals 1d6 points of fire damage + 1 point for every two cleric levels you possess. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nWall of Ashes: At 8th level, you can create a wall of swirling ashes anywhere within 100 feet. This wall is up to 20 feet high and up to 10 feet long per cleric level you possess. The wall of ash blocks line of sight, and any creature passing through it must make a Fortitude save or be blinded for 1d4 rounds. The wall of ash reveals invisible creatures that are inside it or adjacent to it, although they become invisible again if they move away from the wall. You can use this ability for a number of minutes per day equal to your cleric level, but these minutes do not need to be consecutive.\nDomain spells: 1st—burning hands, 2nd—produce flame, 3rd—fireball, 4th—wall of fire."
+},
+{
+"name": "Azata (Chaos)",
+"src": "APG",
+"sub": "Azata",
+"of": "Chaos",
+"replaces": "Touch of Chaos",
+"power": "Elysium's Call",
+"text": "Azata subdomain of Chaos. Elysium's Call replaces Touch of Chaos.\nYour touch infuses life and weapons with chaos, and you revel in all things anarchic.\nElysium's Call: With a touch, you can imbue creatures with the spirit of Elysium, lifting their spirits and freeing them from bonds. The creatures touched can immediately reroll any failed saving throws against spells and spell-like abilities of the enchantment (charm) and enchantment (compulsion) subschools. In addition, targets receive a +2 sacred bonus on such saving throws and a +2 sacred bonus on CMB checks to escape a grapple. Finally, targets can ignore up to 5 feet of difficult terrain each round, as if they had the Nimble Moves feat. These bonuses last for a number of rounds equal to 1/2 your cleric level (minimum 1), although the saving throw reroll only applies when the creature is touched. You can use this ability for a number of rounds per day equal to 3 + your Wisdom modifier.\nChaos Blade: At 8th level, you can give a weapon touched the anarchic special weapon quality for a number of rounds equal to 1/2 your cleric level. You can use this ability once per day at 8th level, and an additional time per day for every four levels beyond 8th.\nDomain spells: 1st—expeditious retreat, 2nd—align weapon (chaos only), 3rd—fly, 4th—chaos hammer."
+},
+{
+"name": "Azata (Good)",
+"src": "APG",
+"sub": "Azata",
+"of": "Good",
+"replaces": "Touch of Good",
+"power": "Elysium's Call",
+"text": "Azata subdomain of Good. Elysium's Call replaces Touch of Good.\nYou have pledged your life and soul to goodness and purity.\nElysium's Call: With a touch, you can imbue creatures with the spirit of Elysium, lifting their spirits and freeing them from bonds. The creatures touched can immediately reroll any failed saving throws against spells and spell-like abilities of the enchantment (charm) and enchantment (compulsion) subschools. In addition, targets receive a +2 sacred bonus on such saving throws and a +2 sacred bonus on CMB checks to escape a grapple. Finally, targets can ignore up to 5 feet of difficult terrain each round, as if they had the Nimble Moves feat. These bonuses last for a number of rounds equal to 1/2 your cleric level (minimum 1), although the saving throw reroll only applies when the creature is touched. You can use this ability for a number of rounds per day equal to 3 + your Wisdom modifier.\nHoly Lance: At 8th level, you can give a weapon you touch the holy special weapon quality for a number of rounds equal to 1/2 your cleric level. You can use this ability once per day at 8th level, and an additional time per day for every four levels beyond 8th.\nDomain spells: 1st—expeditious retreat, 2nd—align weapon (good only), 3rd—fly, 4th—holy smite."
+},
+{
+"name": "Blood",
+"src": "APG",
+"sub": "Blood",
+"of": "War",
+"replaces": "Weapon Master",
+"power": "Wounding Blade",
+"text": "Blood subdomain of War. Wounding Blade replaces Weapon Master.\nYou are a crusader for your god, always ready and willing to fight to defend your faith.\nBattle Rage: You can touch a creature as a standard action to give it a bonus on melee damage rolls equal to 1/2 your cleric level for 1 round (minimum +1). You can do so a number of times per day equal to 3 + your Wisdom modifier.\nWounding Blade: At 8th level, you can give a weapon that you touch the wounding special weapon quality for a number of rounds equal to 1/2 your cleric level. You can use this ability once per day at 8th level, and an additional time per day for every four levels beyond 8th.\nDomain spells: 1st—magic weapon, 2nd—spiritual weapon, 3rd—vampiric touch, 4th—divine power."
+},
+{
+"name": "Catastrophe",
+"src": "APG",
+"sub": "Catastrophe",
+"of": "Destruction",
+"replaces": "Destructive Aura",
+"power": "Deadly Weather",
+"text": "Catastrophe subdomain of Destruction. Deadly Weather replaces Destructive Aura.\nYou revel in ruin and devastation, and can deliver particularly destructive attacks.\nDestructive Smite: You gain the destructive smite power: the supernatural ability to make a single melee attack with a morale bonus on damage rolls equal to 1/2 your cleric level (minimum 1). You must declare the destructive smite before making the attack. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nDeadly Weather: At 8th level, you can unleash a furious call to the heavens, summoning forth an ever-changing storm of destruction for a number of rounds per day equal to your cleric level. This storm has a radius of 5 feet per cleric level. Each round, the storm has one of the following effects: driving rain (–4 on all Perception checks and ranged attack rolls), howling winds (–8 on Fly skill checks and ranged attack rolls), heavy snow (all terrain is considered difficult), or lightning bolt (as call lightning). Other effects depending on the weather might also apply (at the GM's discretion). You choose which effect takes place each round, but no effect may be repeated on the following round. These rounds do not need to be consecutive.\nDomain spells: 1st—true strike, 2nd—gust of wind, 3rd—call lightning, 4th—inflict critical wounds."
+},
+{
+"name": "Caves",
+"src": "APG",
+"sub": "Caves",
+"of": "Earth",
+"replaces": "Acid Resistance",
+"power": "Tunnel Runner",
+"text": "Caves subdomain of Earth. Tunnel Runner replaces Acid Resistance.\nYou have mastery over earth, metal, and stone, can fire darts of acid, and command earth creatures.\nAcid Dart: As a standard action, you can unleash an acid dart targeting any foe within 30 feet as a ranged touch attack. This acid dart deals 1d6 points of acid damage + 1 point for every two cleric levels you possess. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nTunnel Runner: At 8th level, you can move through tunnels and caves with ease. Activating this ability is a standard action. You can move across any stone surface as if under the effects of spider climb. You can also see very well in darkness, gaining darkvision out to a range of 60 feet. If you already possess darkvision, extend the range by 60 feet. While underground, you also gain an insight bonus equal to your cleric level on Stealth skill checks and an insight bonus equal to your Wisdom modifier on initiative checks. You can use this ability for 1 minute per day per cleric level you possess. These minutes do not need to be consecutive, but they must be spent in 1-minute increments.\nDomain spells: 1st—magic stone, 2nd—create pit, 3rd—spiked pit, 4th—spike stones."
+},
+{
+"name": "Cloud",
+"src": "APG",
+"sub": "Cloud",
+"of": "Air",
+"replaces": "Electricity Resistance",
+"power": "Thundercloud",
+"text": "Cloud subdomain of Air. Thundercloud replaces Electricity Resistance.\nYou can manipulate lightning, mist, and wind, traffic with air creatures, and are resistant to electricity damage.\nLightning Arc: As a standard action, you can unleash an arc of electricity targeting any foe within 30 feet as a ranged touch attack. This arc of electricity deals 1d6 points of electricity damage + 1 point for every two cleric levels you possess. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nThundercloud: At 8th level, you can, as a standard action, summon a storm cloud. This power functions as fog cloud except that creatures inside the cloud are deafened and take 2d6 points of electricity damage each round from the flashes of thunder and lightning. Once created, you can concentrate on the cloud to move it up to 30 feet each round. You can use this ability for a number of rounds per day equal to your cleric level. These rounds do not need to be consecutive.\nDomain spells: 1st—obscuring mist, 2nd—wind wall, 3rd—gaseous form, 4th—solid fog."
+},
+{
+"name": "Construct",
+"src": "APG",
+"sub": "Construct",
+"of": "Artifice",
+"replaces": "Dancing Weapons",
+"power": "Animate Servant",
+"text": "Construct subdomain of Artifice. Animate Servant replaces Dancing Weapons.\nYou can repair damage to objects, animate objects with life, and create objects from nothing.\nArtificer's Touch: You can cast mending at will, using your cleric level as the caster level to repair damaged objects. In addition, you can cause damage to objects and construct creatures by striking them with a melee touch attack. Objects and constructs take 1d6 points of damage +1 for every two cleric levels you possess. This attack bypasses an amount of damage reduction and hardness equal to your cleric level. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nAnimate Servant: At 8th level, as a standard action, you can give life to inanimate objects. This ability functions as animate objects using your cleric level as the caster level. You can use this ability once per day at 8th level, and one additional time per day for every four levels beyond 8th.\nDomain spells: 1st—animate rope, 2nd—wood shape, 3rd—stone shape, 4th—minor creation."
+},
+{
+"name": "Curse",
+"src": "APG",
+"sub": "Curse",
+"of": "Luck",
+"replaces": "Bit of Luck",
+"power": "Malign Eye",
+"text": "Curse subdomain of Luck. Malign Eye replaces Bit of Luck.\nYou are infused with luck, and your mere presence can spread good fortune.\nMalign Eye: As a standard action, you can afflict one target within 30 feet with your malign eye, causing it to take a –2 penalty on all saving throws against your spells. The effect lasts for 1 minute or until the target hits you with an attack. You can use this ability for a number of times per day equal to 3 + your Wisdom modifier.\nGood Fortune: At 6th level, as an immediate action, you can reroll any one d20 roll that you have just made before the results of the roll are revealed. You must take the result of the reroll, even if it's worse than the original roll. You can use this ability once per day at 6th level, and one additional time per day for every six cleric levels beyond 6th.\nDomain spells: 1st—bane, 2nd—aid, 3rd—bestow curse, 4th—freedom of movement."
+},
+{
+"name": "Daemon",
+"src": "APG",
+"sub": "Daemon",
+"of": "Evil",
+"replaces": "Scythe of Evil",
+"power": "Whispering Evil",
+"text": "Daemon subdomain of Evil. Whispering Evil replaces Scythe of Evil.\nYou are sinister and cruel, and have wholly pledged your soul to the cause of evil.\nTouch of Evil: You can cause a creature to become sickened as a melee touch attack. Creatures sickened by your touch count as good for the purposes of spells with the evil descriptor. This ability lasts for a number of rounds equal to 1/2 your cleric level (minimum 1). You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nWhispering Evil: At 8th level, as a standard action, you can whisper a hypnotizing litany of empty promises. Each enemy within a 30-foot emanation that can hear you must succeed on a Will saving throw or become fascinated for as long as you continue the litany. You can use this power a number of rounds per day equal to your cleric level, but these rounds do not need to be consecutive. This is a mind-affecting effect.\nDomain spells: 1st—cause fear, 2nd—align weapon (evil only), 3rd—vampiric touch, 4th—unholy blight."
+},
+{
+"name": "Day",
+"src": "APG",
+"sub": "Day",
+"of": "Sun",
+"replaces": "Nimbus of Light",
+"power": "Day's Resurgence",
+"text": "Day subdomain of Sun. Day's Resurgence replaces Nimbus of Light.\nYou see truth in the pure and burning light of the sun, and can call upon its blessing or wrath to work great deeds.\nSun's Blessing: Whenever you channel positive energy to harm undead creatures, add your cleric level to the damage dealt. Undead do not add their channel resistance to their saves when you channel positive energy.\nDay's Resurgence: At 8th level, you can restore a single creature as if it had just completed 8 hours of rest. It takes 10 minutes to use this power. If the use of this power is disrupted, it must be restarted, but it is not lost. At the end of the 10 minutes, a single willing creature that you have touched regains hit points as if it had rested for the night and may make new saving throws against effects that require a save once per day. The target does not suffer any negative effects if such saving throws are failed, but success counts toward removing the affliction (if possible). This ability does not allow a target to prepare spells an additional time per day. You can use this ability once per day at 8th level, plus one additional time per day for every 2 levels beyond 8th.\nDomain spells: 1st—endure elements, 2nd—continual flame, 3rd—daylight, 4th—fire shield."
+},
+{
+"name": "Decay",
+"src": "APG",
+"sub": "Decay",
+"of": "Plant",
+"replaces": "Bramble Armor",
+"power": "Aura of Decay",
+"text": "Decay subdomain of Plant. Aura of Decay replaces Bramble Armor.\nYou find solace in the green, can grow defensive thorns, and can communicate with plants.\nWooden Fist: As a free action, your hands can become as hard as wood, covered in tiny thorns. While you have wooden fists, your unarmed strikes do not provoke attacks of opportunity, deal lethal damage, and gain a bonus on damage rolls equal to 1/2 your cleric level (minimum +1). You can use this ability for a number of rounds per day equal to 3 + your Wisdom modifier. These rounds do not need to be consecutive.\nAura of Decay: At 8th level, you can emit a 30-foot aura of decay as a standard action. Living creatures in this aura (except you) take 1d6 points of damage per round as their flesh rots. They also take a cumulative –1 penalty to Strength each round they remain in the aura. Once outside the aura, the penalty fades at the rate of –1 per round, but it begins building again if they reenter the aura. Plant creatures take 2d6 points of damage per round. You can use this ability for a number of rounds per day equal to your cleric level. These rounds do not need to be consecutive.\nDomain spells: 1st—entangle, 2nd—barkskin, 3rd—contagion, 4th—poison."
+},
+{
+"name": "Deception",
+"src": "APG",
+"sub": "Deception",
+"of": "Trickery",
+"replaces": "Copycat",
+"power": "Sudden Shift",
+"text": "Deception subdomain of Trickery. Sudden Shift replaces Copycat.\nYou are a master of illusions and deceptions. Bluff, Disguise, and Stealth are class skills.\nSudden Shift: In the blink of an eye, you can appear somewhere else. As an immediate action, after you are missed by a melee attack, you can teleport up to 10 feet to a space that you can see. This space must be inside the reach of the creature that attacked you. You can use this power a number of times each day equal to 3 + your Wisdom modifier.\nMaster's Illusion: At 8th level, you can create an illusion that hides the appearance of yourself and any number of allies within 30 feet for 1 round per cleric level. This ability otherwise functions like the spell veil. The save DC to disbelieve this effect is equal to 10 + 1/2 your cleric level + your Wisdom modifier. The rounds do not need to be consecutive.\nDomain spells: 1st—disguise self, 2nd—mirror image, 3rd—nondetection, 4th—confusion."
+},
+{
+"name": "Defense",
+"src": "APG",
+"sub": "Defense",
+"of": "Protection",
+"replaces": "Resistant Touch",
+"power": "Deflection Aura",
+"text": "Defense subdomain of Protection. Deflection Aura replaces Resistant Touch.\nYour faith is your greatest source of protection, and you can use that faith to defend others. In addition, you receive a +1 resistance bonus on saving throws. This bonus increases by 1 for every 5 levels you possess.\nDeflection Aura: Once each day, you can emit a 20-foot aura for a number of rounds equal to your cleric level. Allies within the aura gain a +2 deflection bonus to AC and combat maneuver defense.\nAura of Protection: At 8th level, you can emit a 30-foot aura of protection for a number of rounds per day equal to your cleric level. You and your allies within this aura gain a +1 deflection bonus to AC and resistance 5 against all elements (acid, cold, electricity, fire, and sonic). The deflection bonus increases by +1 for every four cleric levels you possess beyond 8th. At 14th level, the resistance against all elements increases to 10. These rounds do not need to be consecutive.\nDomain spells: 1st—shield, 2nd—barkskin, 3rd—protection from energy, 4th—spell immunity."
+},
+{
+"name": "Demon (Chaos)",
+"src": "APG",
+"sub": "Demon",
+"of": "Chaos",
+"replaces": "Touch of Chaos",
+"power": "Fury of the Abyss",
+"text": "Demon subdomain of Chaos. Fury of the Abyss replaces Touch of Chaos.\nYour touch infuses life and weapons with chaos, and you revel in all things anarchic.\nFury of the Abyss: As a swift action, you can give yourself an enhancement bonus equal to 1/2 your cleric level (minimum +1) on melee attacks, melee damage rolls, and combat maneuver checks. This bonus lasts for 1 round. During this round, you take a –2 penalty to AC. You can use this ability for a number of times per day equal to 3 + your Wisdom modifier.\nChaos Blade: At 8th level, you can give a weapon touched the anarchic special weapon quality for a number of rounds equal to 1/2 your cleric level. You can use this ability once per day at 8th level, and an additional time per day for every four levels beyond 8th.\nDomain spells: 1st—doom, 2nd—align weapon (chaos only), 3rd—rage, 4th—chaos hammer."
+},
+{
+"name": "Demon (Evil)",
+"src": "APG",
+"sub": "Demon",
+"of": "Evil",
+"replaces": "Touch of Evil",
+"power": "Fury of the Abyss",
+"text": "Demon subdomain of Evil. Fury of the Abyss replaces Touch of Evil.\nYou are sinister and cruel, and have wholly pledged your soul to the cause of evil.\nFury of the Abyss: As a swift action, you can give yourself an enhancement bonus equal to 1/2 your cleric level (minimum +1) on melee attacks, melee damage rolls, and combat maneuver checks. This bonus lasts for 1 round. During this round, you take a –2 penalty to AC. You can use this ability for a number of times per day equal to 3 + your Wisdom modifier.\nScythe of Evil: At 8th level, you can give a weapon touched the unholy special weapon quality for a number of rounds equal to 1/2 your cleric level. You can use this ability once per day at 8th level, and an additional time per day for every four levels beyond 8th.\nDomain spells: 1st—doom, 2nd—align weapon (evil only), 3rd—rage, 4th—unholy blight."
+},
+{
+"name": "Devil (Evil)",
+"src": "APG",
+"sub": "Devil",
+"of": "Evil",
+"replaces": "Touch of Evil",
+"power": "Hell's Corruption",
+"text": "Devil subdomain of Evil. Hell's Corruption replaces Touch of Evil.\nYou are sinister and cruel, and have wholly pledged your soul to the cause of evil.\nHell's Corruption: You can cause a creature to become more susceptible to corruption as a melee touch attack. Creatures touched take a –2 penalty on all saving throws and must roll all opposed skill checks twice, taking the worse result. This effect lasts for a number of rounds equal to 1/2 your cleric level (minimum 1). You can use this ability for a number of times per day equal to 3 + your Wisdom modifier.\nScythe of Evil: At 8th level, you can give a weapon touched the unholy special weapon quality for a number of rounds equal to 1/2 your cleric level. You can use this ability once per day at 8th level, and an additional time per day for every four levels beyond 8th.\nDomain spells: 1st—command, 2nd—align weapon (evil only), 3rd—suggestion, 4th—unholy blight."
+},
+{
+"name": "Devil (Law)",
+"src": "APG",
+"sub": "Devil",
+"of": "Law",
+"replaces": "Touch of Law",
+"power": "Hell's Corruption",
+"text": "Devil subdomain of Law. Hell's Corruption replaces Touch of Law.\nYou follow a strict and ordered code of laws, and in so doing, achieve enlightenment.\nHell's Corruption: You can cause a creature to become more susceptible to corruption as a melee touch attack. Creatures touched take a –2 penalty on all saving throws and must roll all opposed skill checks twice, taking the worse result. This effect lasts for a number of rounds equal to 1/2 your cleric level (minimum 1). You can use this ability for a number of times per day equal to 3 + your Wisdom modifier.\nStaff of Order: At 8th level, you can give a weapon touched the axiomatic special weapon quality for a number of rounds equal to 1/2 your cleric level. You can use this ability once per day at 8th level, and an additional time per day for every four levels beyond 8th.\nDomain spells: 1st—command, 2nd—align weapon (law only), 3rd—suggestion, 4th—order's wrath."
+},
+{
+"name": "Divine",
+"src": "APG",
+"sub": "Divine",
+"of": "Magic",
+"replaces": "Hand of the Acolyte",
+"power": "Divine Vessel",
+"text": "Divine subdomain of Magic. Divine Vessel replaces Hand of the Acolyte.\nYou are a true student of all things mystical, and see divinity in the purity of magic.\nDivine Vessel: Whenever you are the target of a divine spell, you can, as a swift action, grant each ally within 15 feet of you a divine boon. This boon grants a +2 bonus on the next attack roll, skill check, or ability check made before the end of their next turn. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nDispelling Touch: At 8th level, you can use a targeted dispel magic effect as a melee touch attack. You can use this ability once per day at 8th level and one additional time per day for every four cleric levels beyond 8th.\nDomain spells: 1st—identify, 2nd—bless water, 3rd—dispel magic, 4th—imbue with spell ability."
+},
+{
+"name": "Exploration",
+"src": "APG",
+"sub": "Exploration",
+"of": "Travel",
+"replaces": "Agile Feet",
+"power": "Door Sight",
+"text": "Exploration subdomain of Travel. Door Sight replaces Agile Feet.\nYou are an explorer and find enlightenment in the simple joy of travel, be it by foot or conveyance or magic. Increase your base speed by 10 feet.\nDoor Sight: You can lay your hand upon any surface and see what is on the other side, as if using clairvoyance. Using this power takes 1 minute, during which time you must be touching the surface you want to see through. You can keep looking for as long as 10 minutes with each use of this power, but must touch the surface and take no other action the entire time. The surface cannot be thicker than 6 inches plus 1 inch per cleric level you possess. You can use this power a number of times per day equal to 3 + your Wisdom modifier.\nDimensional Hop: At 8th level, you can teleport up to 10 feet per cleric level per day as a move action. This teleportation must be used in 5-foot increments and such movement does not provoke attacks of opportunity. You must have line of sight to your destination to use this ability. You can bring other willing creatures with you, but you must expend an equal amount of distance for each creature brought.\nDomain spells: 1st—expeditious retreat, 2nd—locate object, 3rd—fly, 4th—locate creature."
+},
+{
+"name": "Family",
+"src": "APG",
+"sub": "Family",
+"of": "Community",
+"replaces": "Calming Touch",
+"power": "Binding Ties",
+"text": "Family subdomain of Community. Binding Ties replaces Calming Touch.\nYour touch can heal wounds, and your presence instills unity and strengthens emotional bonds.\nBinding Ties: As a standard action, you can touch an ally and remove one condition affecting the ally by transferring it to yourself. This transfer lasts a number of rounds equal to your cleric level, but you can end it as a free action on your turn. At the end of this effect, the condition reverts to the original creature, unless it has ended or is removed by another effect. While this power is in use, the target is immune to the transferred condition. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nUnity: At 8th level, whenever a spell or effect targets you and one or more allies within 30 feet, you can use this ability to allow your allies to use your saving throw against the effect in place of their own. Each ally must decide individually before the rolls are made. Using this ability is an immediate action. You can use this ability once per day at 8th level, and one additional time per day for every four cleric levels beyond 8th.\nDomain spells: 1st—bless, 2nd—calm emotions, 3rd—create food and water, 4th—imbue with spell ability."
+},
+{
+"name": "Fate",
+"src": "APG",
+"sub": "Fate",
+"of": "Luck",
+"replaces": "Good Fortune",
+"power": "Tugging Strands",
+"text": "Fate subdomain of Luck. Tugging Strands replaces Good Fortune.\nYou are infused with luck, and your mere presence can spread good fortune.\nBit of Luck: You can touch a willing creature as a standard action, giving it a bit of luck. For the next round, any time the target rolls a d20, he may roll twice and take the more favorable result. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nTugging Strands: At 8th level, you can force a creature within line of sight to reroll any one roll that it has just made before the result of the roll is revealed. The result of the reroll must be taken, even if it is worse than the original roll. You can use this ability once per day at 8th level, and one additional time per day for every 6 levels beyond 8th.\nDomain spells: 1st—true strike, 2nd—augury, 3rd—borrow fortune, 4th—freedom of movement."
+},
+{
+"name": "Feather",
+"src": "APG",
+"sub": "Feather",
+"of": "Animal",
+"replaces": "Speak with Animals",
+"power": "Eyes of the Hawk",
+"text": "Feather subdomain of Animal. Eyes of the Hawk replaces Speak with Animals. Add Fly to your list of class skills. In addition, whenever you cast a spell that grants you a fly speed, your maneuverability increases by one step (up to perfect).\nYou can speak with and befriend animals with ease. In addition, you treat Knowledge (nature) as a class skill.\nEyes of the Hawk: You gain a racial bonus on Perception checks equal to 1/2 your cleric level (minimum +1). In addition, if you can act during a surprise round, you receive a +2 racial bonus on your Initiative check.\nAnimal Companion: At 4th level, you gain the service of an animal companion. Your effective druid level for this animal companion is equal to your cleric level – 3. (Druids who take this ability through their nature bond class feature use their druid level – 3 to determine the abilities of their animal companions).\nDomain spells: 1st—calm animals, 2nd—feather fall, 3rd—fly, 4th—summon nature's ally IV (animals only).",
+"classSkills": [
+"Fly"
+]
+},
+{
+"name": "Ferocity",
+"src": "APG",
+"sub": "Ferocity",
+"of": "Strength",
+"replaces": "Strength Surge",
+"power": "Ferocious Strike",
+"text": "Ferocity subdomain of Strength. Ferocious Strike replaces Strength Surge.\nIn strength and brawn there is truth—your faith gives you incredible might and power.\nFerocious Strike: Whenever you make a melee attack, you can designate that attack as a ferocious strike. If the attack hits, it deals additional damage equal to 1/2 your cleric level (minimum +1). You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nMight of the Gods: At 8th level, you can add your cleric level as an enhancement bonus to your Strength score for a number of rounds per day equal to your cleric level. This bonus only applies on Strength checks and Strength-based skill checks. These rounds do not need to be consecutive.\nDomain spells: 1st—enlarge person, 2nd—bull's strength, 3rd—rage, 4th—spell immunity."
+},
+{
+"name": "Freedom",
+"src": "APG",
+"sub": "Freedom",
+"of": "Liberation",
+"replaces": "Liberation",
+"power": "Liberty's Blessing",
+"text": "Freedom subdomain of Liberation. Liberty's Blessing replaces Liberation.\nYou are a spirit of freedom and a staunch foe against all who would enslave and oppress.\nLiberty's Blessing: You touch a willing creature as a standard action, granting it a boon. A creature with this boon can, as a swift action, make a saving throw against a single spell or effect it is suffering from that grants a save. The DC of the saving throw is equal to the original DC of the spell or effect. If the saving throw is successful, the effect ends. This boon lasts for 1 minute or until successfully used to remove a spell or effect, whichever duration is shorter. You can use this ability for a number of times equal to 3 + your Wisdom modifier.\nFreedom's Call: At 8th level, you can emit a 30-foot aura of freedom for a number of rounds per day equal to your cleric level. Allies within this aura are not affected by the confused, grappled, frightened, panicked, paralyzed, pinned, or shaken conditions. This aura only suppresses these effects, and they return once a creature leaves the aura or when the aura ends, if applicable. These rounds do not need to be consecutive.\nDomain spells: 1st—sanctuary, 2nd—remove paralysis, 3rd—remove curse, 4th—freedom of movement."
+},
+{
+"name": "Fur",
+"src": "APG",
+"sub": "Fur",
+"of": "Animal",
+"replaces": "Speak with Animals",
+"power": "Predator's Grace",
+"text": "Fur subdomain of Animal. Predator's Grace replaces Speak with Animals.\nYou can speak with and befriend animals with ease. In addition, you treat Knowledge (nature) as a class skill.\nPredator's Grace: You can, as a swift action, grant yourself a +10-foot bonus to your base speed for 1 round. This bonus increases by 5 feet for every 5 cleric levels you possess. In addition, you gain low-light vision for 1 round. If you already possess low-light vision, the range of your sight becomes three times that of a human in dim light for 1 round. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nAnimal Companion: At 4th level, you gain the service of an animal companion. Your effective druid level for this animal companion is equal to your cleric level – 3. (Druids who take this ability through their nature bond class feature use their druid level – 3 to determine the abilities of their animal companions).\nDomain spells: 1st—magic fang, 2nd—hold animal, 3rd—beast shape I (animals only), 4th—summon nature's ally IV (animals only)."
+},
+{
+"name": "Growth",
+"src": "APG",
+"sub": "Growth",
+"of": "Plant",
+"replaces": "Wooden Fist",
+"power": "Enlarge",
+"text": "Growth subdomain of Plant. Enlarge replaces Wooden Fist.\nYou find solace in the green, can grow defensive thorns, and can communicate with plants.\nEnlarge: As a swift action you can enlarge yourself for 1 round, as if you were the target of the enlarge person spell. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nBramble Armor: At 6th level, you can cause a host of wooden thorns to burst from your skin as a free action. While bramble armor is in effect, any foe striking you with an unarmed strike or a melee weapon without reach takes 1d6 points of piercing damage + 1 point per two cleric levels you possess. You can use this ability for a number of rounds per day equal to your cleric level. These rounds do not need to be consecutive.\nDomain spells: 1st—enlarge person, 2nd—barkskin, 3rd—plant growth, 4th—command plants."
+},
+{
+"name": "Heroism",
+"src": "APG",
+"sub": "Heroism",
+"of": "Glory",
+"replaces": "Divine Presence",
+"power": "Aura of Heroism",
+"text": "Heroism subdomain of Glory. Aura of Heroism replaces Divine Presence.\nYou are infused with the glory of the divine, and are a true foe of the undead. In addition, when you channel positive energy to harm undead creatures, the save DC to halve the damage is increased by 2.\nTouch of Glory: You can cause your hand to shimmer with divine radiance, allowing you to touch a creature as a standard action and give it a bonus equal to your cleric level on a single Charisma-based skill check or Charisma ability check. This ability lasts for 1 hour or until the creature touched elects to apply the bonus to a roll. You can use this ability to grant the bonus a number of times per day equal to 3 + your Wisdom modifier.\nAura of Heroism: At 8th level, you can emit a 30-foot aura of heroism for a number of rounds per day equal to your cleric level. Using this ability is a swift action. Allies in the area are treated as if they were under the effects of heroism. These rounds do not need to be consecutive.\nDomain spells: 1st—shield of faith, 2nd—bless weapon, 3rd—heroism, 4th—holy smite."
+},
+{
+"name": "Home",
+"src": "APG",
+"sub": "Home",
+"of": "Community",
+"replaces": "Unity",
+"power": "Guarded Hearth",
+"text": "Home subdomain of Community. Guarded Hearth replaces Unity.\nYour touch can heal wounds, and your presence instills unity and strengthens emotional bonds.\nCalming Touch: You can touch a creature as a standard action to heal it of 1d6 points of nonlethal damage + 1 point per cleric level. This touch also removes the fatigued, shaken, and sickened conditions (but has no effect on more severe conditions). You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nGuarded Hearth: At 8th level, you can create a ward that protects a specified area. Creating this ward takes 10 minutes of uninterrupted work. This ward has a maximum radius of 5 feet per 2 cleric levels you possess. When the ward is completed, you designate any number of creatures inside its area. Should any other creature enter the warded area, all of the selected creatures are immediately alerted (and awoken if they were asleep). The designated creatures also receive a sacred bonus equal to your Wisdom modifier on all saving throws and attack rolls while inside the warded area. This ward immediately ends if you leave the area. The ward lasts for 1 hour per cleric level. You can use this ability once per day.\nDomain spells: 1st—alarm, 2nd—shield other, 3rd—glyph of warding, 4th—imbue with spell ability."
+},
+{
+"name": "Honor",
+"src": "APG",
+"sub": "Honor",
+"of": "Glory",
+"replaces": "Touch of Glory",
+"power": "Honor Bound",
+"text": "Honor subdomain of Glory. Honor Bound replaces Touch of Glory.\nYou are infused with the glory of the divine, and are a true foe of the undead. In addition, when you channel positive energy to harm undead creatures, the save DC to halve the damage is increased by 2.\nHonor Bound: With a touch, you can remind a creature of its duties and responsibilities, granting it a new saving throw against each enchantment (charm) or enchantment (compulsion) effect that currently affects it. If the saving throw is successful, the enchantment effect is ended. This power only affects effects that allow a save. If you fail a save against such an effect, you can use this ability as an immediate action to grant yourself an additional save. Once the target (either you or a touched creature) has made one additional save per effect, this ability has no further effect on that particular enchantment effect. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nDivine Presence: At 8th level, you can emit a 30-foot aura of divine presence for a number of rounds per day equal to your cleric level. All allies within this aura are treated as if under the effects of a sanctuary spell with a DC equal to 10 + 1/2 your cleric level + your Wisdom modifier. These rounds do not need to be consecutive. Activating this ability is a standard action. If an ally leaves the area or makes an attack, the effect ends for that ally. If you make an attack, the effect ends for you and your allies.\nDomain spells: 1st—shield of faith, 2nd—zone of truth, 3rd—searing light, 4th—holy smite."
+},
+{
+"name": "Ice",
+"src": "APG",
+"sub": "Ice",
+"of": "Water",
+"replaces": "Cold Resistance",
+"power": "Body of Ice",
+"text": "Ice subdomain of Water. Body of Ice replaces Cold Resistance.\nYou can manipulate water and mist and ice, conjure creatures of water, and resist cold.\nIcicle: As a standard action, you can fire an icicle from your finger, targeting any foe within 30 feet as a ranged touch attack. The icicle deals 1d6 points of cold damage + 1 point for every two cleric levels you possess. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nBody of Ice: At 8th level, you can transmute your body and equipment to ice for a period of time. It takes a standard action to take on the form of ice, and you can end the transmutation with a free action on your turn. When you take on the form of ice, you are immune to cold and have DR 5/—, but you take twice the normal amount of damage from fire. You can take on the form of ice for a number of rounds per day equal to your cleric level. The rounds need not be consecutive.\nDomain spells: 1st—obscuring mist, 2nd—fog cloud, 3rd—water breathing, 4th—control water."
+},
+{
+"name": "Inevitable",
+"src": "APG",
+"sub": "Inevitable",
+"of": "Law",
+"replaces": "Touch of Law",
+"power": "Command",
+"text": "Inevitable subdomain of Law. Command replaces Touch of Law.\nYou follow a strict and ordered code of laws, and in so doing, achieve enlightenment.\nCommand: As a standard action, you can give a creature an emotionless yet undeniable order, as per the spell command. A Will save negates this effect. You cannot target a creature more than once per day with this ability. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nStaff of Order: At 8th level, you can give a weapon touched the axiomatic special weapon quality for a number of rounds equal to 1/2 your cleric level. You can use this ability once per day at 8th level, and an additional time per day for every four levels beyond 8th.\nDomain spells: 1st—protection from chaos, 2nd—align weapon (law only), 3rd—command undead, 4th—order's wrath."
+},
+{
+"name": "Insanity",
+"src": "APG",
+"sub": "Insanity",
+"of": "Madness",
+"replaces": "Vision of Madness",
+"power": "Insane Focus",
+"text": "Insanity subdomain of Madness. Insane Focus replaces Vision of Madness.\nYou embrace the madness that lurks deep in your heart, and can unleash it to drive your foes insane or to sacrifice certain abilities to hone others.\nInsane Focus: You can touch a willing creature as a standard action, granting it a +4 bonus on all saving throws made against mind-affecting effects and immunity to confusion. This bonus lasts for 1 minute. If the creature fails a saving throw against a mind-affecting effect during this period, it loses its immunity to confusion and is immediately confused for one round. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nAura of Madness: At 8th level, you can emit a 30-foot aura of madness for a number of rounds per day equal to your cleric level. Enemies within this aura are affected by confusion unless they make a Will save with a DC equal to 10 + 1/2 your cleric level + your Wisdom modifier. The confusion effect ends immediately when the creature leaves the area or the aura expires. Creatures that succeed on their saving throw are immune to this aura for 24 hours. These rounds do not need to be consecutive.\nDomain spells: 1st—lesser confusion, 2nd—touch of idiocy, 3rd—rage, 4th—moonstruck."
+},
+{
+"name": "Language",
+"src": "APG",
+"sub": "Language",
+"of": "Rune",
+"replaces": "Spell Rune",
+"power": "Rune Shift",
+"text": "Language subdomain of Rune. Rune Shift replaces Spell Rune.\nIn strange and eldritch runes you find potent magic. You gain Scribe Scroll as a bonus feat.\nBlast Rune: As a standard action, you can create a blast rune in any adjacent square. Any creature entering this square takes 1d6 points of damage + 1 point for every two cleric levels you possess. This rune deals either acid, cold, electricity, or fire damage, decided when you create the rune. The rune is invisible and lasts a number of rounds equal to your cleric level or until discharged. You cannot create a blast rune in a square occupied by another creature. This rune counts as a 1st-level spell for the purposes of dispelling. It can be discovered with a DC 26 Perception skill check and disarmed with a DC 26 Disable Device skill check. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nRune Shift: At 6th level, as a swift action, you can change the location of one of your blast runes. The rune must be within 30 feet. You can place the blast rune in any square adjacent to you, including one occupied by another creature.\nDomain spells: 1st—comprehend languages, 2nd—share language, 3rd—tongues, 4th—explosive runes."
+},
+{
+"name": "Leadership",
+"src": "APG",
+"sub": "Leadership",
+"of": "Nobility",
+"replaces": "Inspiring Word",
+"power": "Inspiring Command",
+"text": "Leadership subdomain of Nobility. Inspiring Command replaces Inspiring Word.\nYou are a great leader, an inspiration to all who follow the teachings of your faith.\nInspiring Command: As a standard action, you can issue an inspiring command to your allies. The inspiring command affects one ally plus one additional ally for every three cleric levels you possess, who must all be within 30 feet of you. Affected allies gain a +2 insight bonus on attack rolls, AC, combat maneuver defense, and skill checks for 1 round. This is a language-dependent mind-affecting effect.\nLeadership: At 8th level, you receive Leadership as a bonus feat. In addition, you gain a +2 bonus on your leadership score as long as you uphold the tenets of your deity (or divine concept if you do not venerate a deity).\nDomain spells: 1st—bless, 2nd—enthrall, 3rd—prayer, 4th—discern lies."
+},
+{
+"name": "Light",
+"src": "APG",
+"sub": "Light",
+"of": "Sun",
+"replaces": "Sun's Blessing",
+"power": "Blinding Flash",
+"text": "Light subdomain of Sun. Blinding Flash replaces Sun's Blessing.\nYou see truth in the pure and burning light of the sun, and can call upon its blessing or wrath to work great deeds.\nBlinding Flash: As a standard action, you can emit a flash of light from your holy symbol or divine focus. The most powerful light emanates out 20 feet from you. Creatures with fewer Hit Dice than your cleric level within this area are blinded for 1d4 rounds unless they succeed at a Fortitude save. All creatures in this area are dazzled for a number of rounds equal to 1/2 your cleric level (minimum 1). You can use this ability a number of times per day equal to 3 + your Wisdom modifier\nNimbus of Light: At 8th level, you can emit a 30-foot nimbus of light for a number of rounds per day equal to your cleric level. This acts as a daylight spell. In addition, undead within this radius take an amount of damage equal to your cleric level each round that they remain inside the nimbus. Spells and spell-like abilities with the darkness descriptor are automatically dispelled if brought inside this nimbus. These rounds do not need to be consecutive.\nDomain spells: 1st—faerie fire, 2nd—heat metal, 3rd—daylight, 4th—fire shield."
+},
+{
+"name": "Loss",
+"src": "APG",
+"sub": "Loss",
+"of": "Darkness",
+"replaces": "Eyes of Darkness",
+"power": "Aura of Forgetfulness",
+"text": "Loss subdomain of Darkness. Aura of Forgetfulness replaces Eyes of Darkness.\nYou manipulate shadows and darkness. In addition, you receive Blind-Fight as a bonus feat.\nTouch of Darkness: As a melee touch attack, you can cause a creature's vision to be fraught with shadows and darkness. The creature touched treats all other creatures as if they had concealment, suffering a 20% miss chance on all attack rolls. This effect lasts for a number of rounds equal to 1/2 your cleric level (minimum 1). You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nAura of Forgetfulness: At 8th level, you can emit a 30-foot aura of forgetfulness for a number of rounds per day equal to your cleric level. Creatures you target in this area must make a Will save or have no memory of any time spent inside the area. In addition, spellcasters in the area lose one prepared spell or available spell slot per round spent in the area, starting with 1st-level spells and going up through higher-level spells. Spellcasters are allowed a save each round to negate this loss (this save is separate from the memory loss save). These rounds do not need to be consecutive.\nDomain spells: 1st—obscuring mist, 2nd—blindness/deafness (only to cause blindness), 3rd—deeper darkness, 4th—shadow conjuration."
+},
+{
+"name": "Love",
+"src": "APG",
+"sub": "Love",
+"of": "Charm",
+"replaces": "Dazing Touch",
+"power": "Adoration",
+"text": "Love subdomain of Charm. Adoration replaces Dazing Touch.\nYou can baffle and befuddle foes with a touch or a smile, and your beauty and grace are divine.\nAdoration: As an immediate action, you can attempt to thwart a melee or ranged attack that targets you. This ability functions as sanctuary, but only against one individual attack. You must use the ability after the attack is declared but before the roll is made. The creature attacking you receives a Will save to negate this effect. If a creature has more than one attack, this ability only affects one of the attacks. You can use the ability a number of times per day equal to 3 + your Wisdom modifier. This is a mind-affecting effect.\nCharming Smile: At 8th level, you can cast charm person as a swift action, with a DC of 10 + 1/2 your cleric level + your Wisdom modifier. You can only have one creature charmed in this way at a time. The total number of rounds of this effect per day is equal to your cleric level. The rounds do not need to be consecutive, and you can dismiss the charm at any time as a free action. Each attempt to use this ability consumes 1 round of its duration, whether or not the creature succeeds on its save to resist the effect.\nDomain spells: 1st—charm person, 2nd—enthrall, 3rd—suggestion, 4th—heroism."
+},
+{
+"name": "Lust",
+"src": "APG",
+"sub": "Lust",
+"of": "Charm",
+"replaces": "Charming Smile",
+"power": "Anything to Please",
+"text": "Lust subdomain of Charm. Anything to Please replaces Charming Smile.\nYou can baffle and befuddle foes with a touch or a smile, and your beauty and grace are divine.\nDazing Touch: You can cause a living creature to become dazed for 1 round as a melee touch attack. Creatures with more Hit Dice than your cleric level are unaffected. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nAnything to Please: At 8th level, you can compel a creature within 30 feet to attempt to please you as a standard action. The creature receives a Will save to negate this affect. If the save fails, the creature attacks your enemies for 1 round, gives you its most valuable item, or drops prone at your feet and grovels for 1d4 rounds (GM's choice). You can use this ability once per day at 8th level and one additional time per day for every four levels beyond 8th. This is a mind-affecting effect.\nDomain spells: 1st—charm person, 2nd—touch of idiocy, 3rd—suggestion, 4th—confusion."
+},
+{
+"name": "Martyr",
+"src": "APG",
+"sub": "Martyr",
+"of": "Nobility",
+"replaces": "Leadership",
+"power": "Sacrificial Bond",
+"text": "Martyr subdomain of Nobility. Sacrificial Bond replaces Leadership.\nYou are a great leader, an inspiration to all who follow the teachings of your faith.\nInspiring Word: As a standard action, you can speak an inspiring word to a creature within 30 feet. That creature receives a +2 morale bonus on attack rolls, skill checks, ability checks, and saving throws for a number of rounds equal to 1/2 your cleric level (minimum 1). You can use this power a number of times per day equal to 3 + your Wisdom modifier.\nSacrificial Bond: At 8th level, when an ally within 30 feet takes damage from an attack, you can, as an immediate action, transfer this damage to yourself. This power also transfers any effects that accompany the damage. The damage done to you cannot be reduced in any way. You can use this ability once per day at 8th level, plus on additional time per day at 14th level and 20th level.\nDomain spells: 1st—divine favor, 2nd—shield other, 3rd—magic vestment, 4th—discern lies."
+},
+{
+"name": "Memory",
+"src": "APG",
+"sub": "Memory",
+"of": "Knowledge",
+"replaces": "Lore Keeper",
+"power": "Recall",
+"text": "Memory subdomain of Knowledge. Recall replaces Lore Keeper.\nYou are a scholar and a sage of legends. In addition, you treat all Knowledge skills as class skills.\nRecall: With a touch, you can cause a creature to recall some bit of forgotten lore or information. The creature can retry any Knowledge skill check it has made within the past minute, gaining a insight bonus on the check equal to your Wisdom modifier. You can use this ability a number times per day equal to 3 + your Wisdom modifier.\nRemote Viewing: Starting at 6th level, you can use clairvoyance/clairaudience at will as a spell-like ability using your cleric level as the caster level. You can use this ability for a number of rounds per day equal to your cleric level. These rounds do not need to be consecutive.\nDomain spells: 1st—comprehend languages, 2nd—memory lapse, 3rd—speak with dead, 4th—divination."
+},
+{
+"name": "Metal",
+"src": "APG",
+"sub": "Metal",
+"of": "Earth",
+"replaces": "Acid Dart",
+"power": "Metal Fist",
+"text": "Metal subdomain of Earth. Metal Fist replaces Acid Dart.\nYou have mastery over earth, metal, and stone, can fire darts of acid, and command earth creatures.\nMetal Fist: As a swift action, you can turn your fists into metal for 1 round, allowing you to make unarmed strikes that deal 1d6 points of bludgeoning damage plus your Strength modifier. These unarmed strikes do not provoke attacks of opportunity, but attacking with both uses the two-weapon fighting rules as normal. In addition, these unarmed strikes ignore the hardness of items with a hardness of 10 or less. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nAcid Resistance: At 6th level, you gain resist acid 10. This resistance increases to 20 at 12th level. At 20th level, you gain immunity to acid.\nDomain spells: 1st—magic stone, 2nd—heat metal, 3rd—stone shape, 4th—spike stones."
+},
+{
+"name": "Murder",
+"src": "APG",
+"sub": "Murder",
+"of": "Death",
+"replaces": "Death's Embrace",
+"power": "Killing Blow",
+"text": "Murder subdomain of Death. Killing Blow replaces Death's Embrace.\nYou can cause the living to bleed at a touch, and find comfort in the presence of the dead.\nBleeding Touch: As a melee touch attack, you can cause a living creature to take 1d6 points of damage per round. This effect persists for a number of rounds equal to 1/2 your cleric level (minimum 1) or until stopped with a DC 15 Heal check or any spell or effect that heals damage. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nKilling Blow: At 8th level, weapons you use become infused with the power of death. Whenever you confirm a critical hit with a melee or ranged weapon, your attack deals an additional amount of bleed damage equal to half your cleric level. You can use this ability once per day at 8th level, plus one additional time per day for every four levels beyond 8th.\nDomain spells: 1st—cause fear, 2nd—death knell, 3rd—keen edge, 4th—death ward."
+},
+{
+"name": "Night",
+"src": "APG",
+"sub": "Night",
+"of": "Darkness",
+"replaces": "Touch of Darkness",
+"power": "Night Hunter",
+"text": "Night subdomain of Darkness. Night Hunter replaces Touch of Darkness.\nYou manipulate shadows and darkness. In addition, you receive Blind-Fight as a bonus feat.\nNight Hunter: As a standard action, you can blend into the shadows of the night, becoming nearly invisible. As long as you are in an area of dim light or darkness, you are invisible (as per invisibility) to creatures without darkvision. This ability lasts for a number of rounds equal to 1/2 your cleric level (minimum 1). You can use this ability for a number of times per day equal to 3 + your Wisdom modifier.\nEyes of Darkness: At 8th level, your vision is not impaired by lighting conditions, even in absolute darkness and magic darkness. You can use this ability for a number of rounds per day equal to 1/2 your cleric level. These rounds do not need to be consecutive.\nDomain spells: 1st—sleep, 2nd—blindness/deafness (only to cause blindness), 3rd—deeper darkness, 4th—shadow conjuration."
+},
+{
+"name": "Nightmare",
+"src": "APG",
+"sub": "Nightmare",
+"of": "Madness",
+"replaces": "Vision of Madness",
+"power": "Fearful Touch",
+"text": "Nightmare subdomain of Madness. Fearful Touch replaces Vision of Madness.\nYou embrace the madness that lurks deep in your heart, and can unleash it to drive your foes insane or to sacrifice certain abilities to hone others.\nFearful Touch: As a standard action, you can make a melee touch attack against a creature, causing it to experience terrible hallucinations for 1 round. During this time, the creature loses any immunity to fear effects it might possess and takes a –2 penalty on attack rolls made against you. In addition, the creature takes a penalty on Will saves made against fear effects equal to 1/2 your cleric level (minimum –1). This power is a mind-affecting effect. You can use this ability for a number of times per day equal to 3 + your Wisdom modifier.\nAura of Madness: At 8th level, you can emit a 30-foot aura of madness for a number of rounds per day equal to your cleric level. Enemies within this aura are affected by confusion unless they make a Will save with a DC equal to 10 + 1/2 your cleric level + your Wisdom modifier. The confusion effect ends immediately when the creature leaves the area or the aura expires. Creatures that succeed on their saving throw are immune to this aura for 24 hours. These rounds do not need to be consecutive.\nDomain spells: 1st—lesser confusion, 2nd—touch of idiocy, 3rd—rage, 4th—phantasmal killer."
+},
+{
+"name": "Oceans",
+"src": "APG",
+"sub": "Oceans",
+"of": "Water",
+"replaces": "Icicle",
+"power": "Surge",
+"text": "Oceans subdomain of Water. Surge replaces Icicle.\nYou can manipulate water and mist and ice, conjure creatures of water, and resist cold.\nSurge: As a standard action, you can cause a mighty wave to appear that pushes or pulls a single creature. Make a combat maneuver check against the target, using your cleric level + your Wisdom modifier as your CMB. If successful, you may pull or push the creature as if using the bull rush or drag combat maneuver. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nCold Resistance: At 6th level, you gain resist cold 10. This resistance increases to 20 at 12th level. At 20th level, you gain immunity to cold.\nDomain spells: 1st—obscuring mist, 2nd—slipstream, 3rd—water walk, 4th—control water."
+},
+{
+"name": "Protean",
+"src": "APG",
+"sub": "Protean",
+"of": "Chaos",
+"replaces": "Chaos Blade",
+"power": "Aura of Chaos",
+"text": "Protean subdomain of Chaos. Aura of Chaos replaces Chaos Blade.\nYour touch infuses life and weapons with chaos, and you revel in all things anarchic.\nTouch of Chaos: You can imbue a target with chaos as a melee touch attack. For the next round, anytime the target rolls a d20, he must roll twice and take the less favorable result. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nAura of Chaos: At 8th level, you can surround yourself with a field wild energies. Thee energies manifest as a 30-foot aura of chaos for a number of rounds per day equal to your cleric level. All enemies within this aura must declare one type of action at the start of their turn (attack, cast a spell, move, use an item, or activate a special ability) and make a Will save. Creatures that fail the Will save must take an action other than their declared action. If they succeed, they must take the declared action. Creatures cannot select actions that they cannot perform.\nDomain spells: 1st—confusion (lesser), 2nd—align weapon (chaos only), 3rd—displacement, 4th—chaos hammer."
+},
+{
+"name": "Purity",
+"src": "APG",
+"sub": "Purity",
+"of": "Protection",
+"replaces": "Aura of Protection",
+"power": "Purifying Touch",
+"text": "Purity subdomain of Protection. Purifying Touch replaces Aura of Protection.\nYour faith is your greatest source of protection, and you can use that faith to defend others. In addition, you receive a +1 resistance bonus on saving throws. This bonus increases by 1 for every 5 levels you possess.\nResistant Touch: As a standard action, you can touch an ally to grant him your resistance bonus for 1 minute. When you use this ability, you lose your resistance bonus granted by the Protection domain for 1 minute. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nPurifying Touch: At 8th level, you can touch a willing creature with divine power, giving it a saving throw against each effect currently affecting it, using the original saving throw DC of the effect. Each successful saving throw ends the related effect. The creature can choose not to make a save against an effect. You can use this ability once per day at 8th level, plus one additional time per day at 14th and 20th level.\nDomain spells: 1st—protection from evil (or chaos/good/law), 2nd—shield other, 3rd—remove blindness/deafness, 4th—spell immunity."
+},
+{
+"name": "Rage",
+"src": "APG",
+"sub": "Rage",
+"of": "Destruction",
+"replaces": "Destructive Aura",
+"power": "Rage",
+"text": "Rage subdomain of Destruction. Rage replaces Destructive Aura.\nYou revel in ruin and devastation, and can deliver particularly destructive attacks.\nDestructive Smite: You gain the destructive smite power: the supernatural ability to make a single melee attack with a morale bonus on damage rolls equal to 1/2 your cleric level (minimum 1). You must declare the destructive smite before making the attack. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nRage: At 8th level, you can enter a fearsome rage, like a barbarian, for a number of rounds per day equal to your cleric level. At 12th and 16th level, you can select one rage power. You cannot select any rage power that possesses a level requirement, but otherwise your barbarian level is equal to 1/2 your cleric level. These rounds of rage stack with any rounds of rage you might have from levels of barbarian.\nDomain spells: 1st—true strike, 2nd—bull's strength, 3rd—rage, 4th—inflict critical wounds."
+},
+{
+"name": "Resolve",
+"src": "APG",
+"sub": "Resolve",
+"of": "Strength",
+"replaces": "Might of the Gods",
+"power": "Bestow Resolve",
+"text": "Resolve subdomain of Strength. Bestow Resolve replaces Might of the Gods.\nIn strength and brawn there is truth—your faith gives you incredible might and power.\nStrength Surge: As a standard action, you can touch a creature to give it great strength. For 1 round, the target gains an enhancement bonus equal to 1/2 your cleric level (minimum +1) to melee attacks, combat maneuver checks that rely on Strength, Strength-based skills, and Strength checks. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nBestow Resolve: At 8th level, you can bless creatures with the boldness of your deity. You can bestow a number of temporary hit points equal to your level + your Wisdom modifier to all allies within 20 feet. The temporary hit points remain for 1 minute. You can use this ability once per day at 8th level, plus one additional time per day for every 4 levels you possess beyond 8th.\nDomain spells: 1st—bless, 2nd—bull's strength, 3rd—magic vestment, 4th—spell immunity."
+},
+{
+"name": "Restoration",
+"src": "APG",
+"sub": "Restoration",
+"of": "Healing",
+"replaces": "Rebuke Death",
+"power": "Restorative Touch",
+"text": "Restoration subdomain of Healing. Restorative Touch replaces Rebuke Death.\nYour touch staves off pain and death, and your healing magic is particularly vital and potent.\nRestorative Touch: You can touch a creature, letting the healing power of your deity flow through you to relieve the creature of a minor condition. Your touch can remove the dazed, fatigued, shaken, sickened, or staggered condition. You choose which condition is removed. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nHealer's Blessing: At 6th level, all of your cure spells are treated as if they were empowered, increasing the amount of damage healed by half (+50%). This does not apply to damage dealt to undead with a cure spell. This does not stack with the Empower Spell metamagic feat.\nDomain spells: 1st—cure light wounds, 2nd—remove disease, 3rd—cure serious wounds, 4th—neutralize poison."
+},
+{
+"name": "Resurrection",
+"src": "APG",
+"sub": "Resurrection",
+"of": "Healing",
+"replaces": "Healer's Blessing",
+"power": "Gift of Life",
+"text": "Resurrection subdomain of Healing. Gift of Life replaces Healer's Blessing.\nYour touch staves off pain and death, and your healing magic is particularly vital and potent.\nRebuke Death: You can touch a living creature as a standard action, healing it for 1d4 points of damage plus 1 for every two cleric levels you possess. You can only use this ability on a creature that is below 0 hit points. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nGift of Life: At 8th level, you can touch a creature that has died within the past minute to grant it a few moments of life. The dead creature returns to life for a number of rounds equal to your cleric level. Creatures returned to life in this way have a number of hit points equal to half your cleric level, and continue to be affected by any still-active spells, conditions, or afflictions present at the time of their death. At the end of this time, the creature dies again. The creature is free to act as it sees fit during this time. You are granted no control over it. You can use this power once per day at 8th level, plus one additional time per day for every four levels beyond 8th.\nDomain spells: 1st—cure light wounds, 2nd—cure moderate wounds, 3rd—cure serious wounds, 4th—cure critical wounds."
+},
+{
+"name": "Revolution",
+"src": "APG",
+"sub": "Revolution",
+"of": "Liberation",
+"replaces": "Freedom's Call",
+"power": "Powerful Persuader",
+"text": "Revolution subdomain of Liberation. Powerful Persuader replaces Freedom's Call.\nYou are a spirit of freedom and a staunch foe against all who would enslave and oppress.\nLiberation: You have the ability to ignore impediments to your mobility. For a number of rounds per day equal to your cleric level, you can move normally regardless of magical effects that impede movement, as if you were affected by freedom of movement. This effect occurs automatically as soon as it applies. These rounds do not need to be consecutive.\nPowerful Persuader: At 8th level, when you make a Diplomacy or Intimidate check, you can roll twice and take the higher result. Using this ability is a free action. You can use this ability once per day at 8th level, plus one additional time per day for every 2 levels beyond 8th.\nDomain spells: 1st—remove fear, 2nd—enthrall, 3rd—remove curse, 4th—freedom of movement."
+},
+{
+"name": "Seasons",
+"src": "APG",
+"sub": "Seasons",
+"of": "Weather",
+"replaces": "Storm Burst",
+"power": "Untouched by the Seasons",
+"text": "Seasons subdomain of Weather. Untouched by the Seasons replaces Storm Burst.\nWith power over storm and sky, you can call down the wrath of the gods upon the world below.\nUntouched by the Seasons: By touching a creature, you can grant it the benefits of endure elements, which last for 1 hour per cleric level. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nLightning Lord: At 8th level, you can call down a number of bolts of lightning per day equal to your cleric level. You can call down as many bolts as you want with a single standard action, but no creature can be the target of more than one bolt and no two targets can be more than 30 feet apart. This ability otherwise functions as call lightning.\nDomain spells: 1st—goodberry, 2nd—fog cloud, 3rd—call lightning, 4th—blight."
+},
+{
+"name": "Smoke",
+"src": "APG",
+"sub": "Smoke",
+"of": "Fire",
+"replaces": "Fire Bolt",
+"power": "Cloud of Smoke",
+"text": "Smoke subdomain of Fire. Cloud of Smoke replaces Fire Bolt.\nYou can call forth fire, command creatures of the inferno, and your flesh does not burn.\nCloud of Smoke: As a standard action, you can create a 5-foot-radius cloud of smoke. This power has a range of 30 feet. Creatures inside the cloud take a –2 penalty on attack rolls and Perception skill checks for as long as they remain inside and for 1 round after exiting the cloud. Creatures inside the cloud gain concealment from attacks made by opponents that are not adjacent to them. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nFire Resistance: At 6th level, you gain resist fire 10. This resistance increases to 20 at 12th level. At 20th level, you gain immunity to fire.\nDomain spells: 1st—burning hands, 2nd—pyrotechnics, 3rd—stinking cloud, 4th—wall of fire."
+},
+{
+"name": "Souls",
+"src": "APG",
+"sub": "Souls",
+"of": "Repose",
+"replaces": "Gentle Rest",
+"power": "Touch the Spirit World",
+"text": "Souls subdomain of Repose. Touch the Spirit World replaces Gentle Rest.\nYou see death not as something to be feared, but as a final rest and reward for a life well spent. The taint of undeath is a mockery of what you hold dear.\nTouch the Spirit World: With a touch, you can empower a weapon to affect incorporeal creatures. The weapon touched deals half damage to incorporeal creatures, or full damage if it is a magic weapon. This benefit lasts for a number of rounds equal to your cleric level. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nWard Against Death: At 8th level, you can emit a 30-foot aura that wards against death for a number of rounds per day equal to your cleric level. Living creatures in this area are immune to all death effects, energy drain, and effects that cause negative levels. This ward does not remove negative levels that a creature has already gained, but the negative levels have no effect while the creature is inside the warded area. These rounds do not need to be consecutive.\nDomain spells: 1st—deathwatch, 2nd—gentle repose, 3rd—animate dead, 4th—death ward."
+},
+{
+"name": "Storms",
+"src": "APG",
+"sub": "Storms",
+"of": "Weather",
+"replaces": "Lightning Lord",
+"power": "Gale Aura",
+"text": "Storms subdomain of Weather. Gale Aura replaces Lightning Lord.\nWith power over storm and sky, you can call down the wrath of the gods upon the world below.\nStorm Burst: As a standard action, you can create a storm burst targeting any foe within 30 feet as a ranged touch attack. The storm burst deals 1d6 points of nonlethal damage + 1 point for every two cleric levels you possess. In addition, the target is buffeted by winds and rain, causing it to take a –2 penalty on attack rolls for 1 round. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nGale Aura: At 6th level, as a standard action, you can create a 30-foot aura of gale-like winds that slows the progress of enemies. Creatures in the aura cannot take a 5-foot step. Enemies in the aura treat each square that brings them closer to you as difficult terrain. They can move normally in any other direction. You can use this ability for a number of rounds per day equal to your cleric level. The rounds do not need to be consecutive.\nDomain spells: 1st—obscuring mist, 2nd—fog cloud, 3rd—call lightning, 4th—sleet storm."
+},
+{
+"name": "Tactics",
+"src": "APG",
+"sub": "Tactics",
+"of": "War",
+"replaces": "Battle Rage",
+"power": "Seize the Initiative",
+"text": "Tactics subdomain of War. Seize the Initiative replaces Battle Rage.\nYou are a crusader for your god, always ready and willing to fight to defend your faith.\nSeize the Initiative: Whenever you and your allies roll for initiative, you can grant one ally within 30 feet the ability to roll twice and take either result. This decision is made before results are revealed. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nWeapon Master: At 8th level, as a swift action, you gain the use of one combat feat for a number of rounds per day equal to your cleric level. These rounds do not need to be consecutive and you can change the feat chosen each time you use this ability. You must meet the prerequisites to use this feat.\nDomain spells: 1st—magic weapon, 2nd—aid, 3rd—magic vestment, 4th—divine power."
+},
+{
+"name": "Thievery",
+"src": "APG",
+"sub": "Thievery",
+"of": "Trickery",
+"replaces": "Master's Illusion",
+"power": "Thief of the Gods",
+"text": "Thievery subdomain of Trickery. Thief of the Gods replaces Master's Illusion.\nYou are a master of illusions and deceptions. Bluff, Disguise, and Stealth are class skills.\nCopycat: You can create an illusory double of yourself as a move action. This double functions as a single mirror image and lasts for a number of rounds equal to your cleric level, or until the illusory duplicate is dispelled or destroyed. You can have no more than one copycat at a time. This ability does not stack with the mirror image spell. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nThief of the Gods: At 8th level, when you make a Disable Device or Sleight of Hand check, you can roll twice and take the higher result. Using this ability is a free action. You can use this ability once per day at 8th level, plus one additional time per day for every 2 levels beyond 8th.\nDomain spells: 1st—disguise self, 2nd—invisibility, 3rd—locate object, 4th—confusion."
+},
+{
+"name": "Thought",
+"src": "APG",
+"sub": "Thought",
+"of": "Knowledge",
+"replaces": "Remote Viewing",
+"power": "Read Minds",
+"text": "Thought subdomain of Knowledge. Read Minds replaces Remote Viewing.\nYou are a scholar and a sage of legends. In addition, you treat all Knowledge skills as class skills.\nLore Keeper: You can touch a creature to learn about its abilities and weaknesses. With a successful touch attack, you gain information as if you made the appropriate Knowledge skill check with a result equal to 15 + your cleric level + your Wisdom modifier.\nRead Minds: At 8th level, you can broaden your mental spectrum to encompass those around you. Doing so allows you to read the mind of every creature within 30 feet as if you had cast detect thoughts. This ability allows you to read the surface thoughts of any creature that you are aware of after only 1 round of concentration. Creatures in this area are allowed a Will save to negate the effect. The DC of this Will save is 10 + 1/2 your cleric level + your Wisdom modifier. You can use this ability for a number of rounds per day equal to your cleric level. These rounds do not need to be consecutive.\nDomain spells: 1st—comprehend languages, 2nd—detect thoughts, 3rd—seek thoughts, 4th—divination."
+},
+{
+"name": "Toil",
+"src": "APG",
+"sub": "Toil",
+"of": "Artifice",
+"replaces": "Dancing Weapons",
+"power": "Aura of Repetition",
+"text": "Toil subdomain of Artifice. Aura of Repetition replaces Dancing Weapons.\nYou can repair damage to objects, animate objects with life, and create objects from nothing.\nArtificer's Touch: You can cast mending at will, using your cleric level as the caster level to repair damaged objects. In addition, you can cause damage to objects and construct creatures by striking them with a melee touch attack. Objects and constructs take 1d6 points of damage +1 for every two cleric levels you possess. This attack bypasses an amount of damage reduction and hardness equal to your cleric level. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nAura of Repetition: At 8th level, you can emit a 30-foot aura of repetition for a number of rounds per day equal to your cleric level. All enemies within this aura must make a Will save each round or repeat their action from the previous round (if possible). Creatures that attacked on the previous round attack again on the following round, although they may change their target. Creatures that moved the previous round must take the same move action again, although they may change their route. Creatures that drank a potion must do so again, even they can only drink from an empty bottle. Actions that cannot be repeated are wasted. These rounds do not need to be consecutive.\nDomain spells: 1st—command, 2nd—wood shape, 3rd—stone shape, 4th—minor creation."
+},
+{
+"name": "Trade",
+"src": "APG",
+"sub": "Trade",
+"of": "Travel",
+"replaces": "Agile Feet",
+"power": "Silver-Tongued Haggler",
+"text": "Trade subdomain of Travel. Silver-Tongued Haggler replaces Agile Feet.\nYou are an explorer and find enlightenment in the simple joy of travel, be it by foot or conveyance or magic. Increase your base speed by 10 feet.\nSilver-Tongued Haggler: Whenever you make a Bluff, Diplomacy, or Sense Motive check, you can, as a free action, grant yourself a bonus on the roll equal to 1/2 your cleric level (minimum +1). You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nDimensional Hop: At 8th level, you can teleport up to 10 feet per cleric level per day as a move action. This teleportation must be used in 5-foot increments and such movement does not provoke attacks of opportunity. You must have line of sight to your destination to use this ability. You can bring other willing creatures with you, but you must expend an equal amount of distance for each creature brought.\nDomain spells: 1st—floating disk, 2nd—locate object, 3rd—fly, 4th—dimension door."
+},
+{
+"name": "Undead",
+"src": "APG",
+"sub": "Undead",
+"of": "Death",
+"replaces": "Bleeding Touch",
+"power": "Death's Kiss",
+"text": "Undead subdomain of Death. Death's Kiss replaces Bleeding Touch.\nYou can cause the living to bleed at a touch, and find comfort in the presence of the dead.\nDeath's Kiss: You can cause a creature to take on some of the traits of the undead with a melee touch attack. Touched creatures are treated as undead for the purposes of effects that heal or cause damage based on positive and negative energy. This effect lasts for a number of rounds equal to 1/2 your cleric level (minimum 1). It does not apply to the Turn Undead or Command Undead feats. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nDeath's Embrace: At 8th level, you heal damage instead of taking damage from channeled negative energy. If the channeled negative energy targets undead, you heal hit points just like undead in the area.\nDomain spells: 1st—cause fear, 2nd—ghoul touch, 3rd—animate dead, 4th—enervation."
+},
+{
+"name": "Wards",
+"src": "APG",
+"sub": "Wards",
+"of": "Rune",
+"replaces": "Spell Rune",
+"power": "Warding Rune",
+"text": "Wards subdomain of Rune. Warding Rune replaces Spell Rune.\nIn strange and eldritch runes you find potent magic. You gain Scribe Scroll as a bonus feat.\nBlast Rune: As a standard action, you can create a blast rune in any adjacent square. Any creature entering this square takes 1d6 points of damage + 1 point for every two cleric levels you possess. This rune deals either acid, cold, electricity, or fire damage, decided when you create the rune. The rune is invisible and lasts a number of rounds equal to your cleric level or until discharged. You cannot create a blast rune in a square occupied by another creature. This rune counts as a 1st-level spell for the purposes of dispelling. It can be discovered with a DC 26 Perception skill check and disarmed with a DC 26 Disable Device skill check. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nWarding Rune: At 6th level, when a creature is damaged by your blast rune, it cannot attack you for a number of rounds equal to 1/2 your cleric level unless it succeeds at a Will save, as per the spell sanctuary. Using this ability is an immediate action when a creature triggers one of your blast runes. The ability does not prevent you from being attacked or affected by area of effect spells or abilities. You can use this ability once per day at 8th level, plus one additional time per day at 14th level and 20th level.\nDomain spells: 1st—arcane lock, 2nd—secret page, 3rd—glyph of warding, 4th—dimensional anchor."
+},
+{
+"name": "Wind",
+"src": "APG",
+"sub": "Wind",
+"of": "Air",
+"replaces": "Lightning Arc",
+"power": "Wind Blast",
+"text": "Wind subdomain of Air. Wind Blast replaces Lightning Arc.\nYou can manipulate lightning, mist, and wind, traffic with air creatures, and are resistant to electricity damage.\nWind Blast: As a standard action, you can unleash a blast of air in a 30-foot line. Make a combat maneuver check against each creature in the line, using your caster level as your base attack bonus and your Wisdom modifier in place of your Strength modifier. Treat the results as a bull rush attempt. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nElectricity Resistance: At 6th level, you gain resist electricity 10. This resistance increases to 20 at 12th level. At 20th level, you gain immunity to electricity.\nDomain spells: 1st—whispering wind, 2nd—wind wall, 3rd—gaseous form, 4th—air walk."
 }
 ],
 "bloodline": [
@@ -1446,6 +2079,343 @@ window.PF.DATA.CHOICES = {
 "name": "Universalist",
 "text": "Wizards who do not specialize (known as universalists) have the most diversity of all arcane spellcasters.\nHand of the Apprentice: You cause your melee weapon to fly from your grasp and strike a foe before instantly returning to you. As a standard action, you can make a single attack using a melee weapon at a range of 30 feet. This attack is treated as a ranged attack with a thrown weapon, except that you add your Intelligence modifier on the attack roll instead of your Dexterity modifier (damage still relies on Strength). This ability cannot be used to perform a combat maneuver. You can use this ability a number of times per day equal to 3 + your Intelligence modifier.\nMetamagic Mastery: At 8th level, you can apply any one metamagic feat that you know to a spell you are about to cast. This does not alter the level of the spell or the casting time. You can use this ability once per day at 8th level and one additional time per day for every two wizard levels you possess beyond 8th. Any time you use this ability to apply a metamagic feat that increases the spell level by more than 1, you must use an additional daily usage for each level above 1 that the feat adds to the spell. Even though this ability does not modify the spell's actual level, you cannot use this ability to cast a spell whose modified spell level would be above the level of the highest-level spell that you are capable of casting.",
 "src": "CRB"
+},
+{
+"name": "Air",
+"src": "APG",
+"element": true,
+"opposes": "Earth",
+"spells": {
+"0": [
+"Message"
+],
+"1": [
+"Alter Winds",
+"Feather Fall",
+"Shocking Grasp"
+],
+"2": [
+"Elemental Speech",
+"Elemental Touch",
+"Glide",
+"Gust of Wind",
+"Levitate",
+"Resist Energy",
+"Summon Monster II",
+"Whispering Wind"
+],
+"3": [
+"Cloak of Winds",
+"Draconic Reservoir",
+"Elemental Aura",
+"Fly",
+"Gaseous Form",
+"Lightning Bolt",
+"Protection from Energy",
+"Wind Wall"
+],
+"4": [
+"Ball Lightning",
+"Detonate",
+"Dragon's Breath",
+"Elemental Body I",
+"River of Wind",
+"Shout",
+"Summon Monster IV"
+]
+},
+"text": "Air elemental school. Opposed element: Earth. The school slot takes a spell from this list: 0: message; 1: alter winds, feather fall, shocking grasp; 2: elemental speech, elemental touch, glide, gust of wind, levitate, resist energy, summon monster ii, whispering wind; 3: cloak of winds, draconic reservoir, elemental aura, fly, gaseous form, lightning bolt, protection from energy, wind wall; 4: ball lightning, detonate, dragon's breath, elemental body i, river of wind, shout, summon monster iv.\nThe air elementalist uses the forces of the wind, sky, clouds, and lightning to confuse and destroy his foes, all while flying through the air with ease.\nAir Supremacy: You gain a +2 enhancement bonus on Fly skill checks. This bonus increases by +1 for every five wizard levels you possess. In addition, you can cast feather fall on yourself at will. At 5th level, you can cast levitate on yourself at will. At 10th level, you can cast fly on yourself at will. At 20th level, whenever you make a Fly skill check, assume the roll resulted in a natural 20.\nLightning Flash: As a standard action, you can unleash a flash of electricity. This flash deals 1d6 points of electricity damage + 1 point for every two wizard levels you possess to all creatures within 5 feet of you and dazzles them for 1d4 rounds. A successful Reflex save negates the dazzled effect and halves the damage. The DC of this save is equal to 10 + 1/2 your wizard level + your Intelligence modifier. You can use this ability a number of times per day equal to 3 + your Intelligence modifier.\nCyclone: At 8th level, you can create a vortex of turbulent wind around yourself as a standard action. This vortex has a radius of up to 10 feet and a maximum height of 10 feet per wizard level you possess. Any ranged attack passing through this vortex automatically misses. Any flying creature moving through the vortex must make a Fly skill check or immediately fall from the sky, taking falling damage (the creature cannot make a Fly check to reduce or negate this damage). Creatures on the ground cannot pass through the vortex without first making a Strength check. The DC of this check is equal to 10 + your caster level. The vortex is faintly visible and can be spotted with a DC 15 Perception skill check. You can use this ability for a number of rounds per day equal to your wizard level. These rounds do not need to be consecutive."
+},
+{
+"name": "Earth",
+"src": "APG",
+"element": true,
+"opposes": "Air",
+"spells": {
+"0": [
+"Acid Splash"
+],
+"1": [
+"Expeditious Excavation",
+"Grease",
+"Stone Fist"
+],
+"2": [
+"Acid Arrow",
+"Create Pit",
+"Elemental Speech",
+"Elemental Touch",
+"Glitterdust",
+"Resist Energy",
+"Shatter",
+"Stone Call",
+"Summon Monster II"
+],
+"3": [
+"Draconic Reservoir",
+"Elemental Aura",
+"Protection from Energy",
+"Shifting Sand",
+"Spiked Pit",
+"Stinking Cloud"
+],
+"4": [
+"Acid Pit",
+"Calcific Touch",
+"Detonate",
+"Dragon's Breath",
+"Elemental Body I",
+"Stone Shape",
+"Stoneskin",
+"Summon Monster IV"
+]
+},
+"text": "Earth elemental school. Opposed element: Air. The school slot takes a spell from this list: 0: acid splash; 1: expeditious excavation, grease, stone fist; 2: acid arrow, create pit, elemental speech, elemental touch, glitterdust, resist energy, shatter, stone call, summon monster ii; 3: draconic reservoir, elemental aura, protection from energy, shifting sand, spiked pit, stinking cloud; 4: acid pit, calcific touch, detonate, dragon's breath, elemental body i, stone shape, stoneskin, summon monster iv.\nThe earth elementalist draws power from the stone around him, shaping it, shattering it, and bending it to his will. He can use it to defend himself or cause it to rise up and crush his foes.\nEarth Supremacy: You gain a +2 enhancement bonus to your CMD to resist bull rush, reposition, trip, and overrun attempts as long as you are touching the ground. This bonus increases by +1 for every five wizard levels you possess. In addition, you gain a +1 insight bonus on melee attack and damage rolls whenever both you and your foe are touching the ground. At 20th level, earth and stone do not block the line of effect of your spells, although they do still block your line of sight.\nAcid Cloud: As a standard action, you can create a 5-foot-radius cloud of acid vapor within 30 feet that lasts for 1 round. This cloud deals 1d6 points of acid damage + 1 point for every two wizard levels you possess to all creatures in the cloud and sickens them for 1 round. A successful Fortitude save negates the sickened effect and halves the damage. The DC of this save is equal to 10 + 1/2 your wizard level + your Intelligence modifier. Creatures that begin their turn inside the cloud can move out that turn without penalty, but those that enter the cloud are affected. You can use this ability a number of times per day equal to 3 + your Intelligence modifier.\nEarth Glide: At 8th level, you gain the ability to move through earth, dirt, and stone for a number of rounds per day equal to your wizard level. You cannot move through worked earth or stone; only natural substances can be traversed. If your total duration expires before you exit the earth, you are flung back to the point where you entered the stone, take 4d6 points of damage, and are stunned for 1 round. Your burrowing does not leave a hole, nor does it give any sign of your presence (although you can be detected by creatures with tremorsense). These rounds do not need to be consecutive."
+},
+{
+"name": "Fire",
+"src": "APG",
+"element": true,
+"opposes": "Water",
+"spells": {
+"0": [
+"Spark"
+],
+"1": [
+"Burning Hands",
+"Dancing Lantern"
+],
+"2": [
+"Burning Gaze",
+"Elemental Speech",
+"Elemental Touch",
+"Fire Breath",
+"Flaming Sphere",
+"Pyrotechnics",
+"Resist Energy",
+"Scorching Ray",
+"Summon Monster II"
+],
+"3": [
+"Campfire Wall",
+"Draconic Reservoir",
+"Elemental Aura",
+"Fireball",
+"Flame Arrow",
+"Protection from Energy"
+],
+"4": [
+"Detonate",
+"Dragon's Breath",
+"Elemental Body I",
+"Fire Shield",
+"Fire Trap",
+"Firefall",
+"Summon Monster IV",
+"Wall of Fire"
+]
+},
+"text": "Fire elemental school. Opposed element: Water. The school slot takes a spell from this list: 0: spark; 1: burning hands, dancing lantern; 2: burning gaze, elemental speech, elemental touch, fire breath, flaming sphere, pyrotechnics, resist energy, scorching ray, summon monster ii; 3: campfire wall, draconic reservoir, elemental aura, fireball, flame arrow, protection from energy; 4: detonate, dragon's breath, elemental body i, fire shield, fire trap, firefall, summon monster iv, wall of fire.\nThe fire elementalist sees a world around him that is made to burn, and he can bring that fire to consume his foes. He has also learned that fire can purify and protect, if properly controlled.\nFire Supremacy: You gain resistance 5 to fire. At 10th level, this resistance increases to 10. At 20th level, you gain immunity to fire damage. In addition, whenever you are within 5 feet of a source of flame at least as large as a campfire, you can draw the fire around you for 1 round as a swift action. Anyone striking you with a melee weapon or unarmed strike takes an amount of fire damage equal to 1/2 your wizard level (minimum 1). Weapons with reach avoid this damage.\nFire Jet: As a standard action, you can send forth a 20-foot line of fire. Anyone in this line takes 1d6 points of fire damage + 1 point for every two wizard levels you possess. A successful Reflex save halves this damage. The DC of this save is equal to 10 + 1/2 your wizard level + your Intelligence modifier. Creatures that fail their saving throw catch fire and take 1d6 points of fire damage on the following round. Creatures that catch fire can avoid this damage by taking a full-round action to extinguish the flames by making a DC 15 Reflex save. Rolling on the ground gives a +2 circumstance bonus on the save. Dousing the creature with water automatically extinguishes the flame. You can use this ability a number of times per day equal to 3 + your Intelligence modifier.\nDancing Flame: At 8th level, as a standard action, you can sculpt fire to suit your desires. With one use of this ability you can move any nonmagical fire up to 30 feet. Alternatively you can use this ability to alter any fire spell that you cast with a duration of instantaneous by removing any number of squares from its area of affect. If the fire spell has a duration, you can use this ability to reposition the spell, within its original range (treat this as if you had just cast the spell, even though the duration is unchanged). You cannot use this ability on a fire spell that you did not cast. If you move a nonmagical flame, it must have a new source of fuel. If it does not, it is extinguished in one round. You can use this ability a number of times per day equal to 1/2 your wizard level."
+},
+{
+"name": "Water",
+"src": "APG",
+"element": true,
+"opposes": "Fire",
+"spells": {
+"0": [
+"Ray of Frost"
+],
+"1": [
+"Hydraulic Push",
+"Obscuring Mist",
+"Touch of the Sea"
+],
+"2": [
+"Accelerate Poison",
+"Elemental Speech",
+"Elemental Touch",
+"Fog Cloud",
+"Resist Energy",
+"Slipstream",
+"Summon Monster II"
+],
+"3": [
+"Aqueous Orb",
+"Draconic Reservoir",
+"Elemental Aura",
+"Hydraulic Torrent",
+"Protection from Energy",
+"Sleet Storm",
+"Water Breathing"
+],
+"4": [
+"Detonate",
+"Dragon's Breath",
+"Elemental Body I",
+"Ice Storm",
+"Solid Fog",
+"Summon Monster IV",
+"Wall of Ice"
+]
+},
+"text": "Water elemental school. Opposed element: Fire. The school slot takes a spell from this list: 0: ray of frost; 1: hydraulic push, obscuring mist, touch of the sea; 2: accelerate poison, elemental speech, elemental touch, fog cloud, resist energy, slipstream, summon monster ii; 3: aqueous orb, draconic reservoir, elemental aura, hydraulic torrent, protection from energy, sleet storm, water breathing; 4: detonate, dragon's breath, elemental body i, ice storm, solid fog, summon monster iv, wall of ice.\nThe water elementalist draws magic from the ocean depths. His power is fluid as well, crushing foes in mighty waves or wearing them down through timeless erosion.\nWater Supremacy: You gain a +2 enhancement bonus on Swim skill checks. This bonus increases by +1 for every five wizard levels you possess. In addition, you can hold your breath for a number of rounds equal to four times your Constitution score before you must start making checks to avoid drowning. At 10th level, you gain a swim speed equal to your base speed. At 20th level, whenever you make a Swim skill check, assume the roll resulted in a natural 20.\nCold Blast: As a standard action, you can unleash a blast of freezing cold. This blast deals 1d6 points of cold damage + 1 point for every two wizard levels you possess to all creatures within 5 feet of you and staggers them for 1 round. A successful Reflex save negates the staggered effect and halves the damage. The DC of this save is equal to 10 + 1/2 your wizard level + your Intelligence modifier. You can use this ability a number of times per day equal to 3 + your Intelligence modifier.\nWave: At 8th level, you can create a wave of water that starts at your location and moves 30 feet per round away from you in a direction of your choosing. Creatures struck by the wave might be knocked down and pushed away. Make a caster level check against the CMD of each creature struck. If you succeed, the creature is knocked prone. If your check exceeds the CMD of the creature by 5 or more, it is carried with the wave during the wave's movement this round. You receive a +5 bonus on this check if the creature shares its space with the wave at the start of your turn (when the wave moves). Creatures carried in this way can move out of the wave on their turn if they succeed on a Strength check (DC = 10 + 1/2 your caster level + your Intelligence modifier), but they cannot breathe while sharing space with the wave. The wave is up to 20 feet high and up to 5 feet long for each wizard level you possess. Nonmagical fires hit by the wave are automatically extinguished. Magical fire effects are unaffected. You can use this ability for a number of rounds per day equal to 1/2 your wizard level."
+},
+{
+"name": "Admixture",
+"src": "APG",
+"of": "Evocation",
+"replaces": [
+"Force Missile",
+"Elemental Wall"
+],
+"text": "Admixture, a focused school of Evocation: it replaces Force Missile and Elemental Wall.\nEvokers revel in the raw power of magic, and can use it to create and destroy with shocking ease.\nIntense Spells: Whenever you cast an evocation spell that deals hit point damage, add 1/2 your wizard level to the damage (minimum +1). This bonus only applies once to a spell, not once per missile or ray, and cannot be split between multiple missiles or rays. This bonus damage is not increased by Empower Spell or similar effects. This damage is of the same type as the spell. At 20th level, whenever you cast an evocation spell you can roll twice to penetrate a creature's spell resistance and take the better result.\nVersatile Evocation: When you cast an evocation spell that does acid, cold, electricity, or fire damage, you may change the damage dealt to one of the other four energy types. This changes the descriptor of the spell to match the new energy type. Any non-damaging effects remain unchanged unless the new energy type invalidates them (an ice storm that deals fire damage might still provide a penalty on Perception checks due to smoke, but it would not create difficult terrain). Such effects are subject to GM discretion. You can use this ability a number of times per day equal to 3 + your Intelligence modifier.\nElemental Manipulation: At 8th level, you can emit a 30-foot aura that transforms magical energy. Choose an energy type from acid, cold, electricity, and fire, and a second type to transform it into. Any magical source of energy of this type with a caster level equal to or less than your wizard level is altered to the chosen energy type. This includes supernatural effects from creatures with Hit Dice no greater than your caster level. For example, you could transform a white dragon's frigid breath weapon (a supernatural ability), but not a fire elemental's fiery touch (an extraordinary ability). If an effect lies only partially within your aura, only the portions within the aura are transformed. You can use this ability for a number of rounds per day equal to your wizard level. The rounds do not need to be consecutive."
+},
+{
+"name": "Banishment",
+"src": "APG",
+"of": "Abjuration",
+"replaces": [
+"Protective Ward",
+"Energy Absorption"
+],
+"text": "Banishment, a focused school of Abjuration: it replaces Protective Ward and Energy Absorption.\nThe abjurer uses magic against itself, and masters the art of defensive and warding magics.\nResistance: You gain resistance 5 to an energy type of your choice, chosen when you prepare spells. This resistance can be changed each day. At 11th level, this resistance increases to 10. At 20th level, this resistance changes to immunity to the chosen energy type.\nUnstable Bonds: At 1st level, your touch can disrupt the bonds that hold a summoned or called creature on this plane. As a melee touch attack, you can cause a summoned or called creature to become shaken and staggered for a number of rounds equal to 1/2 your wizard level (minimum 1). You can use this ability a number of times per day equal to 3 + your Intelligence modifier.\nAura of Banishment: At 8th level, you can emit a 30-foot aura of banishment for a number of rounds per day equal to your wizard level. Any summoned or called creature in the area must make a Will save each round. Once the creature fails a Will saving throw, it is staggered as long as it remains inside the aura. If it fails a second Will saving throw, it is immediately sent back to its home plane and the spell that summoned it immediately ends. If that spell summoned more than one creature, only the creature that failed its saving throws is affected. These rounds do not need to be consecutive."
+},
+{
+"name": "Controller",
+"src": "APG",
+"of": "Enchantment",
+"replaces": [
+"Enchanting Smile",
+"Aura of Despair"
+],
+"text": "Controller, a focused school of Enchantment: it replaces Enchanting Smile and Aura of Despair.\nThe enchanter uses magic to control and manipulate the minds of his victims.\nDazing Touch: You can cause a living creature to become dazed for 1 round as a melee touch attack. Creatures with more Hit Dice than your wizard level are unaffected. You can use this ability a number of times per day equal to 3 + your Intelligence modifier.\nForce of Will: You can send thoughts and instructions telepathically to any creature within 60 feet that you have charmed or dominated as though you shared a common language. At 11th level, affected creatures can communicate back to you via the telepathic link as well. At 20th level, any creature that succeeds at a saving throw against an enchantment spell you have just cast is still affected for 1 round if the spell has a duration greater than 1 round.\nIrresistible Demand: At 8th level, you can force others to do your bidding. As a standard action, you attempt to dominate a creature as though using the dominate monster spell, except that the creature must have a number of Hit Dice equal to or less than your wizard level. The targeted creature receives a Will saving throw each round to negate the effect. The DC is equal to 10 + 1/2 your wizard level + your Intelligence modifier. You can dominate creatures for a number of rounds per day equal to your wizard level. These rounds do not need to be consecutive. You must concentrate as a standard action to maintain control over a dominated creature."
+},
+{
+"name": "Counterspell",
+"src": "APG",
+"of": "Abjuration",
+"replaces": [
+"Protective Ward",
+"Energy Absorption"
+],
+"text": "Counterspell, a focused school of Abjuration: it replaces Protective Ward and Energy Absorption.\nThe abjurer uses magic against itself, and masters the art of defensive and warding magics.\nResistance: You gain resistance 5 to an energy type of your choice, chosen when you prepare spells. This resistance can be changed each day. At 11th level, this resistance increases to 10. At 20th level, this resistance changes to immunity to the chosen energy type.\nDisruption: At 1st level, you gain the ability to disrupt spellcasting with a touch. As a melee touch attack, you can place a disruptive field around the target. While the field is in place, the target must make a concentration check to cast any spell or to use a spell-like ability in addition to any other required concentration checks. The DC of this check is equal to 15 + twice the spell's level. If the check is failed, the target's spell is wasted. This field lasts for a number of rounds equal to 1/2 your wizard level (minimum 1). You can use this ability a number of times per day equal to 3 + your Intelligence modifier.\nCounterspell Mastery: At 6th level, you gain Improved Counterspell as a bonus feat. You may attempt to counterspell an opponent's spell once per day as an immediate action (instead of a readied action). You must use a spell at least one level higher than the spell being countered to use this ability. You can use this ability once per day at 6th level, plus one additional time per day for every 4 levels beyond 6th."
+},
+{
+"name": "Creation",
+"src": "APG",
+"of": "Conjuration",
+"replaces": [
+"Acid Dart",
+"Dimensional Steps"
+],
+"text": "Creation, a focused school of Conjuration: it replaces Acid Dart and Dimensional Steps.\nThe conjurer focuses on the study of summoning monsters and magic alike to bend to his will.\nSummoner's Charm: Whenever you cast a conjuration (summoning) spell, increase the duration by a number of rounds equal to 1/2 your wizard level (minimum 1). At 20th level, you can change the duration of all summon monster spells to permanent. You can have no more than one summon monster spell made permanent in this way at one time. If you designate another summon monster spell as permanent, the previous spell immediately ends.\nCreate Gear: At 1st level, you can create any object that weighs no more than 1 pound per wizard level you possess. Creating an object in this way is a standard action. The item remains for 1 minute before fading away, although it disappears after one round if it leaves your possession. Creating an item to an exact specification might require a Craft skill check, subject to GM discretion. The object must be made of simple materials, such as wood, stone, glass, or metal, and cannot contain any moving parts. You could use this ability to create a dagger, but not a vial of alchemist's fire. You can use this ability a number of times per day equal to 3 + your Intelligence modifier.\nCreator's Will: At 8th level, you can cast minor creation as a spell-like ability. You can have no more than one minor creation active at a time. If you cast the spell again, the previous casting immediately ends. At 12th level, this ability improves to major creation. You can use this ability a number of times per day equal to 1/2 your wizard level."
+},
+{
+"name": "Enhancement",
+"src": "APG",
+"of": "Transmutation",
+"replaces": [
+"Telekinetic Fist",
+"Change Shape"
+],
+"text": "Enhancement, a focused school of Transmutation: it replaces Telekinetic Fist and Change Shape.\nTransmuters use magic to change the world around them.\nPhysical Enhancement: You gain a +1 enhancement bonus to one physical ability score (Strength, Dexterity, or Constitution). This bonus increases by +1 for every five wizard levels you possess to a maximum of +5 at 20th level. You can change this bonus to a new ability score when you prepare spells. At 20th level, this bonus applies to two physical ability scores of your choice.\nAugment: As a standard action, you can touch a creature and grant it either a +2 enhancement bonus to a single ability score of your choice or a +1 bonus to natural armor that stacks with any natural armor the creature might possess. At 10th level, the enhancement bonus to one ability score increases to +4. The natural armor bonus increases by +1 for every five wizard levels you possess, to a maximum of +5 at 20th level. This augmentation lasts a number of rounds equal to 1/2 your wizard level (minimum 1 round). You can use this ability a number of times per day equal to 3 + your Intelligence modifier.\nPerfection of Self: At 8th level, as a swift action you can grant yourself an enhancement bonus to a single ability score equal to 1/2 your wizard level (maximum +10) for one round. You may use this ability for a number of times per day equal to your wizard level."
+},
+{
+"name": "Foresight",
+"src": "APG",
+"of": "Divination",
+"replaces": [
+"Diviner's Fortune",
+"Scrying Adept"
+],
+"text": "Foresight, a focused school of Divination: it replaces Diviner's Fortune and Scrying Adept.\nDiviners are masters of remote viewing, prophecies, and using magic to explore the world.\nForewarned: You can always act in the surprise round even if you fail to make a Perception roll to notice a foe, but you are still considered flat-footed until you take an action. In addition, you receive a bonus on initiative checks equal to 1/2 your wizard level (minimum +1). At 20th level, anytime you roll initiative, assume the roll resulted in a natural 20.\nPrescience: At the beginning of your turn, you may, as a free action, roll a single d20. At any point before your next turn, you may use the result of this roll as the result of any d20 roll you are required to make. If you do not use the d20 result before your next turn, it is lost. You can use this ability a number of times per day equal to 3 + your Intelligence modifier.\nForetell: At 8th level, you can utter a prediction of the immediate future. While your foretelling is in effect, you emit a 30-foot aura of fortune that aids your allies or hinders your enemies, as chosen by you at the time of prediction. If you choose to aid, you and your allies gain a +2 luck bonus on ability checks, attack rolls, caster level checks, saving throws, and skill checks. If you choose to hinder, your enemies take a –2 penalty on those rolls instead. You can use this ability for a number of rounds per day equal to your wizard level. These rounds do not need to be consecutive."
+},
+{
+"name": "Generation",
+"src": "APG",
+"of": "Evocation",
+"replaces": [
+"Intense Spells",
+"Force Missile"
+],
+"text": "Generation, a focused school of Evocation: it replaces Intense Spells and Force Missile.\nEvokers revel in the raw power of magic, and can use it to create and destroy with shocking ease.\nElemental Wall: At 8th level, you can create a wall of energy that lasts for a number of rounds per day equal to your wizard level. These rounds do not need to be consecutive. This wall deals acid, cold, electricity, or fire damage, determined when you create it. The elemental wall otherwise functions like wall of fire.\nLingering Evocations: Any evocation spell you cast with a duration greater than instantaneous lasts an additional number of rounds equal to 1/2 your wizard level (minimum +1). At 20th level, any dispel checks made against your evocation spells must be rolled twice, and your opponent must use the less favorable result.\nWind Servant: As a standard action, you can generate a blast of air that hurls an unattended object (or objects) or an object in your possession up to 30 feet in a straight line. If you have a free hand, you can catch an object hurled toward yourself. You can move objects weighing up to 1 pound per wizard level. Objects are not thrown with enough force to cause damage, although fragile objects like alchemical weapons shatter on contact with a creature or hard surface. To hit a creature with an object, you must succeed at a ranged touch attack. You can use this ability a number of times per day equal to 3 + your Intelligence modifier."
+},
+{
+"name": "Life",
+"src": "APG",
+"of": "Necromancy",
+"replaces": [
+"Power over Undead",
+"Grave Touch"
+],
+"text": "Life, a focused school of Necromancy: it replaces Power over Undead and Grave Touch.\nThe dread and feared necromancer commands undead and uses the foul power of unlife against his enemies.\nLife Sight: At 8th level, you gain blindsight to a range of 10 feet for a number of rounds per day equal to your wizard level. This ability only allows you to detect living creatures and undead creatures. This sight also tells you whether a creature is living or undead. Constructs and other creatures that are neither living nor undead cannot be seen with this ability. The range of this ability increases by 10 feet at 12th level, and by an additional 10 feet for every four levels beyond 12th. These rounds do not need to be consecutive.\nHealing Grace: Whenever you cast a spell that has targets, affects creatures in an area, or requires an attack roll, you may heal creatures affected by the spell a total of 1 point of damage per level of the spell. This healing may be spread out between the targets of the spell in any way you choose. If you assign any of the healing to an undead creature, it instead takes 1 point of damage for each point assigned. At 11th level, the amount of damage cured increases to 2 points of damage per level of the spell. This healing occurs when the spell is cast and has no effect on creatures that enter its area after the spell is in place. At 20th level, the amount of damage cured increases to 3 points of damage per level of the spell.\nShare Essence: As a standard action, you can share your vital energy with a living creature that you touch. You take 1d6 points of nonlethal damage + 1 for every two wizard levels you possess. You cannot take an amount of nonlethal damage equal to or greater than your current hit point total; any excess is prevented. The recipient gains a number of temporary hit points equal to the amount of damage you received (prevented damage is not counted). These temporary hit points disappear 1 hour later. You may not use this ability to grant yourself temporary hit points. You can use this ability a number of times per day equal to 3 + your Intelligence modifier. This ability has no effect if you are immune to nonlethal damage."
+},
+{
+"name": "Manipulator",
+"src": "APG",
+"of": "Enchantment",
+"replaces": [
+"Dazing Touch",
+"Aura of Despair"
+],
+"text": "Manipulator, a focused school of Enchantment: it replaces Dazing Touch and Aura of Despair.\nThe enchanter uses magic to control and manipulate the minds of his victims.\nEnchanting Smile: You gain a +2 enhancement bonus on Bluff, Diplomacy, and Intimidate skill checks. This bonus increases by +1 for every five wizard levels you possess, up to a maximum of +6 at 20th level. At 20th level, whenever you succeed at a saving throw against a spell of the enchantment school, that spell is reflected back at its caster, as per spell turning.\nBeguiling Touch: You can charm a living creature by touching it. Creatures with more Hit Dice than your wizard level are unaffected, as are creatures in combat and those with an attitude of hostile toward you. Creatures receive a Will saving throw to negate the effect. The DC of this save is equal to 10 + 1/2 your wizard level + your Intelligence modifier. Creatures that fail their save are affected by charm monster for a number of rounds equal to 1/2 your wizard level (minimum 1). This is a mind-affecting effect. You can use this ability a number of times per day equal to 3 + your Intelligence modifier.\nShape Emotions: At 8th level, you can emit a 30-foot aura to either ward off or welcome emotional influence for a number of rounds per day equal to your wizard level. If you choose to ward, you and your allies within this aura receive a +4 morale bonus on saves against mind-affecting spells and effects, and any fear effects targeting you or your allies are reduced by one step (shaken has no effect, frightened becomes shaken, and panicked becomes frightened). If you chose to enhance emotional influence, enemies within the aura receive a –2 penalty on saves against mind-affecting spells and effects. These rounds do not need to be consecutive."
+},
+{
+"name": "Phantasm",
+"src": "APG",
+"of": "Illusion",
+"replaces": [
+"Blinding Ray",
+"Invisibility Field"
+],
+"text": "Phantasm, a focused school of Illusion: it replaces Blinding Ray and Invisibility Field.\nIllusionists use magic to weave confounding images, figments, and phantoms to baffle and vex their foes.\nExtended Illusions: Any illusion spell you cast with a duration of “concentration” lasts a number of additional rounds equal to 1/2 your wizard level after you stop maintaining concentration (minimum +1 round). At 20th level, you can make one illusion spell with a duration of “concentration” become permanent. You can have no more than one illusion made permanent in this way at one time. If you designate another illusion as permanent, the previous permanent illusion ends.\nTerror: As a standard action, you can make a melee touch attack that causes a creature to be assailed by nightmares only it can see. The creature provokes an attack of opportunity from you or an ally of your choice. Creatures with more Hit Dice than your wizard level are unaffected. This is a mind-affecting fear effect. You can use this ability a number of times per day equal to 3 + your Intelligence modifier.\nBedeviling Aura: At 8th level, you can emit a 30-foot aura that bedevils your enemies with phantasmal assailants. Enemies within this aura move at half speed, are unable to take attacks of opportunity, and are considered to be flanked. This is a mind-affecting effect. You can use this ability for a number of rounds per day equal to your wizard level. These rounds do not need to be consecutive."
+},
+{
+"name": "Scryer",
+"src": "APG",
+"of": "Divination",
+"replaces": [
+"Diviner's Fortune"
+],
+"text": "Scryer, a focused school of Divination: it replaces Diviner's Fortune.\nDiviners are masters of remote viewing, prophecies, and using magic to explore the world.\nForewarned: You can always act in the surprise round even if you fail to make a Perception roll to notice a foe, but you are still considered flat-footed until you take an action. In addition, you receive a bonus on initiative checks equal to 1/2 your wizard level (minimum +1). At 20th level, anytime you roll initiative, assume the roll resulted in a natural 20.\nScrying Adept: At 8th level, you are always aware when you are being observed via magic, as if you had a permanent detect scrying. In addition, whenever you scry on a subject, treat the subject as one step more familiar to you. Very familiar subjects get a –10 penalty on their save to avoid your scrying attempts.\nSend Senses: As a standard action, you place a scrying sensor at a point within medium range (100 feet + 10 feet/wizard level) that you can see and have line of effect to. You can see or hear (not both) through this sensor for number of rounds equal to 1/2 your wizard level (minimum 1). The sensor otherwise functions as a clairaudience/clairovoyance spell with a caster level equal to your wizard level. You can use this ability a number of times per day equal to 3 + your Intelligence modifier."
+},
+{
+"name": "Shadow",
+"src": "APG",
+"of": "Illusion",
+"replaces": [
+"Blinding Ray",
+"Invisibility Field"
+],
+"text": "Shadow, a focused school of Illusion: it replaces Blinding Ray and Invisibility Field.\nIllusionists use magic to weave confounding images, figments, and phantoms to baffle and vex their foes.\nExtended Illusions: Any illusion spell you cast with a duration of “concentration” lasts a number of additional rounds equal to 1/2 your wizard level after you stop maintaining concentration (minimum +1 round). At 20th level, you can make one illusion spell with a duration of “concentration” become permanent. You can have no more than one illusion made permanent in this way at one time. If you designate another illusion as permanent, the previous permanent illusion ends.\nBinding Darkness: As a standard action, you cast a weave of shadows at any foe within 30 feet as a ranged touch attack. The shadows entangle your foe for 1 round plus 1 additional round for every five wizard levels you possess. In conditions of bright light, this duration is halved (minimum 1 round). A creature entangled by your shadows has concealment from those without darkvision or the ability to see in darkness, and other creatures likewise have concealment relative to it. You can use this ability a number of times per day equal to 3 + your Intelligence modifier.\nShadow Step: At 8th level, you can use this ability to walk through the Shadow Plane and reappear as a standard action. You can travel up to 30 feet per wizard level per day in this fashion, either in a single round or broken up across multiple shadow steps. This movement must be used in 5-foot increments and does not provoke an attack of opportunity. Travel through the Shadow Plane is imprecise; when you arrive, you re-enter 1 square off target, as per the rules for thrown splash weapons. If this would place you in an occupied square, you instead arrive in the nearest safe location. When you arrive, you are cloaked in shadow and gain concealment as the blur spell for 1 round. You may bring other willing creatures with you, but you must expend an equal amount of distance for each additional creature brought with you. They likewise re-enter off target (roll location for each creature) and are cloaked in shadow for 1 round."
+},
+{
+"name": "Shapechange",
+"src": "APG",
+"of": "Transmutation",
+"replaces": [
+"Telekinetic Fist"
+],
+"text": "Shapechange, a focused school of Transmutation: it replaces Telekinetic Fist.\nTransmuters use magic to change the world around them.\nPhysical Enhancement: You gain a +1 enhancement bonus to one physical ability score (Strength, Dexterity, or Constitution). This bonus increases by +1 for every five wizard levels you possess to a maximum of +5 at 20th level. You can change this bonus to a new ability score when you prepare spells. At 20th level, this bonus applies to two physical ability scores of your choice.\nChange Shape: At 8th level, you can change your shape for a number of rounds per day equal to your wizard level. These rounds do not need to be consecutive. This ability otherwise functions like beast shape II or elemental body I. At 12th level, this ability functions like beast shape III or elemental body II.\nBattleshaping: As a swift action, you grow a single natural weapon. The natural weapon lasts for 1 round and has a +1 enhancement bonus on attack and damage rolls for every four wizard levels you possess. You can grow a claw, a bite, or a gore attack. These attacks deal the normal damage for a creature of your size. At 11th level, you can shape two natural weapons. You may not grow additional limbs or a tail with this ability. You can use this ability a number of times per day equal to 3 + your Intelligence modifier."
+},
+{
+"name": "Teleportation",
+"src": "APG",
+"of": "Conjuration",
+"replaces": [
+"Acid Dart"
+],
+"text": "Teleportation, a focused school of Conjuration: it replaces Acid Dart.\nThe conjurer focuses on the study of summoning monsters and magic alike to bend to his will.\nSummoner's Charm: Whenever you cast a conjuration (summoning) spell, increase the duration by a number of rounds equal to 1/2 your wizard level (minimum 1). At 20th level, you can change the duration of all summon monster spells to permanent. You can have no more than one summon monster spell made permanent in this way at one time. If you designate another summon monster spell as permanent, the previous spell immediately ends.\nDimensional Steps: At 8th level, you can use this ability to teleport up to 30 feet per wizard level per day as a standard action. This teleportation must be used in 5-foot increments and such movement does not provoke an attack of opportunity. You can bring other willing creatures with you, but you must expend an equal amount of distance for each additional creature brought with you.\nShift: At 1st level, you can teleport to a nearby space as a swift action as if using dimension door. This movement does not provoke an attack of opportunity. You must be able to see the space that you are moving into. You cannot take other creatures with you when you use this ability (except for familiars). You can move 5 feet for every two wizard levels you possess (minimum 5 feet). You can use this ability a number of times per day equal to 3 + your Intelligence modifier."
+},
+{
+"name": "Undead",
+"src": "APG",
+"of": "Necromancy",
+"replaces": [
+"Grave Touch"
+],
+"text": "Undead, a focused school of Necromancy: it replaces Grave Touch.\nThe dread and feared necromancer commands undead and uses the foul power of unlife against his enemies.\nPower over Undead: You receive Command Undead or Turn Undead as a bonus feat. You can channel energy a number of times per day equal to 3 + your Intelligence modifier, but only to use the selected feat. You can take other feats to add to this ability, such as Extra Channel and Improved Channel, but not feats that alter this ability, such as Elemental Channel and Alignment Channel. The DC to save against these feats is equal to 10 + 1/2 your wizard level + your Charisma modifier. At 20th level, undead cannot add their channel resistance to the save against this ability.\nLife Sight: At 8th level, you gain blindsight to a range of 10 feet for a number of rounds per day equal to your wizard level. This ability only allows you to detect living creatures and undead creatures. This sight also tells you whether a creature is living or undead. Constructs and other creatures that are neither living nor undead cannot be seen with this ability. The range of this ability increases by 10 feet at 12th level, and by an additional 10 feet for every four levels beyond 12th. These rounds do not need to be consecutive.\nBolster: As a standard action, you can touch an undead creature and infuse it with negative energy. It gains a +1 profane bonus on all attack rolls and saving throws, as well as 1 temporary hit point per Hit Die and a +2 bonus to its turn resistance. The bonus on attack rolls and saving throws increases by +1 for every 5 wizard levels you possess. These bonuses last for a number of rounds equal to 1/2 your wizard level (minimum 1 round). The bonuses and temporary hit points are immediately dispelled if the creature is within the area of a consecrate spell. You can use this ability a number of times per day equal to 3 + your Intelligence modifier."
 }
 ],
 "opposition": [
@@ -2526,6 +3496,281 @@ window.PF.DATA.CHOICES = {
 "text": "2nd—shield of faith, 4th—owl's wisdom, 6th—magic vestment, 8th—globe of invulnerability (lesser), 10th—dream, 12th—globe of invulnerability (greater), 14th—spell turning, 16th—protection from spells, 18th—mage's disjunction."
 }
 ],
+"evolution": [
+{
+"name": "Bite",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon's maw is full of razor-sharp teeth, giving it a bite attack. This attack is a primary attack. The bite deals 1d6 points of damage (1d8 if Large, 2d6 if Huge). If the eidolon already has a bite attack, this evolution allows it to deal 1-1/2 times its Strength modifier on damage rolls made with its bite."
+},
+{
+"name": "Claws",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon has a pair of vicious claws at the end of its limbs, giving it two claw attacks. These attacks are primary attacks. The claws deal 1d4 points of damage (1d6 if Large, 1d8 if Huge). The eidolon must have the limbs evolution to take this evolution. This evolution can only be applied to the limbs (legs) evolution once This evolution can be selected more than once, but the eidolon must possess an equal number of the limbs evolution."
+},
+{
+"name": "Climb",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon becomes a skilled climber, gaining a climb speed equal to its base speed. This evolution can be selected more than once. Each additional time it is selected, increase the eidolon's climb speed by 20 feet."
+},
+{
+"name": "Gills",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon has gills and can breathe underwater indefinitely."
+},
+{
+"name": "Improved Damage",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "One of the eidolon's natural attacks is particularly deadly. Select one natural attack form and increase the damage die type by one step. This evolution can be selected more than once. Its effects do not stack. Each time an eidolon selects this evolution, it applies to a different natural attack."
+},
+{
+"name": "Improved Natural Armor",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon's hide grows thick fur, rigid scales, or bony plates, giving it a +2 bonus to its natural armor. This evolution can be taken once for every five levels the summoner possesses."
+},
+{
+"name": "Magic Attacks",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon is infused with magic, allowing it to treat all of its natural attacks as if they were magic for the purpose of overcoming damage reduction. If the summoner is 10th level or higher, all of the eidolon's weapons are treated as the alignment of the eidolon for the purpose of overcoming damage reduction."
+},
+{
+"name": "Mount",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon is properly skilled and formed to serve as a combat-trained mount. The eidolon must be at least one size category larger than its rider. This evolution is only available to eidolons of the quadruped and serpentine base forms."
+},
+{
+"name": "Pincers",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon grows a large pincers at the end of one pair of its limbs, giving it two pincer attacks. These attacks are secondary attacks. The pincers deal 1d6 points of damage (1d8 if Large, 2d6 if Huge). Eidolons with the grab evolution linked to pincers gain a +2 bonus on CMB checks made to grapple. The eidolon must have the limbs (arms) evolution to take this evolution. Alternatively, the eidolon can replace the claws from its base form with pincers (this still costs 1 evolution point). This evolution can be selected more than once, but the eidolon must possess an equal number of the limbs evolution."
+},
+{
+"name": "Pounce",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon gains quick reflexes, allowing it to make a full attack after a charge. This evolution is only available to eidolons of the quadruped base form."
+},
+{
+"name": "Pull",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon gains the ability to pull creatures closer with a successful attack. Select one type of natural attack. Whenever the eidolon makes a successful attack of the selected type, it can attempt a free combat maneuver check. If successful, the target of the attack is pulled 5 feet closer to the eidolon. This ability only works on creatures of a size equal to or smaller than the eidolon. Creatures pulled in this way do not provoke attacks of opportunity. The eidolon must have a reach of 10 feet or more to select this evolution. This evolution can be selected more than once. Its effects do not stack. Each time an eidolon selects this evolution, it applies to a different natural attack."
+},
+{
+"name": "Push",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon gains the ability to push creatures away with a successful attack. Select one type of natural attack. Whenever the eidolon makes a successful attack of the selected type, it can attempt a free combat maneuver check. If successful, the target of the attack is pushed 5 feet directly away from the eidolon. This ability only works on creatures of a size equal to or smaller than the eidolon. Creatures pushed in this way do not provoke attacks of opportunity. This evolution can be selected more than once. Its effects do not stack. Each time an eidolon selects this evolution, it applies to a different natural attack."
+},
+{
+"name": "Reach",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "One of an eidolon's attacks is capable of striking at foes at a distance. Pick one attack. The eidolon's reach with that attack increases by 5 feet."
+},
+{
+"name": "Resistance",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon's form takes on a resiliency to one particular energy type, which is usually reflected in its physical body (ashen hide for fire, icy breath for cold, and so on). Pick one energy type (acid, cold, electricity, fire, or sonic). The eidolon gains resist 5 against that energy type. This resistance increases by 5 for every 5 levels the summoner possesses, to a maximum of 15 at 10th level. This evolution can be selected more than once. Its effects do not stack. Each time an eidolon selects this evolution, it applies to a different energy type."
+},
+{
+"name": "Scent",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon's sense of smell becomes quite acute. The eidolon gains the scent special quality, allowing it to detect opponents within 30 feet by sense of smell. If the opponent is upwind, the range increases to 60 feet; if downwind, it drops to 15 feet. Strong scents can be detected at twice the normal range. Scent does not allow the eidolon to precisely locate the creature, only to detect its presence. It can detect the direction with a move action. The eidolon can pinpoint the creature's location if it is within 5 feet. The eidolon can use scent to track creatures."
+},
+{
+"name": "Skilled",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon becomes especially adept at a specific skill, gaining a +8 racial bonus on that skill. This evolution can be selected more than once. Its effects do not stack. Each time an eidolon selects this evolution, it applies to a different skill."
+},
+{
+"name": "Slam",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon can deliver a devastating slam attack. This attack is a primary attack. The slam deals 1d8 points of damage (2d6 if Large, 2d8 if Huge). The eidolon must have the limbs (arms) evolution to take this evolution. Alternatively, the eidolon can replace the claws from its base form with this slam attack (this still costs 1 evolution point). This evolution can be selected more than once, but the eidolon must possess an equal number of the limbs evolution."
+},
+{
+"name": "Sting",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon possesses a long, barbed stinger at the end of its tail, granting it a sting attack. This attack is a primary attack. The sting deals 1d4 points of damage (1d6 if Large, 1d8 if Huge). The eidolon must possess the tail evolution to take this evolution. This evolution can be selected more than once, but the eidolon must possess an equal number of the tail evolution."
+},
+{
+"name": "Swim",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon gains webbed hands, feet, or powerful flippers, giving it a swim speed equal to its base speed. This evolution does not give the eidolon the ability to breathe underwater. This evolution can be selected more than once. Each additional time it is selected, increase the eidolon's swim speed by 20 feet."
+},
+{
+"name": "Tail",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon grows a long, powerful tail. This grants it a +2 racial bonus on Acrobatics checks made to balance on a surface. This evolution can be selected more than once."
+},
+{
+"name": "Tail Slap",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon can use its tail to bash nearby foes, granting it a tail slap attack. This attack is a secondary attack. The tail slap deals 1d6 points of damage (1d8 if Large, 2d6 if Huge). The eidolon must possess the tail evolution to take this evolution. This evolution can be selected more than once, but the eidolon must possess an equal number of the tail evolution."
+},
+{
+"name": "Tentacle",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon possesses a long, sinuous tentacle, granting it a tentacle attack. This attack is a secondary attack. The tentacle attack deals 1d4 points of damage (1d6 if Large, 1d8 if Huge). This evolution can be selected more than once."
+},
+{
+"name": "Wing Buffet",
+"src": "APG",
+"cost": 1,
+"lvl": 1,
+"text": "An eidolon learns to use its wings to batter foes, granting it two wing buffet attacks. These attacks are secondary attacks. The wing buffets deal 1d4 points of damage (1d6 if Large, 1d8 if Huge). The eidolon must possess the flight evolution, with wings, to select this evolution."
+},
+{
+"name": "Ability Increase",
+"src": "APG",
+"cost": 2,
+"lvl": 1,
+"text": "An eidolon grows larger muscles, gains faster reflexes, achieves greater intelligence, or acquires another increase to one of its abilities. Increase one of the eidolon's ability scores by +2. This evolution can be selected more than once. It can only be applied once to an individual ability score, plus 1 additional time for every 6 levels the summoner possesses."
+},
+{
+"name": "Constrict",
+"src": "APG",
+"cost": 2,
+"lvl": 1,
+"text": "An eidolon gains powerful muscles that allow it to crush those it grapples. Whenever the eidolon successfully grapples a foe using the grab evolution, it deals additional damage equal to the amount of damage dealt by the attack used by the grab evolution. This evolution is only available to eidolons of the serpentine base form."
+},
+{
+"name": "Energy Attacks",
+"src": "APG",
+"cost": 2,
+"lvl": 5,
+"text": "An eidolon's attacks become charged with energy. Pick one energy type: acid, cold, electricity, or fire. All of the eidolon's natural attacks deal 1d6 points of energy damage of the chosen type on a successful hit. The summoner must be at least 5th level before selecting this evolution."
+},
+{
+"name": "Flight",
+"src": "APG",
+"cost": 2,
+"lvl": 5,
+"text": "An eidolon grows large wings, like those of a bat, bird, insect, or dragon, gaining the ability to fly. The eidolon gains a fly speed equal to its base speed. The eidolon's maneuverability depends on it size. Medium or smaller eidolons have good maneuverability. Large eidolons have average maneuverability, while Huge eidolons have poor maneuverability. For 2 additional evolution points, the eidolon flies by means of magic. It loses its wings, but its maneuverability increases to perfect. Flying via magic means makes this a supernatural ability. The eidolon's fly speed can be increased by spending additional evolution points, gaining a 20-foot increase to fly speed for each additional point spent. The summoner must be at least 5th level before selecting this evolution."
+},
+{
+"name": "Gore",
+"src": "APG",
+"cost": 2,
+"lvl": 1,
+"text": "An eidolon grows a number of horns on its head, giving it a gore attack. This attack is a primary attack. The gore deals 1d6 points of damage (1d8 if Large, 2d6 if Huge)."
+},
+{
+"name": "Grab",
+"src": "APG",
+"cost": 2,
+"lvl": 1,
+"text": "An eidolon becomes adept at grappling foes, gaining the grab ability. Pick bite, claw, pincers, slam, tail slap, or tentacle attacks. Whenever the eidolon makes a successful attack of the selected type, it can attempt a free combat maneuver check. If successful, the eidolon grapples the target. This ability only works on creatures of a size one category smaller than the eidolon or smaller. Eidolons with this evolution receive a +4 bonus on CMB checks made to grapple."
+},
+{
+"name": "Immunity",
+"src": "APG",
+"cost": 2,
+"lvl": 7,
+"text": "An eidolon's body becomes extremely resilient to one energy type, gaining immunity to that type. Pick one energy type: acid, cold, electricity, fire, or sonic. The eidolon gains immunity to that energy type. This evolution can be selected more than once. Its effects do not stack. Each time it applies to a different energy type. The summoner must be at least 7th level before selecting this evolution."
+},
+{
+"name": "Limbs",
+"src": "APG",
+"cost": 2,
+"lvl": 1,
+"text": "An eidolon grows an additional pair of limbs. These limbs can take one of two forms. They can be made into legs, complete with feet. Each pair of legs increases the eidolon's base speed by 10 feet. Alternatively, they can be made into arms, complete with hands. The eidolon does not gain any additional natural attacks for an additional pair of arms, but it can take other evolutions that add additional attacks (such as claws or a slam). Arms that have hands can be used to wield weapons, if the eidolon is proficient. This evolution can be selected more than once."
+},
+{
+"name": "Poison",
+"src": "APG",
+"cost": 2,
+"lvl": 7,
+"text": "An eidolon secretes toxic venom, gaining a poison attack. Pick one bite or sting attack. Whenever the selected attack hits, the target is poisoned. Eidolon poison —type poison (injury); save Fort negates; frequency 1/round for 4 rounds; effect 1d4 Str damage; cure 1 save. The save DC is equal to 10 + 1/2 the eidolon's HD + the eidolon's Constitution modifier. For 2 additional evolution points, this poison deals Constitution damage instead. This poison can be used no more than once per round. The summoner must be at least 7th level before selecting this evolution."
+},
+{
+"name": "Rake",
+"src": "APG",
+"cost": 2,
+"lvl": 4,
+"text": "An eidolon grows dangerous claws on its feet, allowing it to make 2 rake attacks on foes it is grappling. These attacks are primary attacks. The eidolon receives these additional attacks each time it succeeds on a grapple check against the target. These rake attacks deal 1d4 points of damage (1d6 if Large, 1d8 if Huge). This evolution is only available to eidolons of the quadruped base form. This evolution counts as one natural attack toward the eidolon's maximum. The summoner must be at least 4th level before selecting this evolution."
+},
+{
+"name": "Rend",
+"src": "APG",
+"cost": 2,
+"lvl": 6,
+"text": "An eidolon learns to rip and tear the flesh of those it attacks with its claws, gaining the rend ability. Whenever the eidolon makes two successful claw attacks against the same target in 1 round, its claws latch onto the flesh and deal extra damage. This damage is equal to the damage dealt by one claw attack plus 1-1/2 times the eidolon's Strength modifier. The eidolon must possess the claws evolution to select this evolution. The summoner must be at least 6th level before selecting this evolution."
+},
+{
+"name": "Trample",
+"src": "APG",
+"cost": 2,
+"lvl": 1,
+"text": "An eidolon gains the ability to crush its foes underfoot, gaining the trample ability. As a full-round action, the eidolon can overrun any creature that is at least one size smaller than itself. This works like the overrun combat maneuver, but the eidolon does not need to make a check, it merely has to move over opponents in its path. The creatures take 1d6 points of damage (1d8 if Large, 2d6 if Huge), plus 1-1/2 times the eidolon's Strength modifier. Targets of the trample can make attacks of opportunity at a –4 penalty. If a target forgoes the attack of opportunity, it can make a Reflex save for half damage. The DC of this save is 10 + 1/2 the eidolon's HD + the eidolon's Strength modifier. A trampling eidolon can only deal trampling damage to a creature once per round. This evolution is only available to eidolons of the biped or quadruped base forms."
+},
+{
+"name": "Tremorsense",
+"src": "APG",
+"cost": 2,
+"lvl": 7,
+"text": "An eidolon becomes attuned to vibrations in the ground, gaining tremorsense out to a range of 30 feet. This works like the blindsense evolution, but only if both the eidolon and the creature to be pinpointed are in contact with the ground. The summoner must be at least 7th level before selecting this evolution."
+},
+{
+"name": "Trip",
+"src": "APG",
+"cost": 2,
+"lvl": 1,
+"text": "An eidolon becomes adept at knocking foes to the ground with its bite, granting it a trip attack. Whenever the eidolon makes a successful bite attack of the selected type, it can attempt a free combat maneuver check. If successful, the target is knocked prone. If the check fails, the eidolon is not tripped in return. This ability only works on creatures of a size equal to or smaller than the eidolon. The eidolon must possess the bite evolution to select this evolution."
+},
+{
+"name": "Weapon Training",
+"src": "APG",
+"cost": 2,
+"lvl": 1,
+"text": "An eidolon learns to use a weapon, gaining Simple Weapon Proficiency as a bonus feat. If 2 additional evolution points are spent, it gains proficiency with all martial weapons as well."
+},
+{
+"name": "Web",
+"src": "APG",
+"cost": 3,
+"lvl": 7,
+"text": "An eidolon gains a pair of spinnerets, giving it the ability to spin webs. The eidolon can use these webs to support itself plus up to one creature of the same size. It can throw webbing as a ranged touch attack up to 8 times per day, entangling a creature up to one size larger than the eidolon. The webbing has a range of 50 feet and a 10-foot range increment. Creatures entangled by the web can escape with an Escape Artist check or a Strength check (at a –4 penalty). The DC of these checks is equal to 10 + 1/2 the eidolon's HD + the eidolon's Con modifier. The webs have a Hardness of 0 and a number of hits points equal to the eidolon's total Hit Dice. The eidolon can climb its own webs at its climb speed and can pinpoint any creature touching its webs. The eidolon must possess the climb evolution to take this evolution. The summoner must be at least 7th level before selecting this evolution."
+}
+],
 "arcaneBond": [
 {
 "name": "Familiar",
@@ -2578,6 +3823,126 @@ window.PF.DATA.CHOICES = {
 "name": "Weather",
 "src": "CRB",
 "text": "With power over storm and sky, you can call down the wrath of the gods upon the world below.\nStorm Burst: As a standard action, you can create a storm burst targeting any foe within 30 feet as a ranged touch attack. The storm burst deals 1d6 points of nonlethal damage + 1 point for every two cleric levels you possess. In addition, the target is buffeted by winds and rain, causing it to take a –2 penalty on attack rolls for 1 round. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nLightning Lord: At 8th level, you can call down a number of bolts of lightning per day equal to your cleric level. You can call down as many bolts as you want with a single standard action, but no creature can be the target of more than one bolt and no two targets can be more than 30 feet apart. This ability otherwise functions as call lightning.\nDomain spells: 1st—obscuring mist, 2nd—fog cloud, 3rd—call lightning, 4th—sleet storm."
+},
+{
+"name": "Ash",
+"src": "APG",
+"sub": "Ash",
+"of": "Fire",
+"replaces": "Fire Resistance",
+"power": "Wall of Ashes",
+"text": "Ash subdomain of Fire. Wall of Ashes replaces Fire Resistance.\nYou can call forth fire, command creatures of the inferno, and your flesh does not burn.\nFire Bolt: As a standard action, you can unleash a scorching bolt of divine fire from your outstretched hand. You can target any single foe within 30 feet as a ranged touch attack with this bolt of fire. If you hit the foe, the fire bolt deals 1d6 points of fire damage + 1 point for every two cleric levels you possess. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nWall of Ashes: At 8th level, you can create a wall of swirling ashes anywhere within 100 feet. This wall is up to 20 feet high and up to 10 feet long per cleric level you possess. The wall of ash blocks line of sight, and any creature passing through it must make a Fortitude save or be blinded for 1d4 rounds. The wall of ash reveals invisible creatures that are inside it or adjacent to it, although they become invisible again if they move away from the wall. You can use this ability for a number of minutes per day equal to your cleric level, but these minutes do not need to be consecutive.\nDomain spells: 1st—burning hands, 2nd—produce flame, 3rd—fireball, 4th—wall of fire."
+},
+{
+"name": "Caves",
+"src": "APG",
+"sub": "Caves",
+"of": "Earth",
+"replaces": "Acid Resistance",
+"power": "Tunnel Runner",
+"text": "Caves subdomain of Earth. Tunnel Runner replaces Acid Resistance.\nYou have mastery over earth, metal, and stone, can fire darts of acid, and command earth creatures.\nAcid Dart: As a standard action, you can unleash an acid dart targeting any foe within 30 feet as a ranged touch attack. This acid dart deals 1d6 points of acid damage + 1 point for every two cleric levels you possess. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nTunnel Runner: At 8th level, you can move through tunnels and caves with ease. Activating this ability is a standard action. You can move across any stone surface as if under the effects of spider climb. You can also see very well in darkness, gaining darkvision out to a range of 60 feet. If you already possess darkvision, extend the range by 60 feet. While underground, you also gain an insight bonus equal to your cleric level on Stealth skill checks and an insight bonus equal to your Wisdom modifier on initiative checks. You can use this ability for 1 minute per day per cleric level you possess. These minutes do not need to be consecutive, but they must be spent in 1-minute increments.\nDomain spells: 1st—magic stone, 2nd—create pit, 3rd—spiked pit, 4th—spike stones."
+},
+{
+"name": "Cloud",
+"src": "APG",
+"sub": "Cloud",
+"of": "Air",
+"replaces": "Electricity Resistance",
+"power": "Thundercloud",
+"text": "Cloud subdomain of Air. Thundercloud replaces Electricity Resistance.\nYou can manipulate lightning, mist, and wind, traffic with air creatures, and are resistant to electricity damage.\nLightning Arc: As a standard action, you can unleash an arc of electricity targeting any foe within 30 feet as a ranged touch attack. This arc of electricity deals 1d6 points of electricity damage + 1 point for every two cleric levels you possess. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nThundercloud: At 8th level, you can, as a standard action, summon a storm cloud. This power functions as fog cloud except that creatures inside the cloud are deafened and take 2d6 points of electricity damage each round from the flashes of thunder and lightning. Once created, you can concentrate on the cloud to move it up to 30 feet each round. You can use this ability for a number of rounds per day equal to your cleric level. These rounds do not need to be consecutive.\nDomain spells: 1st—obscuring mist, 2nd—wind wall, 3rd—gaseous form, 4th—solid fog."
+},
+{
+"name": "Decay",
+"src": "APG",
+"sub": "Decay",
+"of": "Plant",
+"replaces": "Bramble Armor",
+"power": "Aura of Decay",
+"text": "Decay subdomain of Plant. Aura of Decay replaces Bramble Armor.\nYou find solace in the green, can grow defensive thorns, and can communicate with plants.\nWooden Fist: As a free action, your hands can become as hard as wood, covered in tiny thorns. While you have wooden fists, your unarmed strikes do not provoke attacks of opportunity, deal lethal damage, and gain a bonus on damage rolls equal to 1/2 your cleric level (minimum +1). You can use this ability for a number of rounds per day equal to 3 + your Wisdom modifier. These rounds do not need to be consecutive.\nAura of Decay: At 8th level, you can emit a 30-foot aura of decay as a standard action. Living creatures in this aura (except you) take 1d6 points of damage per round as their flesh rots. They also take a cumulative –1 penalty to Strength each round they remain in the aura. Once outside the aura, the penalty fades at the rate of –1 per round, but it begins building again if they reenter the aura. Plant creatures take 2d6 points of damage per round. You can use this ability for a number of rounds per day equal to your cleric level. These rounds do not need to be consecutive.\nDomain spells: 1st—entangle, 2nd—barkskin, 3rd—contagion, 4th—poison."
+},
+{
+"name": "Feather",
+"src": "APG",
+"sub": "Feather",
+"of": "Animal",
+"replaces": "Speak with Animals",
+"power": "Eyes of the Hawk",
+"text": "Feather subdomain of Animal. Eyes of the Hawk replaces Speak with Animals. Add Fly to your list of class skills. In addition, whenever you cast a spell that grants you a fly speed, your maneuverability increases by one step (up to perfect).\nYou can speak with and befriend animals with ease. In addition, you treat Knowledge (nature) as a class skill.\nEyes of the Hawk: You gain a racial bonus on Perception checks equal to 1/2 your cleric level (minimum +1). In addition, if you can act during a surprise round, you receive a +2 racial bonus on your Initiative check.\nAnimal Companion: At 4th level, you gain the service of an animal companion. Your effective druid level for this animal companion is equal to your cleric level – 3. (Druids who take this ability through their nature bond class feature use their druid level – 3 to determine the abilities of their animal companions).\nDomain spells: 1st—calm animals, 2nd—feather fall, 3rd—fly, 4th—summon nature's ally IV (animals only).",
+"classSkills": [
+"Fly"
+]
+},
+{
+"name": "Fur",
+"src": "APG",
+"sub": "Fur",
+"of": "Animal",
+"replaces": "Speak with Animals",
+"power": "Predator's Grace",
+"text": "Fur subdomain of Animal. Predator's Grace replaces Speak with Animals.\nYou can speak with and befriend animals with ease. In addition, you treat Knowledge (nature) as a class skill.\nPredator's Grace: You can, as a swift action, grant yourself a +10-foot bonus to your base speed for 1 round. This bonus increases by 5 feet for every 5 cleric levels you possess. In addition, you gain low-light vision for 1 round. If you already possess low-light vision, the range of your sight becomes three times that of a human in dim light for 1 round. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nAnimal Companion: At 4th level, you gain the service of an animal companion. Your effective druid level for this animal companion is equal to your cleric level – 3. (Druids who take this ability through their nature bond class feature use their druid level – 3 to determine the abilities of their animal companions).\nDomain spells: 1st—magic fang, 2nd—hold animal, 3rd—beast shape I (animals only), 4th—summon nature's ally IV (animals only)."
+},
+{
+"name": "Growth",
+"src": "APG",
+"sub": "Growth",
+"of": "Plant",
+"replaces": "Wooden Fist",
+"power": "Enlarge",
+"text": "Growth subdomain of Plant. Enlarge replaces Wooden Fist.\nYou find solace in the green, can grow defensive thorns, and can communicate with plants.\nEnlarge: As a swift action you can enlarge yourself for 1 round, as if you were the target of the enlarge person spell. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nBramble Armor: At 6th level, you can cause a host of wooden thorns to burst from your skin as a free action. While bramble armor is in effect, any foe striking you with an unarmed strike or a melee weapon without reach takes 1d6 points of piercing damage + 1 point per two cleric levels you possess. You can use this ability for a number of rounds per day equal to your cleric level. These rounds do not need to be consecutive.\nDomain spells: 1st—enlarge person, 2nd—barkskin, 3rd—plant growth, 4th—command plants."
+},
+{
+"name": "Ice",
+"src": "APG",
+"sub": "Ice",
+"of": "Water",
+"replaces": "Cold Resistance",
+"power": "Body of Ice",
+"text": "Ice subdomain of Water. Body of Ice replaces Cold Resistance.\nYou can manipulate water and mist and ice, conjure creatures of water, and resist cold.\nIcicle: As a standard action, you can fire an icicle from your finger, targeting any foe within 30 feet as a ranged touch attack. The icicle deals 1d6 points of cold damage + 1 point for every two cleric levels you possess. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nBody of Ice: At 8th level, you can transmute your body and equipment to ice for a period of time. It takes a standard action to take on the form of ice, and you can end the transmutation with a free action on your turn. When you take on the form of ice, you are immune to cold and have DR 5/—, but you take twice the normal amount of damage from fire. You can take on the form of ice for a number of rounds per day equal to your cleric level. The rounds need not be consecutive.\nDomain spells: 1st—obscuring mist, 2nd—fog cloud, 3rd—water breathing, 4th—control water."
+},
+{
+"name": "Oceans",
+"src": "APG",
+"sub": "Oceans",
+"of": "Water",
+"replaces": "Icicle",
+"power": "Surge",
+"text": "Oceans subdomain of Water. Surge replaces Icicle.\nYou can manipulate water and mist and ice, conjure creatures of water, and resist cold.\nSurge: As a standard action, you can cause a mighty wave to appear that pushes or pulls a single creature. Make a combat maneuver check against the target, using your cleric level + your Wisdom modifier as your CMB. If successful, you may pull or push the creature as if using the bull rush or drag combat maneuver. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nCold Resistance: At 6th level, you gain resist cold 10. This resistance increases to 20 at 12th level. At 20th level, you gain immunity to cold.\nDomain spells: 1st—obscuring mist, 2nd—slipstream, 3rd—water walk, 4th—control water."
+},
+{
+"name": "Seasons",
+"src": "APG",
+"sub": "Seasons",
+"of": "Weather",
+"replaces": "Storm Burst",
+"power": "Untouched by the Seasons",
+"text": "Seasons subdomain of Weather. Untouched by the Seasons replaces Storm Burst.\nWith power over storm and sky, you can call down the wrath of the gods upon the world below.\nUntouched by the Seasons: By touching a creature, you can grant it the benefits of endure elements, which last for 1 hour per cleric level. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nLightning Lord: At 8th level, you can call down a number of bolts of lightning per day equal to your cleric level. You can call down as many bolts as you want with a single standard action, but no creature can be the target of more than one bolt and no two targets can be more than 30 feet apart. This ability otherwise functions as call lightning.\nDomain spells: 1st—goodberry, 2nd—fog cloud, 3rd—call lightning, 4th—blight."
+},
+{
+"name": "Smoke",
+"src": "APG",
+"sub": "Smoke",
+"of": "Fire",
+"replaces": "Fire Bolt",
+"power": "Cloud of Smoke",
+"text": "Smoke subdomain of Fire. Cloud of Smoke replaces Fire Bolt.\nYou can call forth fire, command creatures of the inferno, and your flesh does not burn.\nCloud of Smoke: As a standard action, you can create a 5-foot-radius cloud of smoke. This power has a range of 30 feet. Creatures inside the cloud take a –2 penalty on attack rolls and Perception skill checks for as long as they remain inside and for 1 round after exiting the cloud. Creatures inside the cloud gain concealment from attacks made by opponents that are not adjacent to them. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nFire Resistance: At 6th level, you gain resist fire 10. This resistance increases to 20 at 12th level. At 20th level, you gain immunity to fire.\nDomain spells: 1st—burning hands, 2nd—pyrotechnics, 3rd—stinking cloud, 4th—wall of fire."
+},
+{
+"name": "Storms",
+"src": "APG",
+"sub": "Storms",
+"of": "Weather",
+"replaces": "Lightning Lord",
+"power": "Gale Aura",
+"text": "Storms subdomain of Weather. Gale Aura replaces Lightning Lord.\nWith power over storm and sky, you can call down the wrath of the gods upon the world below.\nStorm Burst: As a standard action, you can create a storm burst targeting any foe within 30 feet as a ranged touch attack. The storm burst deals 1d6 points of nonlethal damage + 1 point for every two cleric levels you possess. In addition, the target is buffeted by winds and rain, causing it to take a –2 penalty on attack rolls for 1 round. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nGale Aura: At 6th level, as a standard action, you can create a 30-foot aura of gale-like winds that slows the progress of enemies. Creatures in the aura cannot take a 5-foot step. Enemies in the aura treat each square that brings them closer to you as difficult terrain. They can move normally in any other direction. You can use this ability for a number of rounds per day equal to your cleric level. The rounds do not need to be consecutive.\nDomain spells: 1st—obscuring mist, 2nd—fog cloud, 3rd—call lightning, 4th—sleet storm."
+},
+{
+"name": "Wind",
+"src": "APG",
+"sub": "Wind",
+"of": "Air",
+"replaces": "Lightning Arc",
+"power": "Wind Blast",
+"text": "Wind subdomain of Air. Wind Blast replaces Lightning Arc.\nYou can manipulate lightning, mist, and wind, traffic with air creatures, and are resistant to electricity damage.\nWind Blast: As a standard action, you can unleash a blast of air in a 30-foot line. Make a combat maneuver check against each creature in the line, using your caster level as your base attack bonus and your Wisdom modifier in place of your Strength modifier. Treat the results as a bull rush attempt. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\nElectricity Resistance: At 6th level, you gain resist electricity 10. This resistance increases to 20 at 12th level. At 20th level, you gain immunity to electricity.\nDomain spells: 1st—whispering wind, 2nd—wind wall, 3rd—gaseous form, 4th—air walk."
 }
 ]
 };

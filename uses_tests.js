@@ -80,13 +80,15 @@ eq('Stunning Fist: monk level', max(monk, 'stunningFist'), 6);
 eq('a fighter has nothing to count', pools(who('Fighter', 7, { str: 16 })), []);
 
 /* Every bloodline and domain whose text gives a daily count by level 7 has a counter, and each
-   counter is named for a power in that text. Sun's only counted power comes at 8th. */
+   counter is named for a power in that text. Sun's only counted power comes at 8th; the subdomains
+   Day, Thought (the same), Feather and Leadership have no daily limit on what they give by 7th. */
+const uncounted = ['Sun', 'Day', 'Thought', 'Feather', 'Leadership'];
 const missing = [], unnamed = [];
 [['bloodline', 'Sorcerer'], ['domain', 'Cleric']].forEach(function (x) {
   D.CHOICES[x[0]].forEach(function (o) {
     const choices = {}; choices[x[1] + '|' + x[0] + '|1|0'] = o.name;
     const got = pools(who(x[1], 7, { wis: 16, cha: 16 }, { choices: choices })).filter(function (p) { return p.group === 'power'; });
-    if (!got.length && o.name !== 'Sun') missing.push(o.name);
+    if (!got.length && uncounted.indexOf(o.name) < 0) missing.push(o.name);
     got.forEach(function (p) {
       if (o.text.indexOf(p.name + ':') < 0 && !(o.name === 'Dreamspun' && p.name === 'Lullaby')) unnamed.push(o.name + '/' + p.name);
     });

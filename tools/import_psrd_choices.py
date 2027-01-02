@@ -37,7 +37,7 @@ def table(h):
 
 class Book:
     def __init__(self, name):
-        db = sqlite3.connect('file:%s?mode=ro' % os.path.join(DIR, 'book-%s.db' % name), uri=True)
+        self.db = db = sqlite3.connect('file:%s?mode=ro' % os.path.join(DIR, 'book-%s.db' % name), uri=True)
         self.rows = db.execute('select section_id,parent_id,type,name,body,description from sections order by lft').fetchall()
         self.kids = collections.defaultdict(list)
         self.by = {}
@@ -144,6 +144,75 @@ for c in cr.children(cr.at(C + 'Cleric > Class Features > Domains')):
     domains.append({'name': c[3][:-7], 'src': 'CRB', 'text': body + ('\nDomain spells: ' + m.group(1) + '.' if m else '')})
 lists['domain'] = sorted(domains, key=lambda o: o['name'])
 
+# Cleric subdomains (APG). Each is its domain's powers with one swapped, and its spell list with some
+# levels swapped, offered beside the domains. A subdomain of two domains is one option for each.
+SPELL_AT = r'(\d)(?:st|nd|rd|th)(?: level)?\s*—\s*([^,]+)'
+
+
+def domain_spells(s):
+    return {int(n): re.sub(r'\s+', ' ', x.replace('*', '')).strip(' .') for n, x in re.findall(SPELL_AT, s)}
+
+
+def domain_powers(name):
+    """(introduction, [(power, text)]) of a Core domain. Darkness is laid out unlike the rest."""
+    c = cr.child(cr.at(C + 'Cleric > Class Features > Domains'), name + ' Domain')
+    granted = cr.child(c, 'Granted Powers')
+    intro, out = paras((granted or c)[4]) or paras((granted or c)[5]), []
+
+    def walk(r):
+        nonlocal intro
+        for k in cr.children(r):
+            if k[3] == 'Domain Spells':
+                continue
+            if k[3] == 'Granted Power':
+                intro = '\n'.join(filter(None, [intro, paras(k[4]) or paras(k[5])]))
+                walk(k)
+            elif k[3]:
+                out.append((k[3], cr.full(k)))
+    walk(granted or c)
+    return intro, out
+
+
+def singular(s):
+    return ' '.join(w.rstrip('s') for w in s.lower().split())
+
+
+by_domain = {o['name']: o for o in domains}
+subdomains = []
+for c in apg.children(apg.at(A + 'Cleric > Subdomains')):
+    if not (c[3] or '').endswith(' Subdomain'):
+        continue
+    sub = c[3][:-10]
+    parts = apg.children(c)
+    assoc = next(k for k in parts if k[3].startswith('Associated Domain'))
+    rp = next(k for k in parts if k[3].startswith('Replacement Power'))
+    sp = next(k for k in parts if k[3].endswith('Spells'))
+    assoc_text = paras(assoc[4])
+    parents = [x.strip() for x in assoc_text.split('.')[0].split(',')]
+    extra = assoc_text.split('.', 1)[1].strip()
+    new = apg.children(rp)[0]
+    sentence = singular(paras(rp[4]))
+    for of in parents:
+        intro, pw = domain_powers(of)
+        old = [n for n, _ in pw if re.search(r'\bthe %s power\b' % re.escape(singular(n)), sentence)]
+        if len(old) != 1:
+            raise SystemExit('%s subdomain of %s replaces %r' % (sub, of, old))
+        spells = domain_spells(by_domain[of]['text'].split('Domain spells:')[-1])
+        spells.update({n: x for n, x in domain_spells(paras(sp[4])).items() if n <= 4})
+        ordinal = ['', '1st', '2nd', '3rd', '4th']
+        head = '%s subdomain of %s. %s replaces %s.%s' % (sub, of, new[3], old[0], ' ' + extra if extra else '')
+        body = [head, intro] + [(new[3] + ': ' + apg.full(new)) if n == old[0] else n + ': ' + t for n, t in pw]
+        # the builder carries this spell only against evil; the others read the same
+        spells = {n: 'protection from evil (or chaos/good/law)' if x == 'protection from chaos/evil/good/law' else x
+                  for n, x in spells.items()}
+        body.append('Domain spells: ' + ', '.join('%s—%s' % (ordinal[n], spells[n]) for n in sorted(spells)) + '.')
+        o = {'name': '%s (%s)' % (sub, of) if len(parents) > 1 else sub, 'src': 'APG', 'sub': sub, 'of': of,
+             'replaces': old[0], 'power': new[3], 'text': '\n'.join(filter(None, body))}
+        if 'Fly to your list of class skills' in extra:
+            o['classSkills'] = ['Fly']
+        subdomains.append(o)
+lists['domain'] += sorted(subdomains, key=lambda o: o['name'])
+
 bloodlines = []
 for book, path, src in ((cr, C + 'Sorcerer > Sorcerer Bloodlines', 'CRB'), (apg, A + 'Sorcerer > Bloodlines', 'APG')):
     for c in book.children(book.at(path)):
@@ -180,6 +249,70 @@ for c in cr.children(cr.at(C + 'Wizard > Arcane Schools')):
         schools.append(option(name[:-7], cr.full(c), src='CRB'))
 lists['school'] = sorted(schools, key=lambda o: o['name'])
 lists['opposition'] = [o for o in lists['school'] if o['name'] != 'Universalist']
+
+# APG wizard schools. The four elemental schools each have their own spell list and one opposed
+# element. The database holds the four lists only as one ("Elementalist Wizard"), so which spell is
+# on which is written here, as read on aonprd.com/SchoolDisplay.aspx 2027-01-01 (Core and APG
+# spells to 4th level), and checked below against the database's combined list.
+ELEMENT_SPELLS = {
+    'Air': ['Message', 'Alter Winds; Feather Fall; Shocking Grasp',
+            'Elemental Speech; Elemental Touch; Glide; Gust of Wind; Levitate; Resist Energy; Summon Monster II; Whispering Wind',
+            'Cloak of Winds; Draconic Reservoir; Elemental Aura; Fly; Gaseous Form; Lightning Bolt; Protection from Energy; Wind Wall',
+            "Ball Lightning; Detonate; Dragon's Breath; Elemental Body I; River of Wind; Shout; Summon Monster IV"],
+    'Earth': ['Acid Splash', 'Expeditious Excavation; Grease; Stone Fist',
+              'Acid Arrow; Create Pit; Elemental Speech; Elemental Touch; Glitterdust; Resist Energy; Shatter; Stone Call; Summon Monster II',
+              'Draconic Reservoir; Elemental Aura; Protection from Energy; Shifting Sand; Spiked Pit; Stinking Cloud',
+              "Acid Pit; Calcific Touch; Detonate; Dragon's Breath; Elemental Body I; Stone Shape; Stoneskin; Summon Monster IV"],
+    'Fire': ['Spark', 'Burning Hands; Dancing Lantern',
+             'Burning Gaze; Elemental Speech; Elemental Touch; Fire Breath; Flaming Sphere; Pyrotechnics; Resist Energy; Scorching Ray; Summon Monster II',
+             'Campfire Wall; Draconic Reservoir; Elemental Aura; Fireball; Flame Arrow; Protection from Energy',
+             "Detonate; Dragon's Breath; Elemental Body I; Fire Shield; Fire Trap; Firefall; Summon Monster IV; Wall of Fire"],
+    'Water': ['Ray of Frost', 'Hydraulic Push; Obscuring Mist; Touch of the Sea',
+              'Accelerate Poison; Elemental Speech; Elemental Touch; Fog Cloud; Resist Energy; Slipstream; Summon Monster II',
+              'Aqueous Orb; Draconic Reservoir; Elemental Aura; Hydraulic Torrent; Protection from Energy; Sleet Storm; Water Breathing',
+              "Detonate; Dragon's Breath; Elemental Body I; Ice Storm; Solid Fog; Summon Monster IV; Wall of Ice"]}
+OPPOSES = {'Air': 'Earth', 'Earth': 'Air', 'Fire': 'Water', 'Water': 'Fire'}
+
+in_books = set()
+for book in (cr, apg):
+    for n, lv in book.db.execute("select s.name, l.level from spell_lists l join sections s on s.section_id=l.section_id "
+                                 "where l.class='Elementalist Wizard' and l.level<=4"):
+        in_books.add((lv, n.lower()))
+listed = {(lv, n.lower()) for e in ELEMENT_SPELLS.values() for lv, s in enumerate(e) for n in s.split('; ')}
+if listed != in_books:
+    raise SystemExit('elemental spell lists differ from the books: %r / %r' % (sorted(listed - in_books), sorted(in_books - listed)))
+
+elemental, focused = [], []
+for c in apg.children(apg.at(A + 'Wizard > Elemental Arcane Schools')):
+    name = c[3][:-7]
+    pw = [k for k in apg.children(c) if k[3]]
+    spells = {str(lv): s.split('; ') for lv, s in enumerate(ELEMENT_SPELLS[name])}
+    head = ('%s elemental school. Opposed element: %s. The school slot takes a spell from this list: %s.'
+            % (name, OPPOSES[name], '; '.join('%s: %s' % (lv, ', '.join(x.lower() for x in spells[lv])) for lv in sorted(spells))))
+    elemental.append({'name': name, 'src': 'APG', 'element': True, 'opposes': OPPOSES[name], 'spells': spells,
+                      'text': '\n'.join([head, paras(c[4])] + [k[3] + ': ' + apg.full(k) for k in pw])})
+for c in apg.children(apg.at(A + 'Wizard > Focused Arcane Schools')):
+    if not (c[3] or '').endswith(' School'):
+        continue
+    parts = apg.children(c)
+    of = paras(next(k for k in parts if k[3] == 'Associated School')[4]).rstrip('.')
+    rp = next(k for k in parts if k[3].startswith('Replacement Power'))
+    base = next(k for k in cr.children(cr.at(C + 'Wizard > Arcane Schools')) if k[3] == of + ' School')
+    own = [k for k in cr.children(base) if k[3]]
+    gone = [k[3] for k in own if re.search(r'\b%s\b' % re.escape(k[3].lower()), paras(rp[4]).lower().rsplit(' of the ', 1)[0])]
+    if not gone:
+        raise SystemExit('focused school %s replaces nothing' % c[3])
+    head = '%s, a focused school of %s: it replaces %s.' % (c[3][:-7], of, ' and '.join(gone))
+    body = [head, paras(base[4]) or paras(base[5])]
+    body += [k[3] + ': ' + cr.full(k) for k in own if k[3] not in gone]
+    # the new powers sit beside the "Replacement Powers" section, not under it
+    new = [k for k in parts if k[2] == 'ability']
+    if not new:
+        raise SystemExit('focused school %s adds nothing' % c[3])
+    body += [k[3] + ': ' + apg.full(k) for k in new]
+    focused.append({'name': c[3][:-7], 'src': 'APG', 'of': of, 'replaces': gone,
+                    'text': '\n'.join(filter(None, body))})
+lists['school'] += sorted(elemental, key=lambda o: o['name']) + sorted(focused, key=lambda o: o['name'])
 
 mysteries = []
 for c in apg.children(apg.at(C + 'Oracle > Mysteries')):
@@ -231,10 +364,25 @@ patron = next(r for r in apg.rows if r[3] == 'Patron Spells')
 lists['patron'] = [{'name': c[3], 'src': 'APG', 'text': paras(c[4]).replace('*', '')}
                    for c in apg.children(patron) if c[3]]
 
+
+# Summoner evolutions open by 7th level (the ones needing 8th or more are left out).
+evolutions = []
+for cost in (1, 2, 3, 4):
+    for c in apg.children(apg.at(C + 'Summoner > Evolutions > %d-Point Evolutions' % cost)):
+        if not c[3]:
+            continue
+        body = apg.full(c).replace('toward te ', 'toward the ')
+        m = re.search(r'summoner must be at least (\d+)(?:st|nd|rd|th) level before selecting this evolution', body)
+        lv = int(m.group(1)) if m else 1
+        if lv <= 7:
+            evolutions.append({'name': c[3], 'src': 'APG', 'cost': cost, 'lvl': lv, 'text': body})
+lists['evolution'] = evolutions
+
 lists['arcaneBond'] = [{'name': 'Familiar', 'src': 'CRB', 'text': 'A magical animal companion that grants a bonus. Record the animal under Other abilities.'},
                        {'name': 'Bonded object', 'src': 'CRB', 'text': 'An amulet, ring, staff, wand or weapon used to cast one known spell per day.'}]
 lists['natureBond'] = [{'name': 'Animal companion', 'src': 'CRB', 'text': 'The sheet works out its statistics: pick it on the Animal Companion card.'}] + [
-    o for o in lists['domain'] if o['name'] in ('Air', 'Animal', 'Earth', 'Fire', 'Plant', 'Water', 'Weather')]
+    o for o in lists['domain'] if o.get('of', o['name']) in ('Air', 'Animal', 'Earth', 'Fire', 'Plant', 'Water', 'Weather')
+    and o['name'] != 'Metal']
 
 for k, v in lists.items():
     if not v:

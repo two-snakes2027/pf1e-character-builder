@@ -288,6 +288,36 @@
       + line('Tricks', pick.tricks));
   }
 
+  function eidolon(d) {
+    const c = d.eidolon;
+    if (!c || !c.form) return '';
+    const pick = d.eidolonPick || {};
+    const attacks = c.attacks.map(function (a) {
+      return (a.count > 1 ? a.count + ' × ' : '') + a.name + ' ' + sign(a.attack) + ' · ' + a.damage
+        + (a.grappled ? ' (on a grappled foe)' : '');
+    }).join('; ');
+    const trained = c.skills.filter(function (s) { return s.ranks || s.racial; })
+      .map(function (s) { return s.name + ' ' + sign(s.total); }).join(', ');
+    const evolutions = (pick.evolutions || []).filter(function (e) { return e && e.name; }).map(function (e) {
+      const more = [e.pick, e.more ? (e.name === 'Flight' ? 'magical' : e.name === 'Poison' ? 'Con' : 'martial') : '']
+        .filter(Boolean).join(', ');
+      return e.name + (more ? ' (' + more + ')' : '');
+    }).join(', ');
+    return section('Eidolon' + (pick.name ? ': ' + pick.name : ''),
+      line(c.formName, c.sizeName + ' outsider · ' + c.hd + ' HD · HP ' + c.hp + ' · Initiative ' + sign(c.init)
+        + ' · Speed ' + c.speed + ' ft.' + (c.otherSpeed ? ', ' + c.otherSpeed : ''))
+      + line('Abilities', ABIL.map(function (k) { return k.toUpperCase() + ' ' + c.abilities[k]; }).join(' · '))
+      + line('Defense', 'AC ' + c.ac + ' (touch ' + c.touch + ', flat-footed ' + c.flatFooted + ') · Fort ' + sign(c.fort)
+        + ' · Ref ' + sign(c.ref) + ' · Will ' + sign(c.will)
+        + (c.defenses.length ? ' · ' + c.defenses.join(', ') : ''))
+      + line('Offense', 'Base attack ' + sign(c.bab) + ' · CMB ' + sign(c.cmb) + ' · CMD ' + c.cmd)
+      + line('Attacks', attacks)
+      + line('Evolutions (' + c.spent + ' of ' + c.pool + ' points)', evolutions)
+      + line('Special', c.special.join(', '))
+      + line('Feats', (pick.feats || []).filter(Boolean).join(', '))
+      + line('Skills', trained));
+  }
+
   /* ------------------------------------------------------------------ spells */
   function spells(ch, d) {
     const cs = d.casting || [];
@@ -412,7 +442,7 @@
 
   S.html = function (ch, d, ctx) {
     const c = Object.assign({ mysteries: [], claimed: { magic: {}, items: {}, weapons: {} } }, ctx || {});
-    d = Object.assign({}, d, { companionPick: ch.companion });
+    d = Object.assign({}, d, { companionPick: ch.companion, eidolonPick: ch.eidolon });
     return header(ch, d)
       + statistics(ch, d)
       + combat(ch, d, c.claimed)
@@ -420,6 +450,7 @@
       + resources(ch, d) + traitsAndLanguages(ch) + '</div></div>'
       + '<div class="sh-flow">' + feats(ch) + classAbilities(ch, d) + '</div>'
       + companion(d)
+      + eidolon(d)
       + spells(ch, d)
       + possessions(ch, d, c)
       + background(ch);

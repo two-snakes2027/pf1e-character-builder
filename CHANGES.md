@@ -4,6 +4,26 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
+## 2027-01-01 — Subdomains, elemental and focused wizard schools, the summoner's eidolon. NOT COMMITTED, NOT DEPLOYED
+
+- **Subdomains** (APG): picked in the same lists as domains, by clerics, inquisitors and (where allowed) druids.
+  Replaced powers and spells are swapped; two picks from one domain are refused.
+- **Wizard:** the four elemental schools (slot spell from the element's list, one opposed element) and 16 focused schools.
+- **Eidolon:** new card and printed-sheet section. Base form, size, evolutions with their point costs and
+  limits, attacks, defences, skills, feats, Extra Evolution. Saved as `eidolon` on the character; no server change.
+- **Data:** `tools/import_psrd_choices.py` now reads these from PSRD-Data (`backups/psrd_20270101/`).
+  Eidolon tables are in `js/data/companions.js`.
+- **Tests:** `subschool_tests.js` (55) and `eidolon_tests.js` (38), both in `test.sh` with mutation runs.
+  Against the old code they fail 42 and 8 checks.
+- **Judgment calls:** elemental spell lists are the core and APG spells only (checked against aonprd). A spell on
+  both the wizard's element and the opposed one is marked "ask the DM". The serpentine's free Reach cannot be
+  bought again. Eidolon hit points use the d10 average. Its armor bonus is not re-split into armor and natural.
+  Only evolutions open by summoner level 7 are listed.
+- **Undo (before a commit):** `git checkout -- character_builder.html js test.sh tools powers_tests.js uses_tests.js CHANGES.md STILL_TO_DO.md NEXT_SESSION.md`
+  and delete `subschool_tests.js` and `eidolon_tests.js`. Pre-change copies: `backups/pre-eidolon_20270101/`.
+
+---
+
 ## 2027-01-01 — The rest of the class list: familiar totals, schools, Paladin, Cavalier, Inquisitor, Rogue, Summoner, natural attacks. DEPLOYED `110894c6e679` (no restart)
 
 Finishes the entry below. Any player may take these classes at a level-up.

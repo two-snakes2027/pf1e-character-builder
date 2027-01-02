@@ -88,6 +88,31 @@
     'Improved Overrun', 'Intimidating Prowess', 'Iron Will', 'Lightning Reflexes', 'Mobility', 'Power Attack', 'Run',
     'Skill Focus', 'Spring Attack', 'Stealthy', 'Toughness', 'Weapon Finesse'];
 
+  /* The summoner's eidolon (APG), by summoner level 1-7: d10 Hit Dice, BAB, good and bad save,
+     feats, armor bonus, Str/Dex bonus, evolution pool, most natural attacks. Skill ranks are
+     (6 + INT modifier) a Hit Die. */
+  D.EIDOLON_TABLE = [null,
+    { hd: 1, bab: 1, good: 2, bad: 0, feats: 1, armor: 0, strdex: 0, pool: 3, attacks: 3 },
+    { hd: 2, bab: 2, good: 3, bad: 0, feats: 1, armor: 2, strdex: 1, pool: 4, attacks: 3 },
+    { hd: 3, bab: 3, good: 3, bad: 1, feats: 2, armor: 2, strdex: 1, pool: 5, attacks: 3 },
+    { hd: 3, bab: 3, good: 3, bad: 1, feats: 2, armor: 2, strdex: 1, pool: 7, attacks: 4 },
+    { hd: 4, bab: 4, good: 4, bad: 1, feats: 2, armor: 4, strdex: 2, pool: 8, attacks: 4 },
+    { hd: 5, bab: 5, good: 4, bad: 1, feats: 3, armor: 4, strdex: 2, pool: 9, attacks: 4 },
+    { hd: 6, bab: 6, good: 5, bad: 2, feats: 3, armor: 6, strdex: 3, pool: 10, attacks: 4 }
+  ];
+
+  /* The three base forms. `free` are the evolutions the form already has (they cost no points, and
+     the speed and attacks below include them). */
+  D.EIDOLON_FORMS = [
+    { key: 'quadruped', name: 'Quadruped', speed: 40, na: 2, good: ['fort', 'ref'], ab: ab(14, 14, 13, 7, 10, 11),
+      free: [{ name: 'Bite' }, { name: 'Limbs', pick: 'legs' }, { name: 'Limbs', pick: 'legs' }] },
+    { key: 'biped', name: 'Biped', speed: 30, na: 2, good: ['fort', 'will'], ab: ab(16, 12, 13, 7, 10, 11),
+      free: [{ name: 'Claws' }, { name: 'Limbs', pick: 'arms' }, { name: 'Limbs', pick: 'legs' }] },
+    { key: 'serpentine', name: 'Serpentine', speed: 20, na: 2, good: ['ref', 'will'], ab: ab(12, 16, 13, 7, 10, 11),
+      free: [{ name: 'Bite' }, { name: 'Climb' }, { name: 'Reach', pick: 'bite' }, { name: 'Tail' }, { name: 'Tail Slap' }] }
+  ];
+  D.EIDOLON_CLASS_SKILLS = ['Bluff', 'Craft', 'Knowledge (planes)', 'Perception', 'Sense Motive', 'Stealth'];
+
   /* What each class may choose, where it is narrower than the druid's. Core animals only. */
   D.COMPANION_LISTS = {
     Ranger: ['Badger (Wolverine)', 'Bird (Eagle/Hawk/Owl)', 'Camel', 'Cat, Small (Cheetah, Leopard)', 'Dog', 'Horse',
