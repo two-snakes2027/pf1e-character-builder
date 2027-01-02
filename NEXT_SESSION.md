@@ -3,11 +3,13 @@
 **Updated 2026-12-23, end of the second session.** Read this top section first. Where anything
 below disagrees with it (build stamp, git head, test counts), this section is right.
 
-> **HANDOFF 2027-01-01 (newest): subdomains, elemental/focused schools and the eidolon are BUILT, NOT
-> COMMITTED, NOT DEPLOYED.** `./test.sh` passes. Looked at in a local browser copy (eidolon card, level-up
-> item, subdomain picks, school picks, printed sheet content). Waiting for the owner to say commit and deploy.
-> Details and judgment calls: top entry of `CHANGES.md`. `js/data/choices.js` is generated: rebuild with
-> `python3 -I tools/import_psrd_choices.py backups/psrd_20270101`.
+> **HANDOFF 2027-01-01 (newest): subdomains, elemental/focused schools and the eidolon are committed
+> (`daf50f4`), pushed and deployed. Live build `9ebdf5f1fd80`.** No restart. Server files matched the repo. Seen
+> on the live page signed out only. **Not tried:** signed-in use, and the page breaks of the new sections in a
+> real PDF. Server backups: `/opt/pf1cb/backups/pre-eidolon_20270101.tar.gz` and
+> `pf1cb_data_pre-eidolon_20270101.json`. Details and judgment calls: top entry of `CHANGES.md`.
+> `js/data/choices.js` is generated: rebuild with `python3 -I tools/import_psrd_choices.py backups/psrd_20270101`.
+> When uploading from this Mac, set `COPYFILE_DISABLE=1` (earlier uploads left `._*` files on the server).
 
 > **HANDOFF 2027-01-01 (earlier): the class list is finished, committed and deployed. Live build `110894c6e679`.**
 > No restart; all 24 served files matched the repo. Opened on the live page signed out only. Server backups:

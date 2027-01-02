@@ -43,9 +43,9 @@ Paladin, Rogue, Cavalier, Inquisitor, Summoner and familiars. Left over:
 
 | Area | Missing |
 |---|---|
-| ~~Summoner~~ | ~~Eidolon~~ Built 2027-01-01, not yet deployed. Evolutions only up to 7th level |
-| ~~Cleric~~ | ~~Subdomains~~ Built 2027-01-01, not yet deployed |
-| ~~Wizard~~ | ~~APG schools~~ Built 2027-01-01, not yet deployed |
+| ~~Summoner~~ | ~~Eidolon~~ Deployed 2027-01-01. Evolutions only up to 7th level |
+| ~~Cleric~~ | ~~Subdomains~~ Deployed 2027-01-01 |
+| ~~Wizard~~ | ~~APG schools~~ Deployed 2027-01-01 |
 | Rogue (unverified) | Minor/Major Magic spell picker may be empty: `energyDetail` in `engine.js` filters `lv.sor`, spell data uses `lv.W` |
 
 ## Smaller gaps in finished classes

@@ -4,7 +4,7 @@ Newest first. Each entry says what changed, why, and how to undo it.
 
 ---
 
-## 2027-01-01 — Subdomains, elemental and focused wizard schools, the summoner's eidolon. NOT COMMITTED, NOT DEPLOYED
+## 2027-01-01 — Subdomains, elemental and focused wizard schools, the summoner's eidolon. DEPLOYED `9ebdf5f1fd80` (no restart)
 
 - **Subdomains** (APG): picked in the same lists as domains, by clerics, inquisitors and (where allowed) druids.
   Replaced powers and spells are swapped; two picks from one domain are refused.
@@ -19,8 +19,13 @@ Newest first. Each entry says what changed, why, and how to undo it.
   both the wizard's element and the opposed one is marked "ask the DM". The serpentine's free Reach cannot be
   bought again. Eidolon hit points use the d10 average. Its armor bonus is not re-split into armor and natural.
   Only evolutions open by summoner level 7 are listed.
-- **Undo (before a commit):** `git checkout -- character_builder.html js test.sh tools powers_tests.js uses_tests.js CHANGES.md STILL_TO_DO.md NEXT_SESSION.md`
-  and delete `subschool_tests.js` and `eidolon_tests.js`. Pre-change copies: `backups/pre-eidolon_20270101/`.
+- **Deployed** 2027-01-01 (commit `daf50f4`): six files by tar over ssh; all 27 server files matched the repo and
+  the 26 public ones matched byte for byte. On the live page, signed out, the eidolon card, the wizard school list
+  and the cleric subdomain list showed. **Not checked:** signed-in use, and the page breaks of the new sections in
+  a real PDF.
+- **Undo:** `git revert daf50f4` and upload again, or on the server unpack
+  `/opt/pf1cb/backups/pre-eidolon_20270101.tar.gz` in `/opt/pf1cb` (character data copy:
+  `pf1cb_data_pre-eidolon_20270101.json`; restore it only if the data itself is damaged, it drops later edits).
 
 ---
 
