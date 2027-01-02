@@ -242,18 +242,22 @@
   }
 
   function classAbilities(ch, d) {
+    const held = E.powers(ch, d);
     const features = (ch.levels || []).map(function (l) {
       const c = E.classDef(ch, l.cls);
       const got = ((c && c.features) || []).filter(function (f) { return f.lvl <= l.n; });
       if (!got.length) return '';
       return '<h3>' + esc(c.name + ' ' + l.n) + '</h3>' + got.map(function (f) {
-        return entry(f.name, 'level ' + f.lvl + (f.archetype ? ' · ' + f.archetype : ''), f.text);
+        /* a named power is printed in full under its own heading, not twice */
+        const shown = E.featureShown(ch, f, held);
+        return entry(shown.name, 'level ' + f.lvl + (f.archetype ? ' · ' + f.archetype : ''),
+          shown.found.length ? 'See Domain and bloodline powers.' : shown.text);
       }).join('');
     }).join('');
     const choices = E.choiceSlots(ch).filter(function (s) { return s.value; }).map(function (s) {
       return entry(s.label + ': ' + s.value + (s.detail ? ' (' + s.detail + ')' : ''), s.cls + ' ' + s.level, pickText(s));
     }).join('');
-    const powers = E.powers(ch, d).map(function (p) {
+    const powers = held.map(function (p) {
       return entry(p.name, [p.from, 'level ' + p.level, p.uses === null ? '' : perDay(p), p.note]
         .filter(Boolean).join(' · '), p.text);
     }).join('');

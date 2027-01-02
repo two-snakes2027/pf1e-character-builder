@@ -609,6 +609,23 @@
     return out;
   };
 
+  /* The class table calls a sorcerer's powers only "first" and "second bloodline power". This says
+     which they are for this character. `powers` is E.powers' list; `found` is empty when no
+     bloodline is picked, or at the levels whose powers are not listed one by one. */
+  E.featureShown = function (ch, f, powers) {
+    if (f.name !== 'Bloodline Power') return { name: f.name, text: f.text, found: [] };
+    const found = powers.filter(function (p) {
+      return p.cls === 'Sorcerer' && p.level === f.lvl && p.name !== 'Arcana';
+    });
+    if (found.length) {
+      return { name: f.name + ': ' + found.map(function (p) { return p.name; }).join(', '), text: f.text, found: found };
+    }
+    const picked = E.choiceSlots(ch).some(function (s) { return s.list === 'bloodline' && s.value; });
+    return { name: f.name, found: found, text: f.text + (picked
+      ? ' It is described in the bloodline\u2019s text under Class Choices.'
+      : ' Pick a bloodline under Class Choices to see it.') };
+  };
+
   const heldDiscovery = function (ch, name) {
     return E.choiceSlots(ch).some(function (s) { return s.list === 'discovery' && s.value === name; });
   };

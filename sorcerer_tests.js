@@ -159,6 +159,21 @@ part('arcane bond', function () {
   eq('and gets no bloodline spells', der(who('Wizard', 7)).casting[0].bonusSpells, []);
 });
 
+part('bloodline powers are named', function () {
+  const ch = sorc('Elemental', 3, {}, { 'Sorcerer|element|1|0': 'Fire' });
+  const feats = E.classDef(ch, 'Sorcerer').features.filter(function (f) { return f.name === 'Bloodline Power'; });
+  const shown = feats.map(function (f) { return E.featureShown(ch, f, E.powers(ch, der(ch))); });
+  eq('names', shown.map(function (s) { return s.name; }),
+    ['Bloodline Power: Elemental Ray', 'Bloodline Power: Elemental Resistance']);
+  eq('with the text', /ray deals 1d6 points of damage/.test((shown[0].found[0] || {}).text), true);
+  const html = SH.html(ch, der(ch));
+  eq('the print names it', html.indexOf('Bloodline Power: Elemental Ray') >= 0, true);
+  eq('and no longer says only "first"', /First bloodline power/.test(html), false);
+  const none = who('Sorcerer', 1);
+  eq('no bloodline says where to pick', E.featureShown(none, feats[0], []).text,
+    'First bloodline power. Pick a bloodline under Class Choices to see it.');
+});
+
 fails.forEach(function (f) { console.log('  FAIL ' + f); });
 console.log('\nSorcerer tests\n  pass ' + pass + '   fail ' + fails.length);
 process.exit(fails.length ? 1 : 0);

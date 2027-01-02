@@ -2311,6 +2311,7 @@
     const host = $('classFeatures');
     host.innerHTML = '';
     let any = false;
+    const powers = E.powers(CH, DER);
     (CH.levels || []).forEach(function (entry) {
       const c = E.classDef(CH, entry.cls);
       if (!c) return;
@@ -2330,10 +2331,17 @@
       got.forEach(function (f) {
         const box = el('div', 'entry');
         const head = el('div', 'e-head');
-        head.appendChild(el('span', 'e-name', f.name));
+        const shown = E.featureShown(CH, f, powers);
+        head.appendChild(el('span', 'e-name', shown.name));
         head.appendChild(el('span', 'e-meta', 'level ' + f.lvl + (f.archetype ? ' · ' + f.archetype : '')));
         box.appendChild(head);
-        box.appendChild(bookText('e-body', f.text));
+        if (!shown.found.length) box.appendChild(bookText('e-body', shown.text));
+        shown.found.forEach(function (p) {
+          const meta = [p.uses === null ? '' : p.uses + ' ' + unitWord({ max: p.uses, unit: p.unit }) + ' a day', p.note]
+            .filter(Boolean).join(' · ');
+          if (meta) box.appendChild(el('div', 'tiny dim', meta));
+          box.appendChild(bookText('e-body', p.text));
+        });
         if (f.replaces) box.appendChild(el('div', 'tiny dim', 'Replaces: ' + f.replaces));
         host.appendChild(box);
       });
